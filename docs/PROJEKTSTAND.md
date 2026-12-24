@@ -1,7 +1,7 @@
 # EduKSX-Shop – Projektstand
 
 > Stand 2026-12-24: Der Blueprint 0.16.0 ist angewendet. Vom Laravel-Grundgerüst (#8) stehen alle sechs Schritte: die
-> Anwendung baut, zeigt eine Startseite, liefert Steckbrief und Betriebsstand und wird auf PostgreSQL geprüft; angemeldet wird mit Passkey. Seitenleiste, Pflichtseiten und Administration sind da, und es gibt ein Image für den Betrieb. Bestellungen gibt es noch nicht.
+> Anwendung baut, zeigt eine Startseite, liefert Steckbrief und Betriebsstand und wird auf PostgreSQL geprüft; angemeldet wird mit Passkey. Seitenleiste, Pflichtseiten und Administration sind da, und es gibt ein Image für den Betrieb. Der Katalog mit Pflege und Import ist im Test (#21). Bestellungen gibt es noch nicht.
 
 ## Umgesetzt
 
@@ -14,6 +14,7 @@
 | Grundgerüst Schritt 4: Seitenleiste, Pflichtseiten, Sitemap, Administration (#8) | Erledigt | –            |
 | Grundgerüst Schritt 5: Image, Compose, `docs/DEPLOY.md` (#8)                     | Erledigt | –            |
 | Grundgerüst Schritt 6: Verzeichnis, Auskunft, ISMS-Nachweis (#8)                 | Erledigt | –            |
+| Katalog: Artikel, Kategorien, Lieferanten, MWST-Sätze, Import (#21)              | Im Test  | –            |
 
 ## Offen bzw. geplant
 
@@ -26,6 +27,7 @@
 - Anmeldung: `App\Auth\AccountSetups` (Einrichtungslink) und `Auth\Passkeys` aus Core; Trennung der Organisationen über `BelongsToOrganization`, Rechte in `config/access/roles.php`.
 - Oberfläche: `resources/js/lib/nav.tsx` ist die einzige Quelle für Seitenleiste, Suche und Sitemap; die Fusszeile kommt aus `App\Support\Footer`.
 - Barrierefreiheit: `scripts/barrierefreiheit.mjs` prüft alle Seiten mit axe-core, in der CI als Job «barrierefreiheit».
+- Katalog: `App\Catalog\ProductFields` (Regeln für Formular und Import), `App\Catalog\ProductImport` (Vorschau und Übernahme ohne gespeicherte Datei, ein Prüfwert erkennt Änderungen dazwischen); Beträge in Rappen über `App\Support\Decimal`.
 - Betrieb: ein Image, die Rolle steht in `ROLLE` (`docker/entrypoint.sh`); Geheimnisse kommen als Dateien über `…_FILE`.
 - Datenschutz: `App\Data\Purposes` (Zweck je Tabelle), `App\Data\PersonalExport` (Auskunft); `PrivacyTest` scheitert bei einer Tabelle ohne Zweck oder ohne Platz in der Auskunft.
 - Tests melden sich mit einem Passkey in Software an (`tests/Support/SoftPasskey.php`), ohne Attrappe der Prüfung.

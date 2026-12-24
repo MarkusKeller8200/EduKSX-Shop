@@ -19,7 +19,7 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
 **Status: OFFEN** (Hosting fehlt)
 
-Heute gibt es nur Konten und die Anmeldung, noch keine Bestellungen. Zwecke, Grundlagen, Tabellen und Fristen stehen im
+Heute gibt es Konten, die Anmeldung und den Katalog, noch keine Bestellungen. Zwecke, Grundlagen, Tabellen und Fristen stehen im
 [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md); der Teil «Bearbeitungen» entsteht aus dem Code.
 
 | Quelle             | Daten                                                                      | Ablage                | Empfänger                                                              | Status  |
@@ -28,6 +28,7 @@ Heute gibt es nur Konten und die Anmeldung, noch keine Bestellungen. Zwecke, Gru
 | Person             | öffentlicher Schlüssel und Bezeichnung des Passkeys, Passwort als Prüfwert | Datenbank der Schule  | eigene Person; Administration sieht nur, ob ein Passkey besteht        | Im Test |
 | Browser            | IP-Adresse und Angaben zum Browser                                         | Sitzung               | eigene Person über die Auskunft                                        | Im Test |
 | Anwendung          | Sicherheitsprotokoll, Historie                                             | Datenbank der Schule  | eigene Person über die Auskunft, Betrieb bei einem Vorfall             | Im Test |
+| Einkauf            | Artikel, Kategorien, MWST-Sätze und Lieferanten, von Hand oder aus einer Datei; keine Personen vorgesehen. Die Datei wird nicht gespeichert | Datenbank der Schule  | alle mit einem Konto; Kundennummer und E-Mail des Lieferanten nur der Einkauf | Im Test |
 | Hosting            | alles oben                                                                 | noch kein Server      | Betreiber des Servers, mit Vertrag                                     | Offen   |
 
 ## 2. Aufbewahrung und Löschung
@@ -40,6 +41,7 @@ Heute gibt es nur Konten und die Anmeldung, noch keine Bestellungen. Zwecke, Gru
 | Sitzung                                        | 12 Stunden nach der letzten Aktivität                        | Im Test |
 | Sicherheitsprotokoll                           | 1 Jahr, Änderungen an Konten und Auskünfte 5 Jahre (DB-E15)  | Im Test |
 | Historie zum Konto                             | so lange wie das Konto                                       | Offen   |
+| Katalog und dessen Historie (wer geändert hat) | solange in Gebrauch, dann inaktiv; Löschen folgt mit #27     | Offen   |
 | Konto nach einem Austritt                      | Frist legt die Schule fest, Löschen ist noch nicht gebaut    | Offen   |
 | Löschregister für das Zurückspielen            | mit dem Löschen von Konten                                   | Offen   |
 | Sicherungen                                    | höchstens 30 Tage ([DEPLOY.md](DEPLOY.md)), durch den Betrieb | Offen   |

@@ -31,9 +31,10 @@ export default function PrivacyPage({
             <InfoSection id="zweck" title="Wozu?">
                 <p>
                     Über EduKSX-Shop bestellen Mitarbeitende später Hard- und
-                    Software. Im Moment gibt es nur Konten und die Anmeldung.
-                    Die Daten dienen dazu, dass nur berechtigte Personen
-                    hineinkommen, und nicht dazu, Verhalten zu überwachen.
+                    Software. Im Moment gibt es Konten, die Anmeldung und den
+                    Katalog. Die Daten dienen dazu, dass nur berechtigte
+                    Personen hineinkommen, und nicht dazu, Verhalten zu
+                    überwachen.
                 </p>
             </InfoSection>
             <InfoSection id="daten" title="Welche Daten?">
@@ -63,6 +64,11 @@ export default function PrivacyPage({
                         und Änderungen an Passkeys, Codes und Passwort; dazu,
                         wer ein Konto angelegt, gesperrt oder freigegeben hat,
                         und wer eine Auskunft erstellt hat.
+                    </li>
+                    <li>
+                        Katalog: wer Artikel, Kategorien, Lieferanten oder
+                        MWST-Sätze angelegt oder geändert hat. Was Sie im
+                        Katalog suchen, wertet niemand aus.
                     </li>
                 </ul>
             </InfoSection>
@@ -125,6 +131,10 @@ export default function PrivacyPage({
                     <li>
                         Verlauf der Änderungen an Ihrem Konto: so lange wie das
                         Konto.
+                    </li>
+                    <li>
+                        Verlauf des Katalogs: so lange wie der Artikel oder
+                        Lieferant.
                     </li>
                     <li>
                         Verschlüsselte Sicherungen: höchstens 30 Tage.

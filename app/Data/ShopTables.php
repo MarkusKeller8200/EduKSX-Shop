@@ -2,8 +2,10 @@
 
 namespace App\Data;
 
+use App\Enums\ProductType;
 use App\Enums\Role;
 use App\Enums\SetupPurpose;
+use App\Enums\VatCode;
 use EduKSX\Core\Data\DataClass;
 use EduKSX\Core\Database\TableKind;
 
@@ -20,7 +22,10 @@ final class ShopTables
     private const X = DataClass::Secret;
 
     /** Standardspalten, deren Klasse in allen Tabellen gleich ist. */
-    private const STANDARD = ['id', 'organization_id', 'user_id', 'created_at', 'created_by_id', 'updated_at', 'updated_by_id', 'lock_version'];
+    private const STANDARD = ['id', 'organization_id', 'user_id', 'created_at', 'updated_at', 'lock_version'];
+
+    /** Wer geändert hat, steht in der Historie nur als `actor_id`: Dort lässt sich der Personenbezug entfernen. */
+    private const AUTHORS = ['created_by_id', 'updated_by_id'];
 
     /**
      * @return array<string, array{kind: TableKind, table: array{0: string, 1: string, 2: string}, columns: array<string, array{0: DataClass, 1: string, 2?: string, 3?: class-string|array<string, string>}>}>
@@ -49,6 +54,36 @@ final class ShopTables
                 'code_hash' => [self::X, 'Übergebener Code', 'nur als Hash'],
                 'expires_at' => [self::I, 'Gültig bis'],
             ]],
+            'suppliers' => ['kind' => TableKind::Organization, 'table' => ['Lieferant', 'Lieferanten der Schule', 'Angaben zur Firma, keine Kontaktpersonen'], 'columns' => [
+                'name' => [self::I, 'Name'],
+                'website_url' => [self::I, 'Website'],
+                'customer_number' => [self::I, 'Kundennummer', 'der Schule beim Lieferanten'],
+                'order_email' => [self::I, 'E-Mail für Bestellungen', 'Funktionsadresse, keine persönliche Adresse'],
+                'is_active' => [self::I, 'Aktiv', 'inaktiv: Artikel erscheinen nicht im Katalog'],
+            ]],
+            'product_categories' => ['kind' => TableKind::Organization, 'table' => ['Kategorie', 'Kategorien des Katalogs', 'höchstens zwei Ebenen'], 'columns' => [
+                'parent_id' => [self::I, 'Übergeordnete Kategorie'],
+                'name' => [self::I, 'Name', 'je Schule eindeutig'],
+                'position' => [self::I, 'Reihenfolge'],
+            ]],
+            'vat_rates' => ['kind' => TableKind::Organization, 'table' => ['MWST-Satz', 'Sätze mit Gültigkeit', 'Grunddaten nach ESTV, danach gepflegt vom Einkauf'], 'columns' => [
+                'code' => [self::I, 'Art', '', VatCode::class],
+                'rate_basis_points' => [self::I, 'Satz', 'in Basispunkten, 810 sind 8,1 Prozent'],
+                'valid_from' => [self::I, 'Gültig ab'],
+                'valid_until' => [self::I, 'Gültig bis', 'leer: bis auf Weiteres'],
+            ]],
+            'products' => ['kind' => TableKind::Organization, 'table' => ['Artikel', 'Artikel des Katalogs', 'von Hand oder aus einer Datei erfasst'], 'columns' => [
+                'supplier_id' => [self::I, 'Lieferant'],
+                'category_id' => [self::I, 'Kategorie'],
+                'article_number' => [self::I, 'Artikelnummer', 'des Lieferanten, je Lieferant eindeutig'],
+                'name' => [self::I, 'Name'],
+                'description' => [self::I, 'Beschreibung', 'Freitext zum Artikel, keine Namen von Personen'],
+                'product_type' => [self::I, 'Art', '', ProductType::class],
+                'price_cents' => [self::I, 'Preis', 'in Rappen, inkl. MWST'],
+                'vat_code' => [self::I, 'MWST', 'Art des Satzes', VatCode::class],
+                'price_checked_on' => [self::I, 'Preis geprüft am'],
+                'is_active' => [self::I, 'Aktiv', 'inaktiv: erscheint nicht im Katalog'],
+            ]],
         ];
     }
 
@@ -61,7 +96,7 @@ final class ShopTables
     /** @return array<string, array<string, DataClass>> */
     public static function classes(): array
     {
-        return array_map(fn (array $table): array => array_fill_keys(self::STANDARD, self::I) + array_map(fn (array $column): DataClass => $column[0], $table['columns']), self::all());
+        return array_map(fn (array $table): array => array_fill_keys(self::STANDARD, self::I) + array_fill_keys(self::AUTHORS, self::P) + array_map(fn (array $column): DataClass => $column[0], $table['columns']), self::all());
     }
 
     /** @return array<string, array{table: array{0: string, 1: string, 2: string}, columns: array<string, list<mixed>>}> */

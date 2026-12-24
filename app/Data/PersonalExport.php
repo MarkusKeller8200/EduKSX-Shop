@@ -30,6 +30,10 @@ final class PersonalExport
     /** Tabellen ohne Angaben zu einer bestimmten Person, mit Begründung. */
     public const NOT_PERSONAL = [
         'organizations' => 'Angaben zur Schule; wer sie geändert hat, steht in data_changes',
+        'suppliers' => 'Angaben zu Firmen; wer sie geändert hat, steht in data_changes',
+        'product_categories' => 'Ordnung des Katalogs; wer sie geändert hat, steht in data_changes',
+        'vat_rates' => 'MWST-Sätze; wer sie geändert hat, steht in data_changes',
+        'products' => 'Angaben zu Artikeln; wer sie geändert hat, steht in data_changes',
         'security_hold_entries' => 'nur Verweise auf Einträge des Protokolls; ob ein Halt bekannt wird, entscheidet die zuständige Stelle',
         'security_target_ends' => 'Ende von Zuweisungen; das Modul führt keine',
     ];

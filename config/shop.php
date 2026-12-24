@@ -6,6 +6,9 @@ return [
     'organization_id' => env('EDUKSX_ORGANIZATION_ID', '01937a00-0000-7000-8000-000000000001'),
     'organization_name' => env('SHOP_ORGANIZATION_NAME', 'Musterschule'),
 
+    // Ortszeit für Kalendertage, z. B. «heute» bei Preisen und MWST-Sätzen
+    'timezone' => 'Europe/Zurich',
+
     'accounts' => [
         'activation_hours' => 72,       // Aktivierungslink für ein neues Konto (KONZEPT-ANMELDUNG RG4)
         'recovery_minutes' => 60,       // Link und Code nach Verlust des Passkeys (PP6)

@@ -56,7 +56,7 @@ in der Anwendung unter «System» das Impressum ausfüllen.
 Passkeys hängen an der Adresse in `APP_URL`. Wechselt die Domain, müssen alle ihren Passkey neu einrichten.
 
 **Zugriffsprotokoll:** Der Container führt keines, weil Einrichtungslinks in der Adresse stehen. Protokolliert der Reverse Proxy
-Zugriffe, dort `/einrichten/` ausnehmen und IP-Adressen höchstens 14 Tage behalten.
+Zugriffe, dort `/einrichten/` ausnehmen, bei `/katalog` und `/einkauf/` die Suchwörter (alles nach `?`, auch im `Referer`) weglassen und IP-Adressen höchstens 14 Tage behalten.
 
 **Zustand:** `/up` antwortet, sobald der Shop läuft, `/health` prüft Datenbank, Migrationen, Warteschlange und Speicher.
 
