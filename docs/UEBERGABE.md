@@ -17,17 +17,18 @@ danach wird er geschlossen.
 
 **Offene Punkte und ihr Status**
 
-| Punkt                                                                                               | Status    |
-| --------------------------------------------------------------------------------------------------- | --------- |
-| #1 Abgleich mit EduKSX-Architektur 0.4.0: Grundgerüst nach Modulvorlage planen                      | Offen     |
-| Steckbrief `docs/PROJEKTSTART.md` mit Grundgerüst bestätigt (24.12.2026)                            | Erledigt  |
-| #7 Konzept shop                                                                                     | Offen     |
-| #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Schritt 6 im Test               | In Arbeit |
-| Ruleset: Pflichtprüfung «pruefungen» durch «ci» ersetzt, alten Workflow gelöscht (24.12.2026)       | Erledigt  |
-| Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)           | Erledigt  |
-| #4 Datenschutz: DSFA bzw. Vorabkontrolle klären                                                     | Offen     |
-| Umgebungen: Werte für `APP_URL` und `DEPLOY_…`, Secrets und Deploy-Key (erst mit dem ersten Server) | Offen     |
-| Gemeinsame Skills aus Registry: kommen mit dem nächsten Update-PR des Blueprints                    | Offen     |
+| Punkt                                                                                                            | Status    |
+| ---------------------------------------------------------------------------------------------------------------- | --------- |
+| #1 Abgleich mit EduKSX-Architektur 0.4.0: Grundgerüst nach Modulvorlage planen                                   | Offen     |
+| Steckbrief `docs/PROJEKTSTART.md` mit Grundgerüst bestätigt (24.12.2026)                                         | Erledigt  |
+| #7 Konzept shop `docs/KONZEPT-SHOP.md`: SH1–SH5 entschieden, zwei Punkte in EduKSX-Architektur offen (Kapitel 9) | In Arbeit |
+| #21–#27 Umsetzung des Konzepts shop, je Schritt ein Issue mit `triage`                                           | Offen     |
+| #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Schritt 6 im Test                            | In Arbeit |
+| Ruleset: Pflichtprüfung «pruefungen» durch «ci» ersetzt, alten Workflow gelöscht (24.12.2026)                    | Erledigt  |
+| Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)                        | Erledigt  |
+| #4 Datenschutz: DSFA bzw. Vorabkontrolle klären                                                                  | Offen     |
+| Umgebungen: Werte für `APP_URL` und `DEPLOY_…`, Secrets und Deploy-Key (erst mit dem ersten Server)              | Offen     |
+| Gemeinsame Skills aus Registry: kommen mit dem nächsten Update-PR des Blueprints                                 | Offen     |
 
 Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
 
@@ -60,6 +61,12 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
+### Sitzung 2026-12-24 (21:42–) – Konzept shop
+
+- Entwurf `docs/KONZEPT-SHOP.md` (#7): Ablauf, Freigaben, Budget, Rollen, Datenmodell, Fristen, Schritte der Umsetzung.
+- SH1 bis SH5 entschieden, Issues #21 bis #27 angelegt.
+- Offen: Freigabe der Issues; Entscheide in EduKSX-Architektur zu Lehrmitteln (#22) und Historie (#27).
+
 ### Sitzung 2026-12-24 (13:52–) – Blueprint anwenden
 
 - Blueprint 0.16.0 mit dem Steckbrief angewendet, direkt auf `main`.
@@ -77,4 +84,5 @@ gehören zusätzlich in AGENTS.md.
 - Entscheid 2026-12-24 (Kachel): Blueprint 0.16.0 mit dem Steckbrief ohne Pull Request als erster Commit auf `main`.
 - Entscheid 2026-12-24 (Kachel): Plan für das Grundgerüst gutgeheissen, #8 zur Umsetzung freigegeben.
 - Entscheid 2026-12-24 (Kachel): Steckbrief samt Abschnitt «Grundgerüst» bestätigt.
+- Entscheid 2026-12-24 (Kachel): Shop-Konzept übernommen, mit Lehrmitteln von Anfang an (SH1–SH5 in `docs/KONZEPT-SHOP.md`).
 - Entscheid 2026-12-24 (Kachel): Schutzbedarf überall «vertraulich» statt «intern», wegen der Passwort-Hashes und Codes.

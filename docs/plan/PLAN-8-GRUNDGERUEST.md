@@ -82,9 +82,5 @@ Je Schritt ein eigener Pull Request.
 
 ## Für das Konzept shop (#7) offen
 
-| Frage                                                                              | Status |
-| ---------------------------------------------------------------------------------- | ------ |
-| Wer gibt Bestellungen frei, und ab welchem Betrag braucht es eine zweite Freigabe? | Offen  |
-| Budget je Schulhaus, Fachschaft, Klasse oder Person?                               | Offen  |
-| Woher kommt der Katalog: von Hand, Import, oder aus dem Prototyp `edu-shop`?       | Offen  |
-| Wie lange bleiben Bestellungen mit Personenbezug gespeichert?                      | Offen  |
+Die Fragen sind mit Vorschlag in [KONZEPT-SHOP](../KONZEPT-SHOP.md) Kapitel 3a aufgenommen (SH2 bis SH5) und werden dort entschieden.
+Status: In Arbeit
