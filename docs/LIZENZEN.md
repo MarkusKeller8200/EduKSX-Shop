@@ -41,6 +41,7 @@ Erzeugt aus `docs/third-party.json` mit `python3 .github/blueprint/third_party.p
 | [eduksx/core](https://github.com/MarkusKeller8200/EduKSX-Core)                   | Gemeinsame Bausteine der EduKSX-Module (Rollen, Rechte, Protokoll, Sicherheit, E-Mail-Versand) | MIT        | ✅ frei – Eigenes Paket, MIT                                                                                               |
 | [inertiajs/inertia-laravel](https://github.com/inertiajs/inertia-laravel)        | Inertia auf dem Server                                                                         | MIT        | ✅ frei                                                                                                                    |
 | [laravel/framework](https://laravel.com)                                         | Grundgerüst der Anwendung (PHP)                                                                | MIT        | ✅ frei – Framework MIT; kostenpflichtige Laravel-Dienste (Cloud, Forge, Nova) werden nicht genutzt                        |
+| [web-auth/webauthn-lib](https://github.com/web-auth/webauthn-lib)                | Prüfung der Passkeys (WebAuthn) über eduksx/core                                               | MIT        | ✅ frei – MIT; arbeitet ohne Netzwerkzugriff (KONZEPT-ANMELDUNG PK8)                                                       |
 
 ### Bau, Tests und Entwicklung (nicht ausgeliefert)
 

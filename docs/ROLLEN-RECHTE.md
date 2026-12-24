@@ -1,0 +1,15 @@
+# Rollen und Rechte – shop
+
+> Erzeugt mit `php artisan eduksx:rollen-rechte` aus `config/eduksx.php` (`access`) – nicht von Hand ändern.
+> Regeln: EduKSX-Architektur KONZEPT-ROLLEN (RO1–RO3). Geprüft wird immer das Recht, nie der Rollenname.
+
+| Recht | Bezeichnung | Scope | Schutzklasse | `reader` | `editor` | `admin` | Super-Admin |
+| --- | --- | --- | --- | :---: | :---: | :---: | :---: |
+| `accounts.lock` | Konten der eigenen Organisation sperren und freigeben | `shop:accounts.admin` | privileged |  |  | ✓ | ✓ |
+| `accounts.read` | Konten der eigenen Organisation lesen | `shop:accounts.admin` | privileged |  |  | ✓ | ✓ |
+| `own_account.read` | Eigenes Konto und eigene Passkeys lesen | `shop:own_account.read` | normal | ✓ | ✓ | ✓ | ✓ |
+| `own_account.write` | Eigene Passkeys, Wiederherstellungscodes und eigenes Passwort ändern | `shop:own_account.write` | normal | ✓ | ✓ | ✓ | ✓ |
+
+Schutzklassen: `normal`; `privileged` verlangt den zweiten Faktor; `system` nur Super-Admin.
+Super-Admin: alle Rechte ausser besonders schützenswerten (–); dafür braucht auch er eine Rolle (RO3) oder den
+protokollierten Notfallzugriff: je Organisation höchstens 60 Minuten, mit Step-up und Grund, Meldung an die Admins (#66).

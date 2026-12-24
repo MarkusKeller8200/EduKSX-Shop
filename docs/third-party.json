@@ -811,6 +811,28 @@
       }
     },
     {
+      "id": "packagist:web-auth/webauthn-lib",
+      "group": "laufzeit",
+      "name": "web-auth/webauthn-lib",
+      "use": "Prüfung der Passkeys (WebAuthn) über eduksx/core",
+      "license": "MIT",
+      "url": "https://github.com/web-auth/webauthn-lib",
+      "check": {
+        "type": "packagist",
+        "package": "web-auth/webauthn-lib"
+      },
+      "repo": "web-auth/webauthn-lib",
+      "vermarkten": {
+        "stufe": "frei",
+        "hinweis": "MIT; arbeitet ohne Netzwerkzugriff (KONZEPT-ANMELDUNG PK8)"
+      },
+      "checked": {
+        "version": "5.3.20",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
       "id": "packagist:fakerphp/faker",
       "group": "entwicklung",
       "name": "fakerphp/faker",

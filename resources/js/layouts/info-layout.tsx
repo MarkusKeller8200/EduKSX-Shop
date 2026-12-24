@@ -1,8 +1,18 @@
-import { Head } from '@inertiajs/react';
-import { AppHeader, ColorSchemeToggle, useColorScheme } from '@eduksx/ui';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import {
+    Alert,
+    AppHeader,
+    Button,
+    ColorSchemeToggle,
+    buttonClasses,
+    useColorScheme,
+} from '@eduksx/ui';
 import type { ReactNode } from 'react';
+import type { SharedProps } from '@/types/shared';
 
-/** Rahmen der Seiten ohne Anmeldung; Seitenleiste und Fusszeile mit den Pflichtlinks folgen mit Schritt 4 (#8). */
+const LINK = buttonClasses({ variant: 'ghost', size: 'sm' });
+
+/** Rahmen aller Seiten; Seitenleiste und Fusszeile mit den Pflichtlinks folgen mit Schritt 4 (#8). */
 export default function InfoLayout({
     title,
     lead,
@@ -13,11 +23,37 @@ export default function InfoLayout({
     children?: ReactNode;
 }) {
     const [scheme, setScheme] = useColorScheme();
+    const { user, status } = usePage<SharedProps>().props;
 
     return (
         <div className="flex min-h-dvh flex-col">
             <Head title={title} />
             <AppHeader product="Shop" homeUrl="/">
+                <nav aria-label="Konto" className="flex flex-wrap items-center">
+                    {user ? (
+                        <>
+                            {user.can.accounts ? (
+                                <Link href="/admin/benutzer" className={LINK}>
+                                    Benutzer
+                                </Link>
+                            ) : null}
+                            <Link href="/konto" className={LINK}>
+                                Mein Konto
+                            </Link>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => router.post('/abmelden')}
+                            >
+                                Abmelden
+                            </Button>
+                        </>
+                    ) : (
+                        <Link href="/anmelden" className={LINK}>
+                            Anmelden
+                        </Link>
+                    )}
+                </nav>
                 <ColorSchemeToggle value={scheme} onChange={setScheme} />
             </AppHeader>
             <main
@@ -30,6 +66,11 @@ export default function InfoLayout({
                     </h1>
                     <p className="text-muted-foreground">{lead}</p>
                 </header>
+                {status ? (
+                    <Alert variant="info" announce>
+                        {status}
+                    </Alert>
+                ) : null}
                 {children}
             </main>
         </div>

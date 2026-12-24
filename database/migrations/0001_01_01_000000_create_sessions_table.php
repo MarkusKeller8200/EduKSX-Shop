@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Sitzungen der Oberfläche; Konten und Organisation folgen mit Schritt 3 (#8)
+// Sitzungen der Oberfläche; user_id verweist auf users
 return new class extends Migration
 {
     public function up(): void

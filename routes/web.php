@@ -1,8 +1,59 @@
 <?php
 
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\AccountsController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\SetupController;
+use App\Http\Controllers\Auth\StepUpController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('start'))->name('start');
 
 Route::get('/openapi/shop-v1.json', fn () => response()->file(base_path('openapi/shop-v1.json'), ['Content-Type' => 'application/json']))->name('openapi');
+
+// Passkey-Wege sperren die Sitzung, damit zwei gleichzeitige Anfragen nicht dieselbe Aufgabe lesen (Auth\Passkeys)
+Route::middleware('guest')->controller(LoginController::class)->group(function (): void {
+    Route::get('/anmelden', 'create')->name('login');
+    Route::post('/anmelden/optionen', 'options')->middleware('throttle:login')->block()->name('login.options');
+    Route::post('/anmelden', 'store')->middleware('throttle:login')->block()->name('login.store');
+});
+
+// Einrichtungslink: neues Konto oder Verlust des Passkeys (KONZEPT-ANMELDUNG RG4, PP6)
+Route::controller(SetupController::class)->prefix('einrichten')->middleware('throttle:login')->group(function (): void {
+    Route::get('/', 'show')->name('setup');
+    Route::post('/nachweis', 'prove')->block()->name('setup.prove');
+    Route::post('/passwort', 'password')->block()->name('setup.password');
+    Route::post('/optionen', 'options')->block()->name('setup.options');
+    Route::post('/passkey', 'store')->block()->name('setup.store');
+    Route::get('/{token}', 'open')->where('token', '[A-Za-z0-9]{48}')->name('setup.open');
+});
+
+Route::middleware('auth')->group(function (): void {
+    Route::post('/abmelden', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::controller(StepUpController::class)->prefix('bestaetigen')->group(function (): void {
+        Route::get('/', 'show')->name('eduksx.step-up');
+        Route::post('/optionen', 'options')->middleware('throttle:login')->block()->name('step-up.options');
+        Route::post('/', 'store')->middleware('throttle:login')->block()->name('step-up.store');
+    });
+
+    Route::controller(AccountController::class)->prefix('konto')->group(function (): void {
+        Route::get('/', 'show')->middleware('can:own_account.read')->name('account');
+        Route::middleware(['can:own_account.write', 'eduksx.step-up'])->group(function (): void {
+            Route::post('/passkeys/optionen', 'options')->block()->name('account.passkeys.options');
+            Route::post('/passkeys', 'store')->block()->name('account.passkeys.store');
+            Route::delete('/passkeys/{passkey}', 'destroy')->whereUuid('passkey')->name('account.passkeys.destroy');
+            Route::post('/codes', 'codes')->name('account.codes');
+            Route::put('/passwort', 'password')->name('account.password');
+        });
+    });
+
+    Route::controller(AccountsController::class)->prefix('admin/benutzer')->group(function (): void {
+        Route::get('/', 'index')->middleware('can:accounts.read')->name('admin.accounts');
+        Route::middleware(['can:accounts.lock', 'eduksx.step-up'])->group(function (): void {
+            Route::post('/{user}/sperren', 'lock')->whereUuid('user')->name('admin.accounts.lock');
+            Route::post('/{user}/freigeben', 'unlock')->whereUuid('user')->name('admin.accounts.unlock');
+        });
+    });
+});

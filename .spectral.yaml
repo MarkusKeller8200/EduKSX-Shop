@@ -2,5 +2,5 @@
 extends:
     - ./vendor/eduksx/core/resources/spectral/eduksx.yaml
 rules:
-    # «Problem» steht schon bereit, wird aber erst mit dem ersten Endpunkt verwendet (#8, Schritt 3); dann Zeile löschen
+    # «Problem» steht schon bereit, wird aber erst mit dem ersten Endpunkt verwendet (Konzept shop, #7); dann Zeile löschen
     oas3-unused-component: off

@@ -1,6 +1,6 @@
 # Übergabe an einen neuen Chat – EduKSX-Shop
 
-Stand: **2026-12-24 (14:00)** – Blueprint 0.16.0 angewendet, Grundgerüst Schritt 2 von 6, noch kein Release; Meilenstein «0.1.0 – Grundgerüst».
+Stand: **2026-12-24 (14:00)** – Blueprint 0.16.0 angewendet, Grundgerüst Schritt 3 von 6, noch kein Release; Meilenstein «0.1.0 – Grundgerüst».
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
@@ -11,7 +11,7 @@ danach wird er geschlossen.
 
 **Stand Code und CI**
 
-- `main`: Blueprint 0.16.0 und Laravel-Grundgerüst Schritte 1 und 2 (#8); weiter mit Schritt 3 im Plan.
+- `main`: Blueprint 0.16.0 und Laravel-Grundgerüst Schritte 1 bis 3 (#8); weiter mit Schritt 4 im Plan.
 - Noch kein Release; das nächste nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check`; in der CI der Workflow `ci` (Pflichtprüfung im Ruleset).
 
@@ -22,7 +22,7 @@ danach wird er geschlossen.
 | #1 Abgleich mit EduKSX-Architektur 0.4.0: Grundgerüst nach Modulvorlage planen                      | Offen     |
 | Steckbrief `docs/PROJEKTSTART.md` mit Grundgerüst bestätigt (24.12.2026)                            | Erledigt  |
 | #7 Konzept shop                                                                                     | Offen     |
-| #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Schritt 2 im Test               | In Arbeit |
+| #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Schritt 3 im Test               | In Arbeit |
 | Ruleset: Pflichtprüfung «pruefungen» durch «ci» ersetzt, alten Workflow gelöscht (24.12.2026)       | Erledigt  |
 | Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)           | Erledigt  |
 | #4 Datenschutz: DSFA bzw. Vorabkontrolle klären                                                     | Offen     |
@@ -39,6 +39,8 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 
 **Hinweise für die Arbeit**
 
+- Ändert ein Recht, `php artisan eduksx:rollen-rechte` ausführen. Neue Tabellen mit `organization_id` erhalten `BelongsToOrganization` und einen Eintrag in `App\Data\ShopTables`.
+- Passkeys gelten nur für die Adresse aus `APP_URL`; lokal `http://localhost:8000`, nicht `127.0.0.1`.
 - Vorgaben: EduKSX-Architektur (`KONZEPT-MODULVORLAGE.md`, `KONZEPT-STACK.md`, `KONZEPT-ROLLEN.md`).
 - Der frühere Prototyp liegt im Repository `edu-shop`; nichts daraus ist übernommen.
 
@@ -59,6 +61,7 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 - Blueprint 0.16.0 mit dem Steckbrief angewendet, direkt auf `main`.
 - Grundgerüst Schritt 1 (#8): Laravel und CI.
 - Grundgerüst Schritt 2 (#8): Steckbrief, `/health`, API-Gerüst, Konformitätstest.
+- Grundgerüst Schritt 3 (#8): Konten, Anmeldung mit Passkey, Rollen, Trennung der Organisationen.
 
 ## Entscheide
 
