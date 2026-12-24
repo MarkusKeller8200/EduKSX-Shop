@@ -1,6 +1,6 @@
 # Projektstart – EduKSX-Shop
 
-Stand: 2026-12-24 · Status: **OFFEN** – Grundgerüst erst nach Bestätigung durch Projektverantwortliche:r
+Stand: 2026-12-24 · Status: **BESTÄTIGT** am 24.12.2026 durch Projektverantwortliche:r (Kachel)
 
 Steckbrief aus der Start-Checkliste (`start.py --ziel …` im GitHub-Blueprint). Er ist die Grundlage für das Grundgerüst
 und für die Konfiguration in `.github/blueprint.toml`. Änderungen hier festhalten und `start.py` erneut ausführen.
@@ -70,13 +70,13 @@ Datenschutzstelle einbeziehen (z. B. Vorabkontrolle bzw. Datenschutz-Folgenabsch
 Vorschlag für Aufbau, Ordner und erste Dateien – wird vor dem Anlegen mit Projektverantwortliche:r
 abgestimmt (Status je Punkt: BESCHLOSSEN, EMPFOHLEN, OFFEN, ZU PRÜFEN):
 
-| Punkt        | Vorschlag                                                                                         | Status |
-| ------------ | ------------------------------------------------------------------------------------------------- | ------ |
-| Technik      | PHP, JavaScript / TypeScript · Laravel 13 mit Inertia, React, TypeScript, Tailwind und @eduksx/ui | OFFEN  |
-| Ordner       | Quellcode, `tests/`, `docs/`                                                                      | OFFEN  |
-| Prüfungen    | `composer ci:check` (Workflow «pruefungen»)                                                       | OFFEN  |
-| Version      | `VERSION` mit 0.1.0                                                                               | OFFEN  |
-| Auslieferung | Server                                                                                            | OFFEN  |
+| Punkt        | Vorschlag                                                                                         | Status                 |
+| ------------ | ------------------------------------------------------------------------------------------------- | ---------------------- |
+| Technik      | PHP, JavaScript / TypeScript · Laravel 13 mit Inertia, React, TypeScript, Tailwind und @eduksx/ui | BESCHLOSSEN 24.12.2026 |
+| Ordner       | Quellcode, `tests/`, `docs/`                                                                      | BESCHLOSSEN 24.12.2026 |
+| Prüfungen    | `composer ci:check` (Workflow «pruefungen»)                                                       | BESCHLOSSEN 24.12.2026 |
+| Version      | `VERSION` mit 0.1.0                                                                               | BESCHLOSSEN 24.12.2026 |
+| Auslieferung | Server                                                                                            | BESCHLOSSEN 24.12.2026 |
 
 ## Erster Meilenstein: 0.1.0 – Grundgerüst
 

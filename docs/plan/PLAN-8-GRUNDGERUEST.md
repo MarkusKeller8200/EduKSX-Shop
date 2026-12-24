@@ -1,0 +1,56 @@
+# Plan: Laravel-Grundgerüst (#8)
+
+Stand: 2026-12-24 · Status: **ENTWURF** – umgesetzt wird erst nach Freigabe von #8
+
+Grundlagen in EduKSX-Architektur: [KONZEPT-MODULVORLAGE](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-MODULVORLAGE.md)
+(§4), [KONZEPT-STACK](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-STACK.md),
+[KONZEPT-ANMELDUNG](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-ANMELDUNG.md) und
+[KONZEPT-ROLLEN](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-ROLLEN.md). Vorbild für den Aufbau ist
+[EduKSX-Time](https://github.com/MarkusKeller8200/EduKSX-Time), das jüngste Modul mit demselben Stack.
+
+## Ziel
+
+Ein Modul, das baut, sich anmelden lässt und alle Prüfungen besteht, aber noch keine Bestellungen kennt. Der Bestellablauf
+folgt nach dem Konzept shop (#7).
+
+**Nichtziele:** kein Katalog, keine Bestellungen, keine Freigaben, kein Budget, keine Übernahme von Code oder Daten aus `edu-shop`.
+
+## Entscheide
+
+| Nr. | Frage                 | Vorgabe bzw. Vorschlag                                                                                                 | Verbindlichkeit           | Status |
+| --- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------ |
+| G1  | Versionen             | PHP 8.5, Laravel 13, Node 26, PostgreSQL 18, aktuelle Major von React, Inertia, TypeScript und Tailwind                | BESCHLOSSEN (Stack ST2)   | Offen  |
+| G2  | Datenbank             | PostgreSQL in Entwicklung, Test, CI und Betrieb, weil der Shop Personendaten bearbeitet                                | BESCHLOSSEN (Stack ST6/7) | Offen  |
+| G3  | Anmeldung             | lokales Login mit Passkey-Pflicht für Erwachsene; Entra ID der Schule vor dem Echtbetrieb, Ident als weiterer Anbieter | BESCHLOSSEN (AN1, 12, 13) | Offen  |
+| G4  | Ausgangsbasis         | Aufbau von EduKSX-Time übernehmen, ohne dessen Fachcode; das spart Arbeit und hält die Module gleich                   | EMPFOHLEN                 | Offen  |
+| G5  | Rollen im Grundgerüst | nur `reader`, `editor`, `admin`; Fachrollen wie Freigabe oder Einkauf legt das Konzept shop fest                       | EMPFOHLEN                 | Offen  |
+| G6  | Betriebsart           | `isolated` (eine Instanz je Schule), wie Time                                                                          | EMPFOHLEN                 | Offen  |
+
+## Schritte
+
+Je Schritt ein eigener Pull Request.
+
+| Nr. | Inhalt                                                                                                                                                      | Status |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Laravel mit `eduksx/core`, Inertia, React und `@eduksx/ui`; `composer ci:check`; CI mit PostgreSQL; in `.github/blueprint.toml` auf die eigene CI umstellen | Offen  |
+| 2   | Steckbrief (`config/eduksx.php`, `/.well-known/eduksx-module.json`), `/up`, `/health`, OpenAPI-Gerüst `openapi/shop-v1.json`, Spectral, Konformitätstest    | Offen  |
+| 3   | Organisation, Konten, Anmeldung mit Passkey, Rollen und Rechte, `docs/ROLLEN-RECHTE.md` aus dem Code, Mandantentest mit zwei Organisationen                 | Offen  |
+| 4   | Oberfläche: Seitenleiste, `/sitemap`, Pflichtseiten in der Fusszeile (MV8), Administration unter `/admin`, Tests der Barrierefreiheit                       | Offen  |
+| 5   | Dockerfile, Compose-Datei zum lokalen Testen, `docs/DEPLOY.md`                                                                                              | Offen  |
+| 6   | Datenschutz: Verzeichnis der Bearbeitungen, `app/Data/Purposes.php`, Export «alle Daten einer Person», `docs/NACHWEIS-ISMS.md`; Vorabkontrolle klären (#4)  | Offen  |
+
+## Abnahme
+
+- [ ] `composer ci:check` und CI sind grün, auch der Konformitätstest aus Core
+- [ ] Anmeldung mit Passkey funktioniert lokal im Docker mit erfundenen Konten
+- [ ] Ein Konto der einen Organisation sieht nichts von der anderen
+- [ ] `/health`, Steckbrief und Pflichtseiten sind erreichbar
+
+## Für das Konzept shop (#7) offen
+
+| Frage                                                                              | Status |
+| ---------------------------------------------------------------------------------- | ------ |
+| Wer gibt Bestellungen frei, und ab welchem Betrag braucht es eine zweite Freigabe? | Offen  |
+| Budget je Schulhaus, Fachschaft, Klasse oder Person?                               | Offen  |
+| Woher kommt der Katalog: von Hand, Import, oder aus dem Prototyp `edu-shop`?       | Offen  |
+| Wie lange bleiben Bestellungen mit Personenbezug gespeichert?                      | Offen  |
