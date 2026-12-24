@@ -27,7 +27,7 @@ final class Purposes
                 'operations' => ['anmelden', 'bestätigen', 'sperren', 'freigeben', 'Auskunft erstellen'],
             ],
             'history' => [
-                'purpose' => 'Änderungen an Konten und an der Schule nachvollziehen',
+                'purpose' => 'Änderungen an Konten, an der Schule und am Katalog nachvollziehen',
                 'basis' => $security,
                 'scope' => 'Organisation',
                 'subjects' => 'Mitarbeitende mit einem Konto',
@@ -45,6 +45,16 @@ final class Purposes
                 'retention' => config('eduksx.security_log.retention_days')." Tage; Änderungen an Konten und Auskünfte {$years} Jahre (DB-E15, ZU PRÜFEN)",
                 'tables' => ['security_events', 'security_holds', 'security_hold_entries', 'security_hold_requests', 'security_target_ends'],
                 'operations' => ['schreiben', 'Auskunft erstellen', 'nach Frist leeren'],
+            ],
+            'catalog' => [
+                'purpose' => 'Katalog führen, aus dem Mitarbeitende Hard- und Software für die Schule wählen',
+                'basis' => 'Aufgabe der Schule: Material beschaffen; genaue Bestimmung ZU PRÜFEN',
+                'scope' => 'Organisation',
+                'subjects' => 'keine vorgesehen; Mitarbeitende des Einkaufs nur als Person, die angelegt oder geändert hat',
+                'recipients' => 'alle mit einem Konto der Schule: aktive Artikel mit Lieferant und Preis; Einkauf auch Kundennummer und E-Mail der Lieferanten',
+                'retention' => 'solange in Gebrauch, danach inaktiv; Löschen folgt mit #27',
+                'tables' => ['suppliers', 'product_categories', 'vat_rates', 'products'],
+                'operations' => ['anzeigen', 'suchen', 'anlegen', 'ändern', 'aus einer Datei übernehmen'],
             ],
             'settings' => [
                 'purpose' => 'Angaben der Instanz, zum Beispiel das Impressum',

@@ -57,7 +57,7 @@ return [
 
     /*
     | Gespeichert wird in UTC (DB-Standard A4), damit die doppelte Stunde der Zeitumstellung im Oktober eindeutig bleibt.
-    | Tage und Anzeige richten sich nach der Ortszeit in config/time.php («timezone»).
+    | Tage und Anzeige richten sich nach der Ortszeit in config/shop.php («timezone»).
     */
 
     'timezone' => 'UTC',

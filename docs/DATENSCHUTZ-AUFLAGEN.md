@@ -18,6 +18,7 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P1 | 2026-12-24 | Plan zu #8 Schritt 6 (Verzeichnis, Auskunft) | unbedenklich mit Auflagen | 1–6 |
 | P2 | 2026-12-24 | Umsetzung zu #8 Schritt 6 | nicht freigeben | 7–10 |
 | P3 | 2026-12-24 | Nachprüfung der Korrekturen zu P2 | unbedenklich | – |
+| P4 | 2026-12-24 | Umsetzung zu #21 (Katalog, Import) | unbedenklich mit Auflagen | 11–13 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -39,5 +40,8 @@ Konten, Protokolle, Image) hat der `privacy-reviewer` nicht als Ganzes geprüft;
 | 8 | P2 | blockierend | Auskunft der Administration zeigte Schritte der Person beim Einrichten | `PersonalExport::OWN_ACTIONS`, `PrivacyTest` | 🟢 Erledigt |
 | 9 | P2 | vor dem Echtbetrieb | Datenschutzerklärung nennt den Inhalt der Auskunft | `pages/info/datenschutz.tsx` | 🟢 Erledigt |
 | 10 | P2 | vor dem Echtbetrieb | Zu weit gehende Aussagen in ISMS-Nachweis und «Meine Daten» | `docs/NACHWEIS-ISMS.md`, `pages/konto.tsx` | 🟢 Erledigt |
+| 11 | P4 | vor dem Echtbetrieb | Historie nannte in den Werten, wer geändert hat; dort liesse sich der Personenbezug nicht entfernen | `ShopTables::AUTHORS`, `CatalogTest` | Im Test |
+| 12 | P4 | vor dem Echtbetrieb | Katalog, Import und dessen Historie fehlten im Datenfluss und bei den Fristen | [DATENSCHUTZ.md](DATENSCHUTZ.md) §1, §2 | Im Test |
+| 13 | P4 | Hinweis | Suchwörter stehen in der Adresse; ein Reverse Proxy darf sie nicht protokollieren | [DEPLOY.md](DEPLOY.md) | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

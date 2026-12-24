@@ -21,6 +21,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - «Meine Daten» unter «Mein Konto»: die Angaben zum eigenen Konto herunterladen, auch Anmeldungen und Änderungen (#8, Schritt 6). Für Gesuche per Brief erstellt die Administration mit dem neuen Recht `accounts.export` eine Auskunft, ohne Anmeldungen und eigene Handlungen der Person. Jede Auskunft steht im Sicherheitsprotokoll.
 - Verzeichnis der Bearbeitungen (`docs/DATENSCHUTZ-VERZEICHNIS.md`) aus dem Code, Nachweis für das ISMS der Schule (`docs/NACHWEIS-ISMS.md`) und `docs/DATENSCHUTZ.md` mit dem heutigen Stand.
 - `robots.txt` und `sitemap.xml`: Suchmaschinen sehen nur öffentliche Seiten und nur in der Produktion.
+- Katalog (#21): Alle mit einem Konto suchen und filtern Artikel mit Preis inkl. MWST. Der Einkauf (Rolle `editor`) pflegt Artikel, Kategorien, Lieferanten und MWST-Sätze unter `/einkauf` mit den neuen Rechten `products.read` und `products.write`.
+- Import von Artikeln aus CSV oder Excel (#21) mit Vorschau: neu, geändert, fehlerhaft. Gespeichert wird erst beim Übernehmen, die Datei selbst nie. `shop:einrichten` legt die MWST-Sätze 8,1 % und 2,6 % an.
+- Fehlermeldungen in Formularen auf Deutsch; ändern zwei Personen denselben Eintrag, geht keine Änderung verloren.
 
 ### Betrieb
 

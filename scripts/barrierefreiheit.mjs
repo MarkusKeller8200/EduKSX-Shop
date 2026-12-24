@@ -26,10 +26,30 @@ const INFO = [
 const ACCOUNT = [
     '/konto',
     '/bestaetigen',
+    '/katalog',
+    '/einkauf/artikel',
+    '/einkauf/kategorien',
+    '/einkauf/lieferanten',
+    '/einkauf/mwst',
+    '/einkauf/import',
     '/admin',
     '/admin/benutzer',
     '/admin/system',
 ];
+/** Seite → Taste, die ihren Dialog öffnet */
+const DIALOGS = {
+    '/einkauf/artikel': 'Artikel anlegen',
+    '/einkauf/kategorien': 'Kategorie anlegen',
+    '/einkauf/lieferanten': 'Lieferant anlegen',
+    '/einkauf/mwst': 'Neuen Satz anlegen',
+};
+/** Erfundene Artikel: einer ist fehlerhaft, damit die Vorschau beides zeigt */
+const CATALOG = [
+    'Artikelnummer;Name;Lieferant;Kategorie;Art;Preis inkl. MWST;MWST',
+    'NB-14;Notebook 14 Zoll;Muster Informatik AG;Notebooks;Hardware;1299.90;Normalsatz',
+    'MA-1;Maus ohne Kabel;Beispiel Technik GmbH;Eingabegeräte;Zubehör;24.50;Normalsatz',
+    'X-1;Ohne Preis;Beispiel Technik GmbH;Eingabegeräte;Zubehör;;Normalsatz',
+].join('\n');
 let failures = 0;
 
 const fail = (text) => {
@@ -44,6 +64,15 @@ async function checkPage(page, path, where) {
 
         return;
     }
+    await analyse(page, where);
+    if (DIALOGS[path]) {
+        await page.getByRole('button', { name: DIALOGS[path] }).click();
+        await page.getByRole('dialog').waitFor();
+        await analyse(page, `${where}, Dialog`);
+    }
+}
+
+async function analyse(page, where) {
     const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         // Wortmarken sind vom Kontrast ausgenommen (WCAG 1.4.3 «Logotypes»)
@@ -59,6 +88,23 @@ async function checkPage(page, path, where) {
     ) {
         fail(`${where}: breiter als das Fenster`);
     }
+}
+
+/** Import von der Datei bis in den Katalog; füllt zugleich die Seiten für die Prüfung. */
+async function importCatalog(page) {
+    await page.goto(`${base}/einkauf/import`);
+    await page.locator('input[type=file]').setInputFiles({
+        name: 'artikel.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(CATALOG),
+    });
+    await page.getByRole('button', { name: 'Datei prüfen' }).click();
+    await page.getByRole('tab', { name: 'Fehlerhaft (1)' }).click();
+    await analyse(page, '/einkauf/import (Vorschau)');
+    await page.getByRole('button', { name: '2 Artikel übernehmen' }).click();
+    await page.getByText('Import übernommen: 2 neu').waitFor();
+    await page.goto(`${base}/katalog?suche=notebook`);
+    await page.getByRole('heading', { name: 'Notebook 14 Zoll' }).waitFor();
 }
 
 /** Alle Seiten in allen Ansichten; hell und dunkel laufen gleichzeitig in zwei Tabs. */
@@ -86,6 +132,7 @@ try {
     const guest = await newContext(browser);
     const admin = await newContext(browser);
     await signIn(admin.page, link);
+    await importCatalog(admin.page);
     await Promise.all([
         check(guest.context, 'ohne Anmeldung', [...INFO, '/anmelden']),
         check(admin.context, 'Administration', [...INFO, ...ACCOUNT]),

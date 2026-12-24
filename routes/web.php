@@ -7,7 +7,13 @@ use App\Http\Controllers\Admin\SystemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\SetupController;
 use App\Http\Controllers\Auth\StepUpController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Pages\InfoPages;
+use App\Http\Controllers\Purchasing\CategoriesController;
+use App\Http\Controllers\Purchasing\ProductImportController;
+use App\Http\Controllers\Purchasing\ProductsController;
+use App\Http\Controllers\Purchasing\SuppliersController;
+use App\Http\Controllers\Purchasing\VatRatesController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -63,6 +69,23 @@ Route::middleware('auth')->group(function (): void {
             Route::delete('/passkeys/{passkey}', 'destroy')->whereUuid('passkey')->name('account.passkeys.destroy');
             Route::post('/codes', 'codes')->name('account.codes');
             Route::put('/passwort', 'password')->name('account.password');
+        });
+    });
+
+    Route::get('/katalog', CatalogController::class)->middleware('can:products.read')->name('catalog');
+
+    // Einkauf pflegt den Katalog (KONZEPT-SHOP Kapitel 4)
+    Route::prefix('einkauf')->middleware('can:products.write')->group(function (): void {
+        foreach (['artikel' => ProductsController::class, 'kategorien' => CategoriesController::class, 'lieferanten' => SuppliersController::class, 'mwst' => VatRatesController::class] as $path => $controller) {
+            Route::get("/{$path}", [$controller, 'index'])->name("purchasing.{$path}");
+            Route::post("/{$path}", [$controller, 'store']);
+            Route::put("/{$path}/{id}", [$controller, 'update'])->whereUuid('id');
+        }
+        Route::controller(ProductImportController::class)->prefix('import')->group(function (): void {
+            Route::get('/', 'show')->name('purchasing.import');
+            Route::post('/', 'preview');
+            Route::post('/uebernehmen', 'apply')->name('purchasing.import.apply');
+            Route::get('/vorlage', 'template')->name('purchasing.import.template');
         });
     });
 

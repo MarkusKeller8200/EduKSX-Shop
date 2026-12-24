@@ -160,10 +160,10 @@ Pflichtspalten nach A3a sind nicht aufgeführt. Klassen: I = intern, P = persone
 
 | Tabelle                      | Eine Zeile ist                                        | Wichtige Felder                                                                                                                                                                                              | Klasse | Status |
 | ---------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ |
-| `suppliers`                  | ein Lieferant                                         | `name`, `website_url`, `customer_number`, `order_email` (Funktionsadresse), `is_active`                                                                                                                      | I      | Offen  |
-| `product_categories`         | eine Kategorie                                        | `name`, `parent_id`, `position`                                                                                                                                                                              | I      | Offen  |
-| `vat_rates`                  | ein MWST-Satz mit Gültigkeit                          | `code`, `rate_basis_points`, `valid_from`, `valid_until`                                                                                                                                                     | I      | Offen  |
-| `products`                   | ein Artikel des Katalogs                              | `supplier_id`, `category_id`, `article_number`, `name`, `description`, `product_type` (`hardware`, `software`, `accessory`, `teaching_material`), `price_cents`, `vat_code`, `price_checked_on`, `is_active` | I      | Offen  |
+| `suppliers`                  | ein Lieferant                                         | `name`, `website_url`, `customer_number`, `order_email` (Funktionsadresse), `is_active`                                                                                                                      | I      | Im Test |
+| `product_categories`         | eine Kategorie                                        | `name`, `parent_id`, `position`                                                                                                                                                                              | I      | Im Test |
+| `vat_rates`                  | ein MWST-Satz mit Gültigkeit                          | `code`, `rate_basis_points`, `valid_from`, `valid_until`                                                                                                                                                     | I      | Im Test |
+| `products`                   | ein Artikel des Katalogs                              | `supplier_id`, `category_id`, `article_number`, `name`, `description`, `product_type` (`hardware`, `software`, `accessory`, `teaching_material`), `price_cents`, `vat_code`, `price_checked_on`, `is_active` | I      | Im Test |
 | `teaching_materials`         | Angaben zu einem Lehrmittel                           | `product_id`, `isbn`, `subject`, `grade_from`, `grade_until`                                                                                                                                                 | I      | Offen  |
 | `teaching_material_statuses` | Zürcher Lehrmittelstatus je Schuljahr                 | `teaching_material_id`, `school_year`, `status` (`mandatory`, `alternative_mandatory`, `other`)                                                                                                              | I      | Offen  |
 | `organization_units`         | Schulhaus, Fachschaft oder Klasse                     | `unit_type`, `name`, `school_year`, `platform_id`; befristet, bis `connect` sie liefert                                                                                                                      | I      | Offen  |
@@ -178,6 +178,8 @@ Pflichtspalten nach A3a sind nicht aufgeführt. Klassen: I = intern, P = persone
 | `goods_receipts`             | eine Lieferung bzw. Teillieferung                     | `purchase_order_item_id`, `quantity`, `received_on`, `received_by_id`                                                                                                                                        | P      | Offen  |
 | `supplier_invoices`          | ein Rechnungsbetrag                                   | `purchase_order_id`, `budget_id`, `invoice_number`, `invoiced_on`, `amount_cents`; ohne Datei                                                                                                                | I      | Offen  |
 
+- `product_type` kennt vorerst `hardware`, `software` und `accessory`; `teaching_material` kommt mit #22. Der Name von Lieferant und
+  Kategorie ist je Schule eindeutig, damit der Import sie findet; Kategorien haben höchstens zwei Ebenen.
 - **Budgetstand wird berechnet, nicht gespeichert** (A2 Regel 3): verfügbar = Kredit − reserviert − verbraucht. «Beantragt» steht
   daneben. Damit zwei gleichzeitige Freigaben nicht dasselbe Geld verplanen, sperrt die Freigabe die Zeile des Budgets.
 - **Ausnahme zu A2 Regel 7:** `order_items` hält Name, Preis und MWST-Satz als Abbild vom Einreichen, damit eine spätere Änderung im
@@ -268,7 +270,7 @@ Tabelle erhält einen Zweck in `app/Data/Purposes.php` und einen Platz in `App\D
 
 | Schritt | Inhalt                                                                     | Braucht      | Issue | Status |
 | ------- | -------------------------------------------------------------------------- | ------------ | ----- | ------ |
-| 1       | Katalog: Lieferanten, Kategorien, Artikel, MWST-Sätze, Import aus CSV      | –            | #21   | Offen  |
+| 1       | Katalog: Lieferanten, Kategorien, Artikel, MWST-Sätze, Import aus CSV      | –            | #21   | Im Test |
 | 2       | Lehrmittel im Katalog mit Lehrmittelstatus                                 | 1, Kapitel 9 | #22   | Offen  |
 | 3       | Rollen, Schulhäuser, Fachschaften und Klassen, Budgets mit Zuständigkeiten | –            | #23   | Offen  |
 | 4       | Warenkorb, Klassenbestellung, einreichen, «Meine Bestellungen»             | 1, 3         | #24   | Offen  |
