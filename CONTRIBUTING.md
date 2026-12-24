@@ -42,3 +42,7 @@ Status eines Issues:
 
 Versionsnummern und Releases setzt **nur Projektverantwortliche:r** – bitte `VERSION` nicht ändern.
 Ablauf in [docs/GITHUB-ABLAUF.md](docs/GITHUB-ABLAUF.md).
+
+## Entwicklungsumgebung
+
+PHP 8.5, Node 26 und PostgreSQL 18 mit den Datenbanken `shop` und `shop_test`; einrichten mit `composer setup`, starten mit `composer dev` (siehe README).
