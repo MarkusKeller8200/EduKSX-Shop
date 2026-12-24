@@ -1,6 +1,6 @@
 # Konzept: EduKSX-Shop – Bestellungen, Freigaben, Budget (#7)
 
-Stand: 2026-12-24 (vor 0.1.0) · Modulschlüssel `shop` · Status: **ENTWURF** · Verantwortlich: Markus Keller
+Stand: 2026-12-24 (vor 0.1.0) · Modulschlüssel `shop` · Status: **IN ARBEIT** · Verantwortlich: Markus Keller
 
 Verbindlichkeit nach [KONZEPT-VORLAGE](KONZEPT-VORLAGE.md): **BESCHLOSSEN**, **EMPFOHLEN**, **OFFEN**, **ZU PRÜFEN**. Der Status
 nennt den Stand der Arbeit: Offen, In Arbeit, Im Test, Erledigt. Dieses Konzept ist keine Freigabe: Umgesetzt wird erst, was als
@@ -8,7 +8,7 @@ Issue mit `_1 bereit` freigegeben ist. Rechtliche Angaben sind eine Arbeitshilfe
 
 ## 1. Ziel
 
-Mitarbeitende und Lehrpersonen bestellen Hard- und Software der Schule an einem Ort, vor allem für ganze Klassen. Die
+Mitarbeitende und Lehrpersonen bestellen Hard- und Software und Lehrmittel der Schule an einem Ort, vor allem für ganze Klassen. Die
 zuständige Person gibt frei und sieht dabei, was das Budget noch hergibt. Der Einkauf bestellt gesammelt beim Lieferanten.
 
 **Nichtziele**
@@ -69,15 +69,15 @@ immer genau für das, was die freigebende Person gesehen hat.
 
 ## 3. Entscheide
 
-### 3a. Von Projektverantwortliche:r zu entscheiden
+### 3a. Entscheide von Projektverantwortliche:r
 
-| Nr. | Frage                          | Optionen                                                                                                                                     | Vorschlag                                                                                                                                                                                                | Verbindlichkeit | Status |
-| --- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------ |
-| SH1 | Sortiment                      | A nur Hard- und Software / B zusätzlich Lehrmittel von Anfang an / C Hard- und Software zuerst, Lehrmittel als spätere Stufe                 | **C.** Der Steckbrief nennt nur Hard- und Software, der Prototyp `edu-shop` ist aber ein Lehrmittelkatalog. Lehrmittel erweitern den Zweck des Moduls und brauchen einen Entscheid in EduKSX-Architektur | OFFEN           | Offen  |
-| SH2 | Freigabe                       | A budgetverantwortliche Person, ab einer Grenze eine zweite / B immer eine Person / C immer zwei Personen                                    | **A**, Grenze ab Werk CHF 1'000 inkl. MWST je Bestellung, jede Schule stellt sie ein                                                                                                                     | OFFEN           | Offen  |
-| SH3 | Budget                         | A je Schulhaus und Fachschaft / B zusätzlich je Klasse / C nur je Schulhaus                                                                  | **A.** Eine Klassenbestellung belastet das Budget des Schulhauses oder der Fachschaft. Nie ein Budget je Person                                                                                          | OFFEN           | Offen  |
-| SH4 | Herkunft des Katalogs          | A von Hand und Import aus CSV / B nur von Hand / C zusätzlich automatisches Einlesen von Webshops                                            | **A.** Automatisches Einlesen braucht die Zustimmung jedes Anbieters und viel Pflege                                                                                                                     | OFFEN           | Offen  |
-| SH5 | Aufbewahrung mit Personenbezug | A Personenbezug 2 Jahre nach Abschluss entfernen, Bestellung ohne Namen 10 Jahre / B alles 10 Jahre / C alles 2 Jahre nach Abschluss löschen | **A**, sofern der Bestellbeleg mit den Freigaben bei der Rechnung im Finanzsystem liegt (Kapitel 6)                                                                                                      | OFFEN           | Offen  |
+| Nr. | Frage                          | Optionen                                                                                                                                     | Vorschlag                                                                                                                                                              | Verbindlichkeit                 | Status      |
+| --- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ----------- |
+| SH1 | Sortiment                      | A nur Hard- und Software / B zusätzlich Lehrmittel von Anfang an / C Hard- und Software zuerst, Lehrmittel als spätere Stufe                 | **B.** Hard- und Software und Lehrmittel. Lehrmittel erweitern den Zweck des Moduls; ihr Teil wird erst nach dem Entscheid in EduKSX-Architektur umgesetzt (Kapitel 9) | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt 🟢 |
+| SH2 | Freigabe                       | A budgetverantwortliche Person, ab einer Grenze eine zweite / B immer eine Person / C immer zwei Personen                                    | **A**, Grenze ab Werk CHF 1'000 inkl. MWST je Bestellung, jede Schule stellt sie ein                                                                                   | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt 🟢 |
+| SH3 | Budget                         | A je Schulhaus und Fachschaft / B zusätzlich je Klasse / C nur je Schulhaus                                                                  | **A.** Eine Klassenbestellung belastet das Budget des Schulhauses oder der Fachschaft. Nie ein Budget je Person                                                        | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt 🟢 |
+| SH4 | Herkunft des Katalogs          | A von Hand und Import aus CSV / B nur von Hand / C zusätzlich automatisches Einlesen von Webshops                                            | **A.** Automatisches Einlesen braucht die Zustimmung jedes Anbieters und viel Pflege                                                                                   | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt 🟢 |
+| SH5 | Aufbewahrung mit Personenbezug | A Personenbezug 2 Jahre nach Abschluss entfernen, Bestellung ohne Namen 10 Jahre / B alles 10 Jahre / C alles 2 Jahre nach Abschluss löschen | **A**, sofern der Bestellbeleg mit den Freigaben bei der Rechnung im Finanzsystem liegt (Kapitel 6)                                                                    | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt 🟢 |
 
 ### 3b. Fachliche Regeln
 
@@ -94,7 +94,8 @@ immer genau für das, was die freigebende Person gesehen hat.
 | SH14 | Freier Wunsch                  | erlaubt, mit geschätztem Preis; der Einkauf ergänzt Artikel und Preis im Zustand `completing`. Die freigebende Person sieht nur die Endfassung                                                                                                                                                                                                             | EMPFOHLEN                                         | Offen  |
 | SH15 | Vergaberecht                   | Hinweis an den Einkauf, wenn die Bestellungen bei einem Lieferanten im Jahr eine einstellbare Summe erreichen. Vorgabe CHF 100'000, weil die freihändige Vergabe von Lieferungen nur unter CHF 150'000 möglich ist                                                                                                                                         | EMPFOHLEN; Berechnung des Auftragswerts ZU PRÜFEN | Offen  |
 | SH16 | Datenlizenz (W10)              | Katalog, Preise und Bestellungen sind schulintern und werden nicht zur Weiternutzung freigegeben; die Fusszeile sagt das wie heute                                                                                                                                                                                                                         | EMPFOHLEN                                         | Offen  |
-| SH17 | Prototyp `edu-shop`            | Es werden weder Code noch Daten übernommen. Kommt SH1 mit Lehrmitteln, dienen seine Felder (ISBN, Fach, Stufe, Zürcher Lehrmittelstatus) als Vorlage                                                                                                                                                                                                       | EMPFOHLEN                                         | Offen  |
+| SH17 | Prototyp `edu-shop`            | Es werden weder Code noch Daten übernommen. Für Lehrmittel dienen seine Felder (ISBN, Fach, Stufe, Zürcher Lehrmittelstatus) als Vorlage                                                                                                                                                                                                                   | EMPFOHLEN                                         | Offen  |
+| SH18 | Lehrmittel                     | mit ISBN, Fach, Stufe und Lehrmittelstatus. Der Status gilt je Schuljahr, weil der Bildungsrat das Verzeichnis je Schuljahr freigibt; der Einkauf pflegt ihn von Hand oder per CSV. Digitale Lehrmittel bestellt der Shop, zugewiesen werden sie in `licence`                                                                                              | EMPFOHLEN                                         | Offen  |
 
 ## 4. Rollen und Rechte
 
@@ -157,23 +158,25 @@ In kleinen Schulen darf eine Person mehrere Rollen haben; geprüft wird je Beste
 Regeln: DB-Standard 1.6 (englische Namen, UUID v7, Beträge als ganze Zahl in Rappen, Enums mit CHECK, `organization_id` überall).
 Pflichtspalten nach A3a sind nicht aufgeführt. Klassen: I = intern, P = personenbezogen.
 
-| Tabelle                | Eine Zeile ist                                        | Wichtige Felder                                                                                                                                                                         | Klasse | Status |
-| ---------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ |
-| `suppliers`            | ein Lieferant                                         | `name`, `website_url`, `customer_number`, `order_email` (Funktionsadresse), `is_active`                                                                                                 | I      | Offen  |
-| `product_categories`   | eine Kategorie                                        | `name`, `parent_id`, `position`                                                                                                                                                         | I      | Offen  |
-| `vat_rates`            | ein MWST-Satz mit Gültigkeit                          | `code`, `rate_basis_points`, `valid_from`, `valid_until`                                                                                                                                | I      | Offen  |
-| `products`             | ein Artikel des Katalogs                              | `supplier_id`, `category_id`, `article_number`, `name`, `description`, `product_type` (`hardware`, `software`, `accessory`), `price_cents`, `vat_code`, `price_checked_on`, `is_active` | I      | Offen  |
-| `organization_units`   | Schulhaus, Fachschaft oder Klasse                     | `unit_type`, `name`, `school_year`, `platform_id`; befristet, bis `connect` sie liefert                                                                                                 | I      | Offen  |
-| `budgets`              | ein Budget einer Periode                              | `unit_id`, `name`, `account_code`, `valid_from`, `valid_until`, `amount_cents`                                                                                                          | I      | Offen  |
-| `budget_approvers`     | eine Zuständigkeit                                    | `budget_id`, `user_id`, `level` (`first`, `second`), `valid_from`, `valid_until`                                                                                                        | P      | Offen  |
-| `orders`               | eine Bestellung                                       | `number`, `requested_by_id`, `budget_id`, `class_unit_id`, `pupil_count`, `delivery_unit_id`, `reason`, `cancel_reason`, `status`, `submitted_at`, `closed_at`, `voucher_filed_at`      | P      | Offen  |
-| `order_items`          | eine Position; `name` ist beim freien Wunsch Freitext | `order_id`, `product_id`, `name`, `quantity`, `cancelled_quantity`, `unit_price_cents`, `vat_rate_basis_points`, `is_free_request`                                                      | P      | Offen  |
-| `order_decisions`      | ein Entscheid, unveränderlich                         | `order_id`, `level`, `decision` (`approved`, `returned`, `rejected`), `decided_by_id`, `reason`, `amount_cents`                                                                         | P      | Offen  |
-| `budget_transfers`     | eine Umbuchung (SH11)                                 | `order_id`, `from_budget_id`, `to_budget_id`, `amount_cents`, `reason`                                                                                                                  | P      | Offen  |
-| `purchase_orders`      | eine Bestellung beim Lieferanten                      | `supplier_id`, `number`, `supplier_reference`, `ordered_on`, `ordered_by_id`                                                                                                            | P      | Offen  |
-| `purchase_order_items` | Position darin mit Bezug zur Bestellung               | `purchase_order_id`, `order_item_id`, `quantity`, `unit_price_cents`                                                                                                                    | I      | Offen  |
-| `goods_receipts`       | eine Lieferung bzw. Teillieferung                     | `purchase_order_item_id`, `quantity`, `received_on`, `received_by_id`                                                                                                                   | P      | Offen  |
-| `supplier_invoices`    | ein Rechnungsbetrag                                   | `purchase_order_id`, `budget_id`, `invoice_number`, `invoiced_on`, `amount_cents`; ohne Datei                                                                                           | I      | Offen  |
+| Tabelle                      | Eine Zeile ist                                        | Wichtige Felder                                                                                                                                                                                              | Klasse | Status |
+| ---------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ |
+| `suppliers`                  | ein Lieferant                                         | `name`, `website_url`, `customer_number`, `order_email` (Funktionsadresse), `is_active`                                                                                                                      | I      | Offen  |
+| `product_categories`         | eine Kategorie                                        | `name`, `parent_id`, `position`                                                                                                                                                                              | I      | Offen  |
+| `vat_rates`                  | ein MWST-Satz mit Gültigkeit                          | `code`, `rate_basis_points`, `valid_from`, `valid_until`                                                                                                                                                     | I      | Offen  |
+| `products`                   | ein Artikel des Katalogs                              | `supplier_id`, `category_id`, `article_number`, `name`, `description`, `product_type` (`hardware`, `software`, `accessory`, `teaching_material`), `price_cents`, `vat_code`, `price_checked_on`, `is_active` | I      | Offen  |
+| `teaching_materials`         | Angaben zu einem Lehrmittel                           | `product_id`, `isbn`, `subject`, `grade_from`, `grade_until`                                                                                                                                                 | I      | Offen  |
+| `teaching_material_statuses` | Zürcher Lehrmittelstatus je Schuljahr                 | `teaching_material_id`, `school_year`, `status` (`mandatory`, `alternative_mandatory`, `other`)                                                                                                              | I      | Offen  |
+| `organization_units`         | Schulhaus, Fachschaft oder Klasse                     | `unit_type`, `name`, `school_year`, `platform_id`; befristet, bis `connect` sie liefert                                                                                                                      | I      | Offen  |
+| `budgets`                    | ein Budget einer Periode                              | `unit_id`, `name`, `account_code`, `valid_from`, `valid_until`, `amount_cents`                                                                                                                               | I      | Offen  |
+| `budget_approvers`           | eine Zuständigkeit                                    | `budget_id`, `user_id`, `level` (`first`, `second`), `valid_from`, `valid_until`                                                                                                                             | P      | Offen  |
+| `orders`                     | eine Bestellung                                       | `number`, `requested_by_id`, `budget_id`, `class_unit_id`, `pupil_count`, `delivery_unit_id`, `reason`, `cancel_reason`, `status`, `submitted_at`, `closed_at`, `voucher_filed_at`                           | P      | Offen  |
+| `order_items`                | eine Position; `name` ist beim freien Wunsch Freitext | `order_id`, `product_id`, `name`, `quantity`, `cancelled_quantity`, `unit_price_cents`, `vat_rate_basis_points`, `is_free_request`                                                                           | P      | Offen  |
+| `order_decisions`            | ein Entscheid, unveränderlich                         | `order_id`, `level`, `decision` (`approved`, `returned`, `rejected`), `decided_by_id`, `reason`, `amount_cents`                                                                                              | P      | Offen  |
+| `budget_transfers`           | eine Umbuchung (SH11)                                 | `order_id`, `from_budget_id`, `to_budget_id`, `amount_cents`, `reason`                                                                                                                                       | P      | Offen  |
+| `purchase_orders`            | eine Bestellung beim Lieferanten                      | `supplier_id`, `number`, `supplier_reference`, `ordered_on`, `ordered_by_id`                                                                                                                                 | P      | Offen  |
+| `purchase_order_items`       | Position darin mit Bezug zur Bestellung               | `purchase_order_id`, `order_item_id`, `quantity`, `unit_price_cents`                                                                                                                                         | I      | Offen  |
+| `goods_receipts`             | eine Lieferung bzw. Teillieferung                     | `purchase_order_item_id`, `quantity`, `received_on`, `received_by_id`                                                                                                                                        | P      | Offen  |
+| `supplier_invoices`          | ein Rechnungsbetrag                                   | `purchase_order_id`, `budget_id`, `invoice_number`, `invoiced_on`, `amount_cents`; ohne Datei                                                                                                                | I      | Offen  |
 
 - **Budgetstand wird berechnet, nicht gespeichert** (A2 Regel 3): verfügbar = Kredit − reserviert − verbraucht. «Beantragt» steht
   daneben. Damit zwei gleichzeitige Freigaben nicht dasselbe Geld verplanen, sperrt die Freigabe die Zeile des Budgets.
@@ -198,18 +201,18 @@ Pflichtspalten nach A3a sind nicht aufgeführt. Klassen: I = intern, P = persone
 
 ### Fristen
 
-| Daten                                                     | Frist                                                                                                                           | Danach                                                                  | Verbindlichkeit | Status |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------- | ------ |
-| Entwürfe und zurückgegebene Bestellungen                  | 90 Tage ohne Änderung, mit Hinweis 14 Tage vorher                                                                               | gelöscht                                                                | EMPFOHLEN       | Offen  |
-| Abgelehnte, zurückgezogene, stornierte Bestellungen       | 1 Jahr nach dem letzten Schritt                                                                                                 | gelöscht                                                                | EMPFOHLEN       | Offen  |
-| Abgeschlossene Bestellungen, Personenbezug                | 2 Jahre nach Abschluss (SH5); ohne Bestätigung des Bestellbelegs spätestens nach 3 Jahren                                       | Personenbezug entfernt, siehe unten                                     | OFFEN           | Offen  |
-| Einkauf, Lieferungen, Entscheide, Umbuchungen             | wie die zugehörige Bestellung; bei einer Sammelbestellung nach der letzten, die darin steht                                     | wie die Bestellung                                                      | OFFEN           | Offen  |
-| Eingereicht oder beim Einkauf, ohne Entscheid             | 1 Jahr nach dem letzten Schritt, mit Hinweis 30 Tage vorher                                                                     | gilt als zurückgezogen, danach Frist oben                               | EMPFOHLEN       | Offen  |
-| Freigegeben, bestellt oder geliefert, nicht abgeschlossen | 1 Jahr nach dem letzten Schritt erscheint sie beim Einkauf und bei den Zuständigen des Budgets zum Abschliessen oder Stornieren | nach 2 Jahren schliesst «Finanzen» sie ab; dann gilt die passende Frist | EMPFOHLEN       | Offen  |
-| Abgeschlossene Bestellungen ohne Namen                    | 10 Jahre ab Abschluss des Rechnungsjahres                                                                                       | gelöscht                                                                | OFFEN           | Offen  |
-| Budgets und Rechnungsbeträge                              | 10 Jahre ab Abschluss des Rechnungsjahres                                                                                       | gelöscht                                                                | EMPFOHLEN       | Offen  |
-| Zuständigkeiten                                           | 2 Jahre nach ihrem Ende                                                                                                         | gelöscht                                                                | EMPFOHLEN       | Offen  |
-| Katalog, Lieferanten                                      | solange in Gebrauch                                                                                                             | inaktiv, dann Papierkorb (B3)                                           | EMPFOHLEN       | Offen  |
+| Daten                                                     | Frist                                                                                                                           | Danach                                                                  | Verbindlichkeit   | Status |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------- | ------ |
+| Entwürfe und zurückgegebene Bestellungen                  | 90 Tage ohne Änderung, mit Hinweis 14 Tage vorher                                                                               | gelöscht                                                                | EMPFOHLEN         | Offen  |
+| Abgelehnte, zurückgezogene, stornierte Bestellungen       | 1 Jahr nach dem letzten Schritt                                                                                                 | gelöscht                                                                | EMPFOHLEN         | Offen  |
+| Abgeschlossene Bestellungen, Personenbezug                | 2 Jahre nach Abschluss (SH5); ohne Bestätigung des Bestellbelegs spätestens nach 3 Jahren                                       | Personenbezug entfernt, siehe unten                                     | BESCHLOSSEN (SH5) | Offen  |
+| Einkauf, Lieferungen, Entscheide, Umbuchungen             | wie die zugehörige Bestellung; bei einer Sammelbestellung nach der letzten, die darin steht                                     | wie die Bestellung                                                      | OFFEN             | Offen  |
+| Eingereicht oder beim Einkauf, ohne Entscheid             | 1 Jahr nach dem letzten Schritt, mit Hinweis 30 Tage vorher                                                                     | gilt als zurückgezogen, danach Frist oben                               | EMPFOHLEN         | Offen  |
+| Freigegeben, bestellt oder geliefert, nicht abgeschlossen | 1 Jahr nach dem letzten Schritt erscheint sie beim Einkauf und bei den Zuständigen des Budgets zum Abschliessen oder Stornieren | nach 2 Jahren schliesst «Finanzen» sie ab; dann gilt die passende Frist | EMPFOHLEN         | Offen  |
+| Abgeschlossene Bestellungen ohne Namen                    | 10 Jahre ab Abschluss des Rechnungsjahres                                                                                       | gelöscht                                                                | BESCHLOSSEN (SH5) | Offen  |
+| Budgets und Rechnungsbeträge                              | 10 Jahre ab Abschluss des Rechnungsjahres                                                                                       | gelöscht                                                                | EMPFOHLEN         | Offen  |
+| Zuständigkeiten                                           | 2 Jahre nach ihrem Ende                                                                                                         | gelöscht                                                                | EMPFOHLEN         | Offen  |
+| Katalog, Lieferanten                                      | solange in Gebrauch                                                                                                             | inaktiv, dann Papierkorb (B3)                                           | EMPFOHLEN         | Offen  |
 
 **Was belegt ist und was nicht:** Das Staatsarchiv nennt für Buchungsbelege der Gemeinden 10 Jahre ab Abschlussdatum (§ 139
 Gemeindegesetz) und empfiehlt, sie danach zu vernichten statt zu archivieren. Bestellungen und Offerten erwähnt es nicht. Ob eine
@@ -260,30 +263,32 @@ Daten gelten darum nicht als anonym und behalten ihren Schutz.
 
 ## 8. Umsetzung in Schritten
 
-Je Schritt ein Issue mit `triage`, angelegt nach dem Entscheid über Kapitel 3a. Keine neuen Pflicht-Abhängigkeiten vorgesehen.
+Je Schritt ein Issue mit `triage`; umgesetzt wird erst nach Freigabe. Keine neuen Pflicht-Abhängigkeiten vorgesehen. Jede neue
+Tabelle erhält einen Zweck in `app/Data/Purposes.php` und einen Platz in `App\Data\PersonalExport`.
 
-| Schritt | Inhalt                                                                                   | Braucht  | Status |
-| ------- | ---------------------------------------------------------------------------------------- | -------- | ------ |
-| 1       | Katalog: Lieferanten, Kategorien, Artikel, MWST-Sätze, Import aus CSV                    | SH1, SH4 | Offen  |
-| 2       | Rollen, Schulhäuser, Fachschaften und Klassen, Budgets mit Zuständigkeiten               | SH3      | Offen  |
-| 3       | Warenkorb, Klassenbestellung, einreichen, «Meine Bestellungen»                           | 1, 2     | Offen  |
-| 4       | Freigabe in ein oder zwei Stufen, Budgetstand                                            | 3, SH2   | Offen  |
-| 5       | Einkauf: Sammelbestellung, Lieferung, Rechnungsbetrag, Bestellbeleg                      | 4        | Offen  |
-| 6       | Fristen und Löschläufe, Auskunft, Export, Hilfe mit Bildern                              | 5, SH5   | Offen  |
-| Später  | Lehrmittel (SH1), Anbindung an `connect`, `licence` und Finanzsystem, Benachrichtigungen | –        | Offen  |
+| Schritt | Inhalt                                                                     | Braucht      | Issue | Status |
+| ------- | -------------------------------------------------------------------------- | ------------ | ----- | ------ |
+| 1       | Katalog: Lieferanten, Kategorien, Artikel, MWST-Sätze, Import aus CSV      | –            | #21   | Offen  |
+| 2       | Lehrmittel im Katalog mit Lehrmittelstatus                                 | 1, Kapitel 9 | #22   | Offen  |
+| 3       | Rollen, Schulhäuser, Fachschaften und Klassen, Budgets mit Zuständigkeiten | –            | #23   | Offen  |
+| 4       | Warenkorb, Klassenbestellung, einreichen, «Meine Bestellungen»             | 1, 3         | #24   | Offen  |
+| 5       | Freigabe in ein oder zwei Stufen, Budgetstand                              | 4            | #25   | Offen  |
+| 6       | Einkauf: Sammelbestellung, Lieferung, Rechnungsbetrag, Bestellbeleg        | 5            | #26   | Offen  |
+| 7       | Fristen und Löschläufe, Auskunft, Export, Hilfe mit Bildern                | 6, Kapitel 9 | #27   | Offen  |
+| Später  | Anbindung an `connect`, `licence` und Finanzsystem, Benachrichtigungen     | –            | –     | Offen  |
 
 **Tests, die jeder Schritt mitbringt:** Trennung mit zwei Schulen, jedes Recht einzeln, unerlaubte Zustandswechsel, Barrierefreiheit.
-Schritt 4 zusätzlich: eigene Bestellung, dieselbe Person für beide Stufen, zwei gleichzeitige Freigaben auf dasselbe Budget, Betrag
+Schritt 5 zusätzlich: eigene Bestellung, dieselbe Person für beide Stufen, zwei gleichzeitige Freigaben auf dasselbe Budget, Betrag
 genau an der Grenze.
 
 ## 9. Zu entscheiden in EduKSX-Architektur
 
 Bis zum Entscheid gilt das Architekturkonzept unverändert.
 
-| Punkt                                                                            | Warum                                                              | Braucht es für            | Status |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------- | ------ |
-| Lehrmittel im Shop (SH1, B oder C)                                               | die Modulübersicht nennt für `shop` nur Hard- und Software         | Lehrmittel                | Offen  |
-| Personenbezug aus Historie und Entscheiden entfernen, solange das Objekt besteht | DB-Standard A7 und DB-E15 löschen die Historie erst mit dem Objekt | Schritt 6, SH5 Variante A | Offen  |
+| Punkt                                                                            | Warum                                                              | Braucht es für  | Status |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------ | --------------- | ------ |
+| Lehrmittel im Shop (SH1)                                                         | die Modulübersicht nennt für `shop` nur Hard- und Software         | Schritt 2       | Offen  |
+| Personenbezug aus Historie und Entscheiden entfernen, solange das Objekt besteht | DB-Standard A7 und DB-E15 löschen die Historie erst mit dem Objekt | Schritt 7 (SH5) | Offen  |
 
 ## 10. Grundlagen
 
@@ -294,6 +299,7 @@ Bis zum Entscheid gilt das Architekturkonzept unverändert.
   [Rollenkonzept im Core](https://github.com/MarkusKeller8200/EduKSX-Core/blob/main/docs/KONZEPT-ROLLEN.md)
 - Staatsarchiv Kanton Zürich: [Bewertungskonzept Unterlagen kommunales Finanz- und Rechnungswesen](https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/politik-staat/informationsverwaltung/gemeindearchive-fuehren/bewertungskonzept_unterlagen_kommunales_finanz-und_rechnungswesen.pdf) (abgerufen 24.12.2026)
 - Kanton Zürich: [Schwellenwerte im Beschaffungswesen](https://www.zh.ch/de/politik-staat/kanton/kantonale-verwaltung/beschaffung-einkaeufe/hilfsmittel-beratung.html) (abgerufen 24.12.2026)
+- Bildungsrat: [Lehrmittelverzeichnis, Ausgabe Schuljahr 2026–2027](https://www.zh.ch/de/bildungsdirektion/generalsekretariat-der-bildungsdirektion/bildungsrat/suche-bildungsratsbeschluesse/2025-brb-17.html)
 - ESTV: [MWST-Steuersätze](https://www.estv.admin.ch/de/mwst-steuersaetze-schweiz) (abgerufen 24.12.2026)
 
 ## 11. Verlauf
@@ -301,3 +307,4 @@ Bis zum Entscheid gilt das Architekturkonzept unverändert.
 - 2026-12-24: Entwurf angelegt und als Plan unabhängig auf Datenschutz geprüft. Erster Entwurf: «nicht freigeben». Nachprüfung der
   überarbeiteten Fassung: «mit Auflagen»; die Auflagen sind eingearbeitet, danach nicht nochmals geprüft. Offen bleiben die
   gesetzliche Grundlage (Kapitel 6) und die Punkte in Kapitel 9.
+- 2026-12-24: SH1 bis SH5 per Kachel entschieden («Übernehmen, aber mit Lehrmitteln»); Issues #21 bis #27 angelegt.
