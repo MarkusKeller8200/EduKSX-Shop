@@ -18,11 +18,14 @@ danach wird er geschlossen.
 
 **Offene Punkte und ihr Status**
 
-| Punkt                                                                                            | Status |
-| ------------------------------------------------------------------------------------------------ | ------ |
-| #1 Abgleich mit EduKSX-Architektur 0.4.0: Grundgerüst nach Modulvorlage planen                   | Offen  |
-| Steckbrief `docs/PROJEKTSTART.md`: Abschnitt «Grundgerüst» bestätigen                            | Offen  |
-| Repository-Einstellungen über «Einstellungen anwenden», danach Punkte «von Hand» und Konformität | Offen  |
+| Punkt                                                                                               | Status   |
+| --------------------------------------------------------------------------------------------------- | -------- |
+| #1 Abgleich mit EduKSX-Architektur 0.4.0: Grundgerüst nach Modulvorlage planen                      | Offen    |
+| Steckbrief `docs/PROJEKTSTART.md`: Abschnitt «Grundgerüst» bestätigen                               | Offen    |
+| Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)           | Erledigt |
+| #4 Datenschutz: DSFA bzw. Vorabkontrolle klären                                                     | Offen    |
+| Umgebungen: Werte für `APP_URL` und `DEPLOY_…`, Secrets und Deploy-Key (erst mit dem ersten Server) | Offen    |
+| Gemeinsame Skills aus Registry: kommen mit dem nächsten Update-PR des Blueprints                    | Offen    |
 
 Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
 
