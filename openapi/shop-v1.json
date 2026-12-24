@@ -1,0 +1,86 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "EduKSX-Shop",
+        "x-eduksx-module": "shop",
+        "x-eduksx-api-standard": "1.4",
+        "version": "1.0.0",
+        "summary": "Bestellungen von Hard- und Software für Schulen",
+        "description": "Schnittstelle von EduKSX-Shop. Im Aufbau: Es gibt noch keine Endpunkte.\n\n**Fehler** kommen als `application/problem+json` nach RFC 9457.\n\n**Zeitangaben** in UTC nach ISO 8601.\n\n**Lizenz der Daten:** Die Daten sind Personendaten und nicht zur Weiternutzung freigegeben.",
+        "license": {
+            "name": "AGPL-3.0-or-later",
+            "identifier": "AGPL-3.0-or-later"
+        },
+        "contact": {
+            "name": "EduKSX-Shop",
+            "url": "https://github.com/MarkusKeller8200/EduKSX-Shop/issues"
+        }
+    },
+    "servers": [
+        {
+            "url": "/",
+            "description": "Diese Instanz"
+        }
+    ],
+    "tags": [],
+    "security": [
+        {
+            "session": []
+        }
+    ],
+    "paths": {},
+    "components": {
+        "securitySchemes": {
+            "session": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "eduksx_shop_session",
+                "description": "Sitzung nach der Anmeldung"
+            }
+        },
+        "schemas": {
+            "Problem": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "Adresse des Fehlertyps"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "integer"
+                    },
+                    "detail": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "fester Fehlerschlüssel"
+                    },
+                    "request_id": {
+                        "type": "string"
+                    },
+                    "errors": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "description": "Meldungen je Feld"
+                    }
+                },
+                "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                ],
+                "description": "Fehler nach RFC 9457"
+            }
+        }
+    }
+}
