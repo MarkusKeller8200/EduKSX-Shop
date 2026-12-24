@@ -6,7 +6,7 @@ use EduKSX\Core\Testing\AssertsConformance;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Konformitätstest der EduKSX-Plattform (DB-Standard E5, API-Standard D8). Rollen und Rechte folgen mit Schritt 3 (#8). */
+/** Konformitätstest der EduKSX-Plattform (DB-Standard E5, API-Standard D8). */
 final class ConformanceTest extends TestCase
 {
     use AssertsConformance, RefreshDatabase;
@@ -28,6 +28,11 @@ final class ConformanceTest extends TestCase
     {
         $this->assertApiBasicsConform();
         $this->assertOpenApiConforms(base_path('openapi/shop-v1.json'));
+    }
+
+    public function test_rollen(): void
+    {
+        $this->assertRolesConform();
     }
 
     public function test_steckbrief_und_bereitschaft(): void

@@ -21,9 +21,9 @@ folgt nach dem Konzept shop (#7).
 | --- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------- |
 | G1  | Versionen             | PHP 8.5, Laravel 13, Node 26, PostgreSQL 18, aktuelle Major von React, Inertia, TypeScript und Tailwind                | BESCHLOSSEN (Stack ST2)   | In Arbeit |
 | G2  | Datenbank             | PostgreSQL in Entwicklung, Test, CI und Betrieb, weil der Shop Personendaten bearbeitet                                | BESCHLOSSEN (Stack ST6/7) | In Arbeit |
-| G3  | Anmeldung             | lokales Login mit Passkey-Pflicht für Erwachsene; Entra ID der Schule vor dem Echtbetrieb, Ident als weiterer Anbieter | BESCHLOSSEN (AN1, 12, 13) | Offen     |
-| G4  | Ausgangsbasis         | Aufbau von EduKSX-Time übernehmen, ohne dessen Fachcode; das spart Arbeit und hält die Module gleich                   | EMPFOHLEN                 | Offen     |
-| G5  | Rollen im Grundgerüst | nur `reader`, `editor`, `admin`; Fachrollen wie Freigabe oder Einkauf legt das Konzept shop fest                       | EMPFOHLEN                 | Offen     |
+| G3  | Anmeldung             | lokales Login mit Passkey-Pflicht für Erwachsene; Entra ID der Schule vor dem Echtbetrieb, Ident als weiterer Anbieter | BESCHLOSSEN (AN1, 12, 13) | In Arbeit |
+| G4  | Ausgangsbasis         | Aufbau von EduKSX-Time übernehmen, ohne dessen Fachcode; das spart Arbeit und hält die Module gleich                   | EMPFOHLEN                 | In Arbeit |
+| G5  | Rollen im Grundgerüst | nur `reader`, `editor`, `admin`; Fachrollen wie Freigabe oder Einkauf legt das Konzept shop fest                       | EMPFOHLEN                 | Im Test   |
 | G6  | Betriebsart           | `isolated` (eine Instanz je Schule), wie Time                                                                          | EMPFOHLEN                 | In Arbeit |
 
 ## Schritte
@@ -33,11 +33,20 @@ Je Schritt ein eigener Pull Request.
 | Nr. | Inhalt                                                                                                                                                      | Status   |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | 1   | Laravel mit `eduksx/core`, Inertia, React und `@eduksx/ui`; `composer ci:check`; CI mit PostgreSQL; in `.github/blueprint.toml` auf die eigene CI umstellen | Erledigt |
-| 2   | Steckbrief (`config/eduksx.php`, `/.well-known/eduksx-module.json`), `/up`, `/health`, OpenAPI-Gerüst `openapi/shop-v1.json`, Spectral, Konformitätstest    | Im Test  |
-| 3   | Organisation, Konten, Anmeldung mit Passkey, Rollen und Rechte, `docs/ROLLEN-RECHTE.md` aus dem Code, Mandantentest mit zwei Organisationen                 | Offen    |
+| 2   | Steckbrief (`config/eduksx.php`, `/.well-known/eduksx-module.json`), `/up`, `/health`, OpenAPI-Gerüst `openapi/shop-v1.json`, Spectral, Konformitätstest    | Erledigt |
+| 3   | Organisation, Konten, Anmeldung mit Passkey, Rollen und Rechte, `docs/ROLLEN-RECHTE.md` aus dem Code, Mandantentest mit zwei Organisationen                 | Im Test  |
 | 4   | Oberfläche: Seitenleiste, `/sitemap`, Pflichtseiten in der Fusszeile (MV8), Administration unter `/admin`, Tests der Barrierefreiheit                       | Offen    |
 | 5   | Dockerfile, Compose-Datei zum lokalen Testen, `docs/DEPLOY.md`                                                                                              | Offen    |
 | 6   | Datenschutz: Verzeichnis der Bearbeitungen, `app/Data/Purposes.php`, Export «alle Daten einer Person», `docs/NACHWEIS-ISMS.md`; Vorabkontrolle klären (#4)  | Offen    |
+
+### Schritt 3: bewusst noch nicht enthalten
+
+| Punkt                                                                                                                            | Status |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| E-Mail-Versand: Links gibt vorerst der Befehl auf dem Server aus, die Administration übergibt sie (Konzept: Mail an die Adresse) | Offen  |
+| Konten anlegen, Rolle ändern und Zurücksetzen in der Oberfläche, mit zweiter Person bei privilegierten Konten (PP6)              | Offen  |
+| Befristete Ausnahmen von der Passkey-Pflicht (PP7)                                                                               | Offen  |
+| Entra ID der Schule und Ident als Anbieter, dazu zwei Notfallkonten (NK1–NK6)                                                    | Offen  |
 
 ## Abnahme
 

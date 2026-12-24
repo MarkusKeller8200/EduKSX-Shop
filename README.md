@@ -21,6 +21,16 @@ composer dev        # Server, Warteschlange und Vite starten
 composer ci:check   # alle Prüfungen wie in der CI
 ```
 
+Erstes Konto anlegen und den ausgegebenen Link im Browser öffnen:
+
+```bash
+php artisan shop:einrichten
+php artisan shop:konto-anlegen admin@schule.example "Adele Muster" --rolle=admin
+```
+
+Passkeys gelten nur für die Adresse aus `APP_URL`, lokal also `http://localhost:8000` und nicht `127.0.0.1`. Nach Verlust
+des Passkeys hilft `php artisan shop:zugang-wiederherstellen <E-Mail>`, ohne Wiederherstellungscode mit `--zuruecksetzen`.
+
 Die Tests laufen immer auf der Datenbank `shop_test` und löschen deren Inhalt. Testdaten sind immer erfunden.
 
 ## Mitmachen

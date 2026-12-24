@@ -19,11 +19,11 @@ return [
         'api_versions' => ['v1'],
         'scopes_offered' => [],
         'scopes_required' => [],
-        // Rollen und Rechte folgen mit Schritt 3 (#8)
         'roles' => [],
         'events_emitted' => [],
         'events_consumed' => [],
-        'classification' => 'internal',
+        // Geheimnisse der Anmeldung (Passwort-Hash, Codes) sind nach DZ1 mindestens vertraulich
+        'classification' => 'confidential',
         'data_license' => null,
         'urls' => [
             'openapi' => '/openapi/shop-v1.json',
@@ -31,6 +31,8 @@ return [
         ],
         'ui' => null,
     ],
+
+    'access' => require __DIR__.'/access/roles.php',
 
     'health' => [
         'checks' => ['database', 'migrations', 'queue', 'storage'],
@@ -40,8 +42,48 @@ return [
     // /metrics antwortet nur mit EDUKSX_METRICS_TOKEN, sonst 404
     'routes' => ['manifest' => true, 'health' => true, 'metrics' => true],
 
-    // Aufräumarbeiten von Core brauchen dessen Tabellen; sie folgen mit Schritt 3 (#8)
-    'schedule' => false,
+    'history' => ['table' => 'data_changes'],
+
+    // Feldnamen, deren Werte in Protokollen immer maskiert werden
+    'logging' => [
+        'mask_keys' => ['email', 'name', 'label', 'account', 'code', 'proof', 'password', 'token', 'token_hash', 'secret', 'setup_link', 'credential'],
+        'package' => [
+            'public_key' => env('EDUKSX_SUPPORT_PUBLIC_KEY'),
+            'sources' => null,
+            'directory' => null,
+            'max_days' => 31,
+            'max_bytes' => 20 * 1024 * 1024,
+            'retention_days' => 30,
+        ],
+    ],
+
+    'security_log' => [
+        'table' => 'security_events',
+        'retention_days' => 365,
+        'retention' => ['roles' => 1825, 'approvals' => 1825, 'sensitive' => 1825, 'emergency' => 1825, 'holds' => 365],
+        'categories' => ['account.' => 'roles', 'export.' => 'sensitive'],
+        'end_actions' => [],
+        'max_days' => 3650,
+        'denied_window_minutes' => 60,
+        'allowed_window_minutes' => 60,
+    ],
+
+    // Das Modul versendet noch keine Mails
+    'mail_log' => ['enabled' => false, 'table' => 'mail_log', 'retention_days' => 90, 'namespaces' => [], 'kinds' => []],
+
+    // Aufräumarbeiten von Core (Fristen der Protokolle)
+    'schedule' => true,
+
+    // Lokale Anmeldung mit Passkey-Pflicht (KONZEPT-ANMELDUNG §3a, §3d)
+    'auth' => [
+        'local' => true,
+        'admin_paths' => ['admin', 'admin/*'],
+        'login_path' => '/anmelden',
+        'password_blocklist' => env('EDUKSX_PASSWORD_BLOCKLIST'),
+        'step_up_minutes' => 10,
+        // rp_id und Herkunft folgen aus APP_URL; ein Wechsel der Domain macht alle Passkeys ungültig
+        'passkeys' => ['rp_id' => env('EDUKSX_PASSKEYS_RP_ID'), 'rp_name' => null, 'origins' => []],
+    ],
 
     // Suchmaschinen erst mit den öffentlichen Pflichtseiten (Schritt 4)
     'search_index' => [
