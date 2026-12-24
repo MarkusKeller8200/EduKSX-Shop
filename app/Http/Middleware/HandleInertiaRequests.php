@@ -2,12 +2,16 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\OrderStatus;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Organization;
 use App\Models\User;
 use App\Support\CurrentUser;
 use App\Support\Footer;
 use Closure;
 use EduKSX\Core\Access\Abilities;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Symfony\Component\HttpFoundation\Response;
@@ -37,8 +41,23 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'user' => $user === null ? null : fn (): array => $this->user($user),
+            'counts' => $user === null ? null : fn (): array => $this->counts($user),
             'footer' => fn (): array => Footer::props(),
             'status' => fn () => $request->hasSession() ? $request->session()->get('status') : null,
+        ];
+    }
+
+    /**
+     * Zähler der Seitenleiste, bis es Benachrichtigungen gibt (KONZEPT-SHOP Kapitel 7).
+     *
+     * @return array{cart: int, returned: int, requests: int}
+     */
+    private function counts(User $user): array
+    {
+        return [
+            'cart' => OrderItem::query()->whereHas('order', fn (Builder $q): Builder => $q->ownedBy($user)->where('status', OrderStatus::Draft))->count(),
+            'returned' => Order::query()->ownedBy($user)->where('status', OrderStatus::Returned)->count(),
+            'requests' => $user->can('free_requests.write') ? Order::query()->where('status', OrderStatus::Completing)->count() : 0,
         ];
     }
 

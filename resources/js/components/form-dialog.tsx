@@ -23,6 +23,7 @@ export default function FormDialog<T extends Values>({
     id,
     initial,
     onClose,
+    saveLabel = 'Speichern',
     children,
 }: {
     title: string;
@@ -31,6 +32,7 @@ export default function FormDialog<T extends Values>({
     id?: string;
     initial: T;
     onClose: () => void;
+    saveLabel?: string;
     children: (form: DialogForm<T>) => ReactNode;
 }) {
     const formId = useId();
@@ -61,7 +63,7 @@ export default function FormDialog<T extends Values>({
                         form={formId}
                         loading={form.processing}
                     >
-                        Speichern
+                        {saveLabel}
                     </Button>
                 </>
             }

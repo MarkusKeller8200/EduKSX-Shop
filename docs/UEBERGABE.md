@@ -11,7 +11,7 @@ danach wird er geschlossen.
 
 **Stand Code und CI**
 
-- `main`: Blueprint 0.16.0 und Laravel-Grundgerüst Schritte 1 bis 6 (#8), Konzept shop (#7), Katalog mit Import (#21).
+- `main`: Blueprint 0.16.0 und Laravel-Grundgerüst Schritte 1 bis 6 (#8), Konzept shop (#7), Katalog mit Import (#21), Budgets (#23).
 - Noch kein Release; das nächste nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check`; in der CI der Workflow `ci` (Pflichtprüfung im Ruleset).
 
@@ -23,8 +23,10 @@ danach wird er geschlossen.
 | Steckbrief `docs/PROJEKTSTART.md` mit Grundgerüst bestätigt (24.12.2026)                                         | Erledigt  |
 | #7 Konzept shop `docs/KONZEPT-SHOP.md`: SH1–SH5 entschieden, zwei Punkte in EduKSX-Architektur offen (Kapitel 9) | In Arbeit |
 | #21 Katalog mit Import: gemergt (#29), Testliste offen                                                           | Im Test   |
-| #23 Budgets, Schulhäuser, Zuständigkeiten: freigegeben und umgesetzt, Pull Request                               | Im Test   |
-| #22, #24–#27 Umsetzung des Konzepts shop, je Schritt ein Issue mit `triage`                                      | Offen     |
+| #23 Budgets, Schulhäuser, Zuständigkeiten: gemergt (#31), Testliste offen | Im Test |
+| #24 Warenkorb und Klassenbestellung: freigegeben und umgesetzt, Pull Request | Im Test |
+| #25 Freigabe mit Budgetstand: freigegeben, folgt nach #24 | Offen |
+| #22, #26, #27 Umsetzung des Konzepts shop, je Schritt ein Issue mit `triage`                                      | Offen     |
 | #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Abnahme offen                                | In Arbeit |
 | Ruleset: Pflichtprüfung «pruefungen» durch «ci» ersetzt, alten Workflow gelöscht (24.12.2026)                    | Erledigt  |
 | Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)                        | Erledigt  |
@@ -47,6 +49,7 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 - Neue Tabelle: Zweck in `App\Data\Purposes`, Felder in `App\Data\PersonalExport`, dann `php artisan shop:datenschutz-verzeichnis`; sonst scheitert `PrivacyTest`. Was die Administration nicht sehen darf, gehört in `SELF_ONLY`.
 - Neue Seite: Eintrag in `resources/js/lib/nav.tsx` (Menü, `INFO_PAGES` oder `HIDDEN_PAGES`), sonst scheitert `SitemapTest`. Ändert eine Funktion die Bearbeitung von Personendaten, im selben Pull Request `pages/info/datenschutz.tsx` anpassen; bei jedem Release `lib/release-notes.ts` ergänzen.
 - Rolle `finance`: Konto vorerst mit `shop:konto-anlegen … --rolle=finance`; `approver` wird nie vergeben. Rechte, die `reader` nicht hat, brauchen `scope_action` `admin` (Konformitätstest, RO1).
+- Bestellungen ändern nur über `App\Orders\Ordering`. Positionen einer Bestellung gibt es im Einkauf ohne Name, Klasse und Begründung.
 - Formulare: `components/form-dialog.tsx` schickt `lock_version` mit; Meldungen der Regeln stehen in `lang/de/validation.php` (neue Regel: Text ergänzen).
 - Image bauen und starten: `docs/DEPLOY.md`. Die Container führen kein Zugriffsprotokoll, weil Einrichtungslinks in der Adresse stehen.
 - Bilder der Hilfe: `scripts/hilfe-bilder.mjs`, nur mit erfundenen Konten.

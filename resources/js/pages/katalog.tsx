@@ -9,10 +9,12 @@ import {
     NativeSelect,
     Pagination,
 } from '@eduksx/ui';
-import { PackageSearch, Search } from '@eduksx/ui/lucide';
+import { PackageSearch, Search, ShoppingBasket } from '@eduksx/ui/lucide';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import Options, { type Option } from '@/components/options';
+import { AmountFields, amountValues } from '@/components/amount-fields';
+import FormDialog from '@/components/form-dialog';
 import AppLayout from '@/layouts/app-layout';
 import { chf, day, percent } from '@/lib/format';
 
@@ -28,6 +30,9 @@ type Product = {
     vat_basis_points: number | null;
     price_checked_on: string | null;
 };
+
+/** Warenkorb (ohne Kennung) oder eine eigene Bestellung mit Rückfrage. */
+type Target = Option & { pupil_count: number | null };
 
 type Filters = Record<'suche' | 'kategorie' | 'lieferant' | 'art', string>;
 
@@ -47,6 +52,7 @@ type Props = {
     categories: Option[];
     suppliers: Option[];
     types: Option[];
+    targets: Target[];
 };
 
 /** Nur gesetzte Filter stehen in der Adresse, damit sich eine Suche weitergeben lässt. */
@@ -63,13 +69,14 @@ const open = (filters: Filters, page = 1): void =>
     );
 
 export default function CatalogPage(props: Props) {
-    const { products, total, page, pageCount, filters } = props;
+    const { products, total, page, pageCount, filters, targets } = props;
+    const [ordering, setOrdering] = useState<Product | null>(null);
     const isFiltered = Object.values(filters).some((value) => value !== '');
 
     return (
         <AppLayout
             title="Katalog"
-            lead="Hard- und Software, die Ihre Schule beschafft. Bestellen geht noch nicht."
+            lead="Hard- und Software, die Ihre Schule beschafft. Fehlt etwas, erfassen Sie es im Warenkorb als freien Wunsch."
         >
             {/* neuer Schlüssel: Zurück im Browser zeigt auch in den Feldern die frühere Suche */}
             <FilterForm key={JSON.stringify(filters)} {...props} />
@@ -94,7 +101,10 @@ export default function CatalogPage(props: Props) {
                 <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {products.map((product) => (
                         <li key={product.id}>
-                            <ProductCard {...product} />
+                            <ProductCard
+                                {...product}
+                                onOrder={() => setOrdering(product)}
+                            />
                         </li>
                     ))}
                 </ul>
@@ -105,11 +115,71 @@ export default function CatalogPage(props: Props) {
                 onPageChange={(next) => open(filters, next)}
                 label="Seiten des Katalogs"
             />
+            {ordering ? (
+                <OrderDialog
+                    product={ordering}
+                    targets={targets}
+                    onClose={() => setOrdering(null)}
+                />
+            ) : null}
         </AppLayout>
     );
 }
 
-function ProductCard(product: Product) {
+function OrderDialog({
+    product,
+    targets,
+    onClose,
+}: {
+    product: Product;
+    targets: Target[];
+    onClose: () => void;
+}) {
+    return (
+        <FormDialog
+            title={product.name}
+            description={`${chf(product.price_cents)} je Stück, inkl. MWST`}
+            url="/bestellungen/positionen"
+            saveLabel="Hinzufügen"
+            onClose={onClose}
+            initial={{
+                product_id: product.id,
+                order_id: '',
+                ...amountValues(),
+            }}
+        >
+            {(form) => (
+                <>
+                    {targets.length > 1 ? (
+                        <Field label="Wohin?" error={form.errors.order_id}>
+                            <NativeSelect
+                                value={form.data.order_id}
+                                onChange={(e) =>
+                                    form.set('order_id', e.target.value)
+                                }
+                            >
+                                <Options items={targets} />
+                            </NativeSelect>
+                        </Field>
+                    ) : null}
+                    <AmountFields
+                        form={form}
+                        pupilCount={
+                            targets.find(
+                                ({ value }) => value === form.data.order_id,
+                            )?.pupil_count ?? null
+                        }
+                    />
+                </>
+            )}
+        </FormDialog>
+    );
+}
+
+function ProductCard({
+    onOrder,
+    ...product
+}: Product & { onOrder: () => void }) {
     return (
         <Card className="flex h-full flex-col gap-2 p-4">
             <h2 className="font-semibold">{product.name}</h2>
@@ -137,6 +207,15 @@ function ProductCard(product: Product) {
                         ? `, geprüft am ${day(product.price_checked_on)}`
                         : ''}
                 </p>
+                <Button
+                    className="mt-3"
+                    variant="outline"
+                    icon={<ShoppingBasket />}
+                    aria-label={`${product.name} in den Warenkorb`}
+                    onClick={onOrder}
+                >
+                    In den Warenkorb
+                </Button>
             </div>
         </Card>
     );

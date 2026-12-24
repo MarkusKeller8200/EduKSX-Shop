@@ -28,6 +28,9 @@ const ACCOUNT = [
     '/konto',
     '/bestaetigen',
     '/katalog',
+    '/warenkorb',
+    '/bestellungen',
+    '/einkauf/wuensche',
     '/einkauf/artikel',
     '/einkauf/kategorien',
     '/einkauf/lieferanten',
@@ -81,7 +84,7 @@ async function analyse(page, where) {
         .exclude('[data-tone]')
         .analyze();
     for (const { id, nodes } of violations) {
-        fail(`${where}: ${id} – ${nodes[0].target}`);
+        fail(`${where}: ${id} – ${String(nodes[0].target)}`);
     }
     if (
         await page.evaluate(
@@ -133,6 +136,12 @@ async function createBudget(page) {
     await page.getByLabel('Name').fill('Dorf');
     await page.getByRole('button', { name: 'Speichern' }).click();
     await page.getByRole('cell', { name: 'Dorf', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Eintrag anlegen' }).click();
+    await page.getByLabel('Art').selectOption('Klasse');
+    await page.getByLabel('Name').fill('5a');
+    await page.getByLabel('Schuljahr').fill('2026/27');
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await page.getByRole('cell', { name: '5a', exact: true }).waitFor();
     await page.goto(`${base}/budgets/neu`);
     await page.getByLabel('Name').fill('ICT-Geräte');
     await page.getByLabel('Schulhaus oder').selectOption('Schulhaus Dorf');
@@ -147,6 +156,47 @@ async function createBudget(page) {
     await page.getByText('Heute ist 1 von mindestens 2').waitFor();
 
     return new URL(page.url()).pathname;
+}
+
+/** Vom Katalog bis zum Einkauf: Artikel und freier Wunsch, eingereicht; danach wieder etwas im Warenkorb. */
+async function createOrder(page) {
+    const addProduct = async () => {
+        await page.goto(`${base}/katalog?suche=notebook`);
+        await page
+            .getByRole('button', { name: 'Notebook 14 Zoll in den Warenkorb' })
+            .click();
+        await analyse(page, '/katalog (Dialog)');
+        await page.getByRole('button', { name: 'Hinzufügen' }).click();
+        await page.getByText('In den Warenkorb gelegt.').waitFor();
+    };
+    await addProduct();
+    await page.goto(`${base}/warenkorb`);
+    await page.getByRole('button', { name: 'Freier Wunsch' }).click();
+    await page.getByLabel('Was brauchen Sie?').fill('Mikroskop mit Kamera');
+    await page.getByLabel('Geschätzter Preis').fill('400');
+    await analyse(page, '/warenkorb (Dialog)');
+    await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
+    await page
+        .getByLabel('Klasse', { exact: true })
+        .selectOption('5a (2026/27)');
+    await page.getByLabel('Anzahl Kinder').fill('22');
+    await page.getByRole('button', { name: 'Mengen rechnen' }).click();
+    await page.getByText('Mengen angepasst.').waitFor();
+    await page.getByLabel('Budget').selectOption('ICT-Geräte (Schulhaus Dorf)');
+    await page.getByLabel('Begründung').fill('Für den Unterricht');
+    await page.getByRole('button', { name: 'Einreichen' }).click();
+    await page.getByText('ergänzt zuerst Ihren freien Wunsch').waitFor();
+    const { pathname } = new URL(page.url());
+    await addProduct();
+    const request = pathname.replace('/bestellungen/', '/einkauf/wuensche/');
+    await page.goto(base + request);
+    await page
+        .getByRole('button', { name: 'Mikroskop mit Kamera ergänzen' })
+        .click();
+    await analyse(page, '/einkauf/wuensche/… (Dialog)');
+
+    return [pathname, request];
 }
 
 /** Alle Seiten in allen Ansichten; hell und dunkel laufen gleichzeitig in zwei Tabs. */
@@ -178,9 +228,14 @@ try {
     const finance = await newContext(browser);
     await signIn(finance.page, financeLink());
     const budget = await createBudget(finance.page);
+    const orders = await createOrder(admin.page);
     await Promise.all([
         check(guest.context, 'ohne Anmeldung', [...INFO, '/anmelden']),
-        check(admin.context, 'Administration', [...INFO, ...ACCOUNT]),
+        check(admin.context, 'Administration', [
+            ...INFO,
+            ...ACCOUNT,
+            ...orders,
+        ]),
         check(finance.context, 'Finanzen', [
             '/budgets',
             '/budgets/neu',

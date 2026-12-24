@@ -9,6 +9,7 @@ use App\Enums\Role;
 use App\Enums\SetupPurpose;
 use App\Models\Budget;
 use App\Models\BudgetApprover;
+use App\Models\Order;
 use App\Models\OrganizationUnit;
 use App\Models\User;
 use App\Support\ExpiredRows;
@@ -66,6 +67,7 @@ final class PrivacyTest extends ShopTestCase
         $this->assertTrue($response->json('complete'));
         $this->assertSame($user->email, $data['users']['rows'][0]['email']);
         $this->assertSame(['ICT-Geräte', 'first'], [$data['budget_approvers']['rows'][0]['budget_id'], $data['budget_approvers']['rows'][0]['level']]);
+        $this->assertSame(['Grund Mein Telefon', 'Entwurf Mein Telefon'], array_column($data['orders']['rows'], 'reason'));
         // die Anmeldung steht ohne Organisation im Protokoll
         $actions = array_column($data['security_events']['rows'], 'person_role', 'action');
         $this->assertSame('actor', $actions['login.succeeded']);
@@ -94,16 +96,17 @@ final class PrivacyTest extends ShopTestCase
         AccountSetups::issue($user->refresh(), SetupPurpose::Recovery);
         $response = $this->postJson("/admin/benutzer/{$user->id}/daten")->assertOk();
         $this->assertSame([PersonalExport::REVIEW, PersonalExport::NOTICE], [$response->json('review'), $response->json('notice')]);
-        $this->assertSame(['users', 'budget_approvers', 'account_setups', 'data_changes', 'security_events'], array_keys((array) $response->json('data')));
+        $this->assertSame(['users', 'budget_approvers', 'orders', 'order_items', 'order_decisions', 'account_setups', 'data_changes', 'security_events'], array_keys((array) $response->json('data')));
         $this->assertSame(['target'], array_values(array_unique(array_column((array) $response->json('data.security_events.rows'), 'person_role'))));
         $this->assertContains('account.locked', array_column((array) $response->json('data.security_events.rows'), 'action'));
-        $this->assertEqualsCanonicalizing(['users', 'auth_passkeys', 'sessions', 'security_holds', 'security_hold_requests', 'settings', 'data_changes', 'security_events'], array_keys((array) $response->json('withheld')));
+        $this->assertEqualsCanonicalizing(['users', 'orders', 'order_items', 'order_decisions', 'auth_passkeys', 'sessions', 'security_holds', 'security_hold_requests', 'settings', 'data_changes', 'security_events'], array_keys((array) $response->json('withheld')));
 
         $content = (string) $response->getContent();
         // Einrichten geschieht ohne Anmeldung und steht darum ohne Person in der Historie
         $changes = array_column((array) $response->json('data.data_changes.rows'), 'changes');
         $this->assertSame([['name', 'role', 'email'], ['disabled_at']], array_map(fn (array $change): array => array_values(array_intersect(['name', 'role', 'email', 'disabled_at', 'password', 'recovery_codes'], array_keys($change))), $changes));
-        foreach ([$admin->id, 'Privates Telefon', '192.0.2.7', '2026-01-02', 'login.succeeded', 'password.reset', 'passkey.added', 'mfa.'] as $behaviour) {
+        $this->assertSame(['returned'], array_column((array) $response->json('data.orders.rows'), 'status'), 'ohne den Warenkorb');
+        foreach ([$admin->id, 'Privates Telefon', '192.0.2.7', 'Wunsch Lupe', '2026-01-02', 'login.succeeded', 'password.reset', 'passkey.added', 'mfa.'] as $behaviour) {
             $this->assertStringNotContainsString($behaviour, $content);
         }
         $this->assertNoSecrets($user, $content);
@@ -164,9 +167,13 @@ final class PrivacyTest extends ShopTestCase
             $this->flushSession();
         }
         AccountSetups::issue($user, SetupPurpose::Recovery);
-        $unit = OrganizationUnit::query()->create(['unit_type' => 'department', 'name' => $label]);
+        $unit = OrganizationUnit::query()->create(['unit_type' => 'department', 'name' => "Fachschaft {$user->name}"]);
         $budget = Budget::query()->create(['unit_id' => $unit->id, 'name' => 'ICT-Geräte', 'valid_from' => '2026-01-01', 'valid_until' => '2026-12-31', 'amount_cents' => 100]);
         BudgetApprover::query()->create(['budget_id' => $budget->id, 'user_id' => $user->id, 'level' => 'first', 'valid_from' => '2026-01-01', 'valid_until' => '2026-12-31']);
+        $order = Order::query()->create(['requested_by_id' => $user->id, 'number' => "2026-{$user->name}", 'budget_id' => $budget->id, 'delivery_unit_id' => $unit->id, 'reason' => "Grund {$label}", 'status' => 'returned', 'submitted_at' => now()]);
+        $order->items()->create(['name' => 'Freier Wunsch Lupe', 'quantity' => 1, 'unit_price_cents' => 100, 'is_free_request' => true]);
+        $order->decisions()->create(['level' => 'completing', 'decision' => 'returned', 'reason' => "Rückfrage {$label}", 'amount_cents' => 100]);
+        Order::query()->create(['requested_by_id' => $user->id, 'reason' => "Entwurf {$label}"]);
         DB::table('sessions')->insert(['id' => 'sitzung-'.$user->id, 'user_id' => $user->id, 'ip_address' => $ip, 'user_agent' => 'Testbrowser', 'payload' => 'geheimer-inhalt', 'last_activity' => time()]);
         DB::table('security_holds')->insert(['id' => (string) str()->uuid7(), 'organization_id' => $user->organization_id, 'kind' => 'incident', 'case_ref' => 'V-1', 'responsible_id' => $user->id, 'review_on' => '2027-01-01', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('security_hold_requests')->insert(['id' => (string) str()->uuid7(), 'organization_id' => $user->organization_id, 'step' => 'place', 'state' => 'open', 'requested_by_id' => $user->id, 'created_at' => now(), 'updated_at' => now()]);

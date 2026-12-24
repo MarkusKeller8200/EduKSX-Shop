@@ -11,8 +11,11 @@ use App\Http\Controllers\Budget\BudgetApproversController;
 use App\Http\Controllers\Budget\BudgetsController;
 use App\Http\Controllers\Budget\OrganizationUnitsController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\Orders\OrderItemsController;
+use App\Http\Controllers\Orders\OrdersController;
 use App\Http\Controllers\Pages\InfoPages;
 use App\Http\Controllers\Purchasing\CategoriesController;
+use App\Http\Controllers\Purchasing\FreeRequestsController;
 use App\Http\Controllers\Purchasing\ProductImportController;
 use App\Http\Controllers\Purchasing\ProductsController;
 use App\Http\Controllers\Purchasing\SuppliersController;
@@ -76,6 +79,34 @@ Route::middleware('auth')->group(function (): void {
     });
 
     Route::get('/katalog', CatalogController::class)->middleware('can:products.read')->name('catalog');
+
+    // Warenkorb und eigene Bestellungen (KONZEPT-SHOP Kapitel 2)
+    Route::middleware('can:own_orders.read')->controller(OrdersController::class)->group(function (): void {
+        Route::get('/warenkorb', 'cart')->name('cart');
+        Route::get('/bestellungen', 'index')->name('orders');
+        Route::get('/bestellungen/{id}', 'show')->whereUuid('id')->name('orders.show');
+    });
+    Route::middleware('can:own_orders.write')->group(function (): void {
+        Route::controller(OrdersController::class)->group(function (): void {
+            Route::delete('/warenkorb', 'destroy');
+            Route::put('/bestellungen/{id}', 'update')->whereUuid('id');
+            Route::put('/bestellungen/{id}/klasse', 'updateClass')->whereUuid('id');
+            Route::post('/bestellungen/{id}/zurueckziehen', 'withdraw')->whereUuid('id');
+            Route::post('/bestellungen/{id}/nochmals', 'reorder')->whereUuid('id');
+        });
+        Route::controller(OrderItemsController::class)->prefix('bestellungen/positionen')->group(function (): void {
+            Route::post('/', 'store');
+            Route::put('/{item}', 'update')->whereUuid('item');
+            Route::delete('/{item}', 'destroy')->whereUuid('item');
+        });
+    });
+    Route::middleware('can:free_requests.write')->controller(FreeRequestsController::class)->prefix('einkauf/wuensche')->group(function (): void {
+        Route::get('/', 'index')->name('purchasing.requests');
+        Route::get('/{id}', 'show')->whereUuid('id');
+        Route::put('/{id}/positionen/{item}', 'update')->whereUuid(['id', 'item']);
+        Route::post('/{id}/weitergeben', 'complete')->whereUuid('id');
+        Route::post('/{id}/rueckfrage', 'sendBack')->whereUuid('id');
+    });
 
     // Einkauf pflegt den Katalog (KONZEPT-SHOP Kapitel 4)
     Route::prefix('einkauf')->middleware('can:products.write')->group(function (): void {

@@ -20,7 +20,7 @@ import type { ReactNode } from 'react';
 import AppTools from '@/components/app-tools';
 import InertiaLinks from '@/components/inertia-links';
 import ShopFooter, { STAGES } from '@/components/shop-footer';
-import { currentEntry, navGroups } from '@/lib/nav';
+import { currentEntry, navGroups, withoutCount } from '@/lib/nav';
 import type { SharedProps } from '@/types/shared';
 
 const FOCUS_RING =
@@ -39,15 +39,18 @@ export default function AppLayout({
     children?: ReactNode;
 }) {
     const page = usePage<SharedProps>();
-    const { user, status, footer } = page.props;
-    const groups = navGroups(user?.can ?? {});
+    const { user, status, footer, counts } = page.props;
+    const groups = navGroups(user?.can ?? {}, counts);
     const current = currentEntry(groups, page.url.split('?')[0]);
     const [view, setView] = useViewWidth();
     const [align] = useViewAlign();
     const trail = current
         ? [
               { label: current.group.label },
-              { label: current.item.label, href: current.item.href },
+              {
+                  label: withoutCount(current.item.label),
+                  href: current.item.href,
+              },
           ]
         : [{ label: title }];
     const alignClass = viewAlignClass(align, true);

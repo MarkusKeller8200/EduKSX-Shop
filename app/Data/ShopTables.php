@@ -3,6 +3,9 @@
 namespace App\Data;
 
 use App\Enums\ApprovalLevel;
+use App\Enums\Decision;
+use App\Enums\DecisionLevel;
+use App\Enums\OrderStatus;
 use App\Enums\ProductType;
 use App\Enums\Role;
 use App\Enums\SetupPurpose;
@@ -106,6 +109,36 @@ final class ShopTables
                 'vat_code' => [self::I, 'MWST', 'Art des Satzes', VatCode::class],
                 'price_checked_on' => [self::I, 'Preis geprüft am'],
                 'is_active' => [self::I, 'Aktiv', 'inaktiv: erscheint nicht im Katalog'],
+            ]],
+            'orders' => ['kind' => TableKind::Organization, 'table' => ['Bestellung', 'Bestellungen der Mitarbeitenden', 'der Entwurf ist der Warenkorb'], 'columns' => [
+                'number' => [self::I, 'Bestellnummer', 'vergeben beim ersten Einreichen'],
+                'requested_by_id' => [self::P, 'Bestellt von', 'Verweis auf das Konto'],
+                'budget_id' => [self::I, 'Budget'],
+                'delivery_unit_id' => [self::I, 'Lieferort', 'Schulhaus'],
+                'class_unit_id' => [self::P, 'Klasse', 'keine Namen von Kindern'],
+                'pupil_count' => [self::P, 'Anzahl Kinder', 'nur zum Rechnen der Mengen'],
+                'reason' => [self::P, 'Begründung', 'Freitext; mit Hinweis, keine Namen von Kindern einzutragen'],
+                'status' => [self::I, 'Zustand', '', OrderStatus::class],
+                'submitted_at' => [self::I, 'Eingereicht am'],
+            ]],
+            'order_items' => ['kind' => TableKind::Organization, 'table' => ['Position', 'Positionen einer Bestellung', 'Name, Preis und Satz sind ein Abbild vom Einreichen'], 'columns' => [
+                'order_id' => [self::I, 'Bestellung'],
+                'product_id' => [self::I, 'Artikel', 'leer beim freien Wunsch'],
+                'name' => [self::P, 'Bezeichnung', 'beim freien Wunsch Freitext'],
+                'quantity' => [self::I, 'Menge'],
+                'per_pupil' => [self::I, 'Stück je Kind', 'nur bei Klassenbestellungen'],
+                'spare_quantity' => [self::I, 'Reserve', 'nur bei Klassenbestellungen'],
+                'unit_price_cents' => [self::I, 'Preis je Stück', 'in Rappen, inkl. MWST'],
+                'vat_rate_basis_points' => [self::I, 'MWST-Satz', 'in Basispunkten; leer: freier Wunsch noch nicht ergänzt'],
+                'is_free_request' => [self::I, 'Freier Wunsch'],
+            ]],
+            'order_decisions' => ['kind' => TableKind::Organization, 'table' => ['Entscheid', 'Rückfragen und Entscheide zu Bestellungen', 'wird nie geändert'], 'columns' => [
+                'order_id' => [self::I, 'Bestellung'],
+                'level' => [self::I, 'Stufe', '', DecisionLevel::class],
+                'decision' => [self::I, 'Entscheid', '', Decision::class],
+                'decided_by_id' => [self::P, 'Entschieden von', 'Verweis auf das Konto'],
+                'reason' => [self::P, 'Grund', 'Freitext; mit Hinweis, keine Namen von Kindern einzutragen'],
+                'amount_cents' => [self::I, 'Betrag', 'in Rappen, zum Zeitpunkt des Entscheids'],
             ]],
         ];
     }
