@@ -21,6 +21,8 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P4 | 2026-12-24 | Umsetzung der Schritte 1 bis 5 zu #8, nachgeholt | unbedenklich mit Auflagen | 11–21 |
 | P5 | 2026-12-24 | Nachprüfung der Korrekturen zu P4 | unbedenklich mit Auflagen | 22–27 |
 | P6 | 2026-12-24 | Nachprüfung zu P5 | unbedenklich mit Auflagen | 28 |
+| P7 | 2026-12-24 | Nachprüfung der Auflagen 22, 23, 24 und 28 | unbedenklich mit Auflagen | 29 |
+| P8 | 2026-12-24 | Nachprüfung der Auflagen 22 und 29, Hinweise danach umgesetzt | unbedenklich mit Auflagen | – |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -53,12 +55,13 @@ Code; den Netzverkehr der API-Beschreibung (Scalar) hat keine geprüft.
 | 19 | P4 | Hinweis | Datenschutzerklärung nannte nicht alle protokollierten Ereignisse und deren Frist | `pages/info/datenschutz.tsx` | 🟢 Erledigt |
 | 20 | P4 | Hinweis | Nicht alle Protokollkanäle maskierten Personendaten | `config/logging.php`, `ConformanceTest` | 🟢 Erledigt |
 | 21 | P4 | Hinweis | CSP erzwingt nicht, dass nichts von fremden Servern geladen wird (`default-src`, `script-src`, `connect-src`) | Kopfzeilen setzt `eduksx/core`; dort zu klären | Offen |
-| 22 | P5 | vor dem Echtbetrieb | Sichern und Zurückspielen ohne Fehlerprüfung, Löschbefehl und Probe vor dem Ersetzen | `docs/DEPLOY.md` | Im Test |
-| 23 | P5 | Hinweis | Aktivierungslink erlaubte nach gesetztem Passwort, dieses ohne zweiten Nachweis zu ersetzen | `AccountSetups::current`, `SetupTest` | Im Test |
-| 24 | P5 | Hinweis | Aufzeichnungen der Entwicklungswerkzeuge konnten beim Bau aus einem Entwicklungsordner in das Image gelangen | `.dockerignore` | Im Test |
+| 22 | P5 | vor dem Echtbetrieb | Sichern und Zurückspielen ohne Fehlerprüfung, Löschbefehl und Probe vor dem Ersetzen | `docs/DEPLOY.md` | 🟢 Erledigt |
+| 23 | P5 | Hinweis | Aktivierungslink erlaubte nach gesetztem Passwort, dieses ohne zweiten Nachweis zu ersetzen | `AccountSetups::current`, `SetupTest` | 🟢 Erledigt |
+| 24 | P5 | Hinweis | Aufzeichnungen der Entwicklungswerkzeuge konnten beim Bau aus einem Entwicklungsordner in das Image gelangen | `.dockerignore` | 🟢 Erledigt |
 | 25 | P5 | Hinweis | Host und Port aus Proxy-Kopfzeilen nicht übernehmen, Zähler der Anmeldung pseudonym | `bootstrap/app.php`, `AppServiceProvider` | 🟢 Erledigt |
 | 26 | P5 | Hinweis | Texte: Sicherungen, Protokolle des Servers, Sitzungen und Passwortmanager nennen | `pages/info/{datenschutz,hilfe}.tsx` | 🟢 Erledigt |
 | 27 | P5 | Hinweis | Fällt ein Protokollkanal aus, schreibt Laravel ohne Maskierung nach `laravel.log` | `emergency` in `config/logging.php` kennt keinen `tap`; mit `eduksx/core` zu klären | Offen |
-| 28 | P6 | Hinweis | Protokolle der Container wuchsen unbegrenzt | `docker/compose.yaml` (`logging`) | Im Test |
+| 28 | P6 | Hinweis | Protokolle der Container wuchsen unbegrenzt | `docker/compose.yaml` (`logging`) | 🟢 Erledigt |
+| 29 | P7 | vor dem Echtbetrieb | Zurückspielen belebt alte Sitzungen, Einrichtungslinks und entfernte Passkeys wieder | `docs/DEPLOY.md` (leeren, Konten vor dem Tausch vergleichen, Passkeys und Codes entziehen) | 🟢 Erledigt |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

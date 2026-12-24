@@ -12,6 +12,9 @@ storage/app/*
 storage/logs/*
 storage/inertia-devtools
 storage/pail
+storage/*.key
+**/auth.json
+**/*.log
 storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/views/*
