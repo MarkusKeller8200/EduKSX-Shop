@@ -21,7 +21,9 @@ danach wird er geschlossen.
 | Punkt                                                                                               | Status   |
 | --------------------------------------------------------------------------------------------------- | -------- |
 | #1 Abgleich mit EduKSX-Architektur 0.4.0: Grundgerüst nach Modulvorlage planen                      | Offen    |
-| Steckbrief `docs/PROJEKTSTART.md`: Abschnitt «Grundgerüst» bestätigen                               | Offen    |
+| Steckbrief `docs/PROJEKTSTART.md` mit Grundgerüst bestätigt (24.12.2026)                            | Erledigt |
+| #7 Konzept shop                                                                                     | Offen    |
+| #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`                                  | Offen    |
 | Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)           | Erledigt |
 | #4 Datenschutz: DSFA bzw. Vorabkontrolle klären                                                     | Offen    |
 | Umgebungen: Werte für `APP_URL` und `DEPLOY_…`, Secrets und Deploy-Key (erst mit dem ersten Server) | Offen    |
@@ -33,7 +35,7 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 
 - keine
 
-**Abgelegte Dateien aus Chats:** keine
+**Abgelegte Dateien aus Chats:** `docs/plan/PLAN-8-GRUNDGERUEST.md`
 
 **Hinweise für die Arbeit**
 
@@ -62,3 +64,4 @@ Beschlüsse mit Datum, damit sie nicht erneut diskutiert werden («Entscheid JJJ
 gehören zusätzlich in AGENTS.md.
 
 - Entscheid 2026-12-24 (Kachel): Blueprint 0.16.0 mit dem Steckbrief ohne Pull Request als erster Commit auf `main`.
+- Entscheid 2026-12-24 (Kachel): Steckbrief samt Abschnitt «Grundgerüst» bestätigt.
