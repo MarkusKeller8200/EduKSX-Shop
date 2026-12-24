@@ -1,0 +1,88 @@
+# EduKSX-Shop auf einem Server, hinter einem Reverse Proxy mit HTTPS (docs/DEPLOY.md). Werte in docker/.env, Geheimnisse
+# als Dateien unter docker/secrets/, beides nie im Repository. Zum Ausprobieren: compose.lokal.yaml.
+name: eduksx-shop
+
+x-app: &app
+    image: ${SHOP_IMAGE:-eduksx-shop:lokal}
+    restart: unless-stopped
+    init: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    secrets: [app_key, db_password]
+    volumes: ['dateien:/var/www/html/storage/app']
+
+x-env: &env
+    APP_URL: ${APP_URL:?APP_URL fehlt, z. B. https://shop.schule.example}
+    APP_STUFE: ${APP_STUFE:-stabil}
+    SHOP_ORGANIZATION_NAME: ${SHOP_ORGANIZATION_NAME:?SHOP_ORGANIZATION_NAME fehlt}
+    APP_KEY_FILE: /run/secrets/app_key
+    DB_HOST: postgres
+    DB_DATABASE: shop
+    DB_USERNAME: shop
+    DB_PASSWORD_FILE: /run/secrets/db_password
+
+x-nach-vorbereiten: &nach-vorbereiten
+    vorbereiten:
+        condition: service_completed_successfully
+
+services:
+    # Migrationen und Grunddaten, einmal vor den anderen
+    vorbereiten:
+        <<: *app
+        build:
+            context: ..
+            args:
+                SHOP_BUILD: ${SHOP_BUILD:-}
+        restart: 'no'
+        environment: { <<: *env, ROLLE: vorbereiten }
+        healthcheck: { disable: true }
+        depends_on:
+            postgres:
+                condition: service_healthy
+
+    web:
+        <<: *app
+        environment: { <<: *env, ROLLE: web }
+        ports: ['127.0.0.1:${SHOP_PORT:-8190}:8080']
+        depends_on: *nach-vorbereiten
+
+    worker:
+        <<: *app
+        environment: { <<: *env, ROLLE: worker }
+        stop_signal: SIGTERM
+        stop_grace_period: 60s
+        healthcheck: { disable: true }
+        depends_on: *nach-vorbereiten
+
+    scheduler:
+        <<: *app
+        environment: { <<: *env, ROLLE: scheduler }
+        stop_signal: SIGTERM
+        healthcheck: { disable: true }
+        depends_on: *nach-vorbereiten
+
+    postgres:
+        image: postgres:18
+        restart: unless-stopped
+        security_opt: [no-new-privileges:true]
+        environment:
+            POSTGRES_USER: shop
+            POSTGRES_DB: shop
+            POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+        secrets: [db_password]
+        volumes: ['postgres:/var/lib/postgresql']
+        healthcheck:
+            test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U shop]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+secrets:
+    app_key:
+        file: ./secrets/app_key
+    db_password:
+        file: ./secrets/db_password
+
+volumes:
+    dateien:
+    postgres:

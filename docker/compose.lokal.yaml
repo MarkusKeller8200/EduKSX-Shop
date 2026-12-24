@@ -1,0 +1,75 @@
+# EduKSX-Shop auf dem eigenen Rechner ausprobieren, nur mit erfundenen Daten:
+#   docker compose -f docker/compose.lokal.yaml up --build
+# Danach http://localhost:8190 öffnen (nicht 127.0.0.1, sonst gehen Passkeys nicht). Konto anlegen: docs/DEPLOY.md.
+name: eduksx-shop-lokal
+
+x-app: &app
+    image: eduksx-shop:lokal
+    init: true
+    volumes: ['dateien:/var/www/html/storage/app']
+
+x-env: &env
+    APP_ENV: staging
+    APP_STUFE: dev
+    APP_URL: http://localhost:8190
+    # ohne HTTPS nur auf diesem Rechner
+    SESSION_SECURE_COOKIE: 'false'
+    DB_HOST: postgres
+    DB_DATABASE: shop
+    DB_USERNAME: shop
+    DB_PASSWORD: shop
+
+x-nach-vorbereiten: &nach-vorbereiten
+    vorbereiten:
+        condition: service_completed_successfully
+
+services:
+    vorbereiten:
+        <<: *app
+        build:
+            context: ..
+        environment: { <<: *env, ROLLE: vorbereiten }
+        healthcheck: { disable: true }
+        depends_on:
+            postgres:
+                condition: service_healthy
+
+    web:
+        <<: *app
+        environment: { <<: *env, ROLLE: web }
+        ports: ['127.0.0.1:8190:8080']
+        depends_on: *nach-vorbereiten
+
+    worker:
+        <<: *app
+        environment: { <<: *env, ROLLE: worker }
+        stop_signal: SIGTERM
+        healthcheck: { disable: true }
+        # endet jede Stunde und startet neu
+        restart: always
+        depends_on: *nach-vorbereiten
+
+    scheduler:
+        <<: *app
+        environment: { <<: *env, ROLLE: scheduler }
+        stop_signal: SIGTERM
+        healthcheck: { disable: true }
+        depends_on: *nach-vorbereiten
+
+    postgres:
+        image: postgres:18
+        environment:
+            POSTGRES_USER: shop
+            POSTGRES_DB: shop
+            POSTGRES_PASSWORD: shop
+        volumes: ['postgres:/var/lib/postgresql']
+        healthcheck:
+            # über TCP: der Hilfsserver der Einrichtung antwortet nur über den Socket
+            test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U shop]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+volumes:
+    dateien:
+    postgres:

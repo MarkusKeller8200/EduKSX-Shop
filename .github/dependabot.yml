@@ -34,3 +34,14 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "abhaengigkeiten"
+    cooldown:
+      default-days: 5
+    groups:
+      docker:
+        patterns: ["*"]

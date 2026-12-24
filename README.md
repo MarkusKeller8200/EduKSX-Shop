@@ -40,6 +40,11 @@ node scripts/barrierefreiheit.mjs <Link>
 
 Die Tests laufen immer auf der Datenbank `shop_test` und löschen deren Inhalt. Testdaten sind immer erfunden.
 
+## Ausprobieren und betreiben
+
+Mit Docker läuft der Shop in einem Schritt auf dem eigenen Rechner: `docker compose -f docker/compose.lokal.yaml up --build`. Konto
+anlegen, Betrieb auf einem Server, Sichern und Zurückspielen: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Mitmachen
 
 Fehler, Verbesserungen und Ideen bitte über die Issue-Formulare melden. Wie Meldungen freigegeben und umgesetzt
