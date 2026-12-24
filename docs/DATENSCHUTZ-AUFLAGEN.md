@@ -23,8 +23,10 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P6 | 2026-12-24 | Nachprüfung zu P5 | unbedenklich mit Auflagen | 28 |
 | P7 | 2026-12-24 | Umsetzung zu #21 (Katalog, Import) | unbedenklich mit Auflagen | 29–31 |
 | P8 | 2026-12-24 | Nachprüfung der Korrekturen zu P7 | unbedenklich | – |
-| P9 | 2026-12-24 | Umsetzung zu #23 (Budgets, Zuständigkeiten) | nicht freigeben | 32–36 |
-| P10 | 2026-12-24 | Nachprüfung der Korrekturen zu P9 | unbedenklich mit Auflagen | 37 |
+| P9 | 2026-12-24 | Nachprüfung der Auflagen 22, 23, 24 und 28 | unbedenklich mit Auflagen | 32 |
+| P10 | 2026-12-24 | Nachprüfung der Auflagen 22 und 32, Hinweise danach umgesetzt | unbedenklich mit Auflagen | – |
+| P11 | 2026-12-24 | Umsetzung zu #23 (Budgets, Zuständigkeiten) | nicht freigeben | 33–37 |
+| P12 | 2026-12-24 | Nachprüfung der Korrekturen zu P11 | unbedenklich mit Auflagen | 38 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -57,21 +59,22 @@ Code; den Netzverkehr der API-Beschreibung (Scalar) hat keine geprüft.
 | 19 | P4 | Hinweis | Datenschutzerklärung nannte nicht alle protokollierten Ereignisse und deren Frist | `pages/info/datenschutz.tsx` | 🟢 Erledigt |
 | 20 | P4 | Hinweis | Nicht alle Protokollkanäle maskierten Personendaten | `config/logging.php`, `ConformanceTest` | 🟢 Erledigt |
 | 21 | P4 | Hinweis | CSP erzwingt nicht, dass nichts von fremden Servern geladen wird (`default-src`, `script-src`, `connect-src`) | Kopfzeilen setzt `eduksx/core`; dort zu klären | Offen |
-| 22 | P5 | vor dem Echtbetrieb | Sichern und Zurückspielen ohne Fehlerprüfung, Löschbefehl und Probe vor dem Ersetzen | `docs/DEPLOY.md` | Im Test |
-| 23 | P5 | Hinweis | Aktivierungslink erlaubte nach gesetztem Passwort, dieses ohne zweiten Nachweis zu ersetzen | `AccountSetups::current`, `SetupTest` | Im Test |
-| 24 | P5 | Hinweis | Aufzeichnungen der Entwicklungswerkzeuge konnten beim Bau aus einem Entwicklungsordner in das Image gelangen | `.dockerignore` | Im Test |
+| 22 | P5 | vor dem Echtbetrieb | Sichern und Zurückspielen ohne Fehlerprüfung, Löschbefehl und Probe vor dem Ersetzen | `docs/DEPLOY.md` | 🟢 Erledigt |
+| 23 | P5 | Hinweis | Aktivierungslink erlaubte nach gesetztem Passwort, dieses ohne zweiten Nachweis zu ersetzen | `AccountSetups::current`, `SetupTest` | 🟢 Erledigt |
+| 24 | P5 | Hinweis | Aufzeichnungen der Entwicklungswerkzeuge konnten beim Bau aus einem Entwicklungsordner in das Image gelangen | `.dockerignore` | 🟢 Erledigt |
 | 25 | P5 | Hinweis | Host und Port aus Proxy-Kopfzeilen nicht übernehmen, Zähler der Anmeldung pseudonym | `bootstrap/app.php`, `AppServiceProvider` | 🟢 Erledigt |
 | 26 | P5 | Hinweis | Texte: Sicherungen, Protokolle des Servers, Sitzungen und Passwortmanager nennen | `pages/info/{datenschutz,hilfe}.tsx` | 🟢 Erledigt |
 | 27 | P5 | Hinweis | Fällt ein Protokollkanal aus, schreibt Laravel ohne Maskierung nach `laravel.log` | `emergency` in `config/logging.php` kennt keinen `tap`; mit `eduksx/core` zu klären | Offen |
-| 28 | P6 | Hinweis | Protokolle der Container wuchsen unbegrenzt | `docker/compose.yaml` (`logging`) | Im Test |
+| 28 | P6 | Hinweis | Protokolle der Container wuchsen unbegrenzt | `docker/compose.yaml` (`logging`) | 🟢 Erledigt |
 | 29 | P7 | vor dem Echtbetrieb | Historie nannte in den Werten, wer geändert hat; dort liesse sich der Personenbezug nicht entfernen | `ShopTables::AUTHORS`, `CatalogTest` | 🟢 Erledigt |
 | 30 | P7 | vor dem Echtbetrieb | Katalog, Import und dessen Historie fehlten im Datenfluss und bei den Fristen | [DATENSCHUTZ.md](DATENSCHUTZ.md) §1, §2 | 🟢 Erledigt |
 | 31 | P7 | Hinweis | Suchwörter stehen in der Adresse; ein Reverse Proxy darf sie nicht protokollieren | [DEPLOY.md](DEPLOY.md) | 🟢 Erledigt |
-| 32 | P9 | blockierend | Mit gross geschriebener Kennung konnte sich jemand selbst einem Budget zuordnen | `BudgetApproversController::store`, `BudgetTest` | 🟢 Erledigt |
-| 33 | P9 | vor dem Echtbetrieb | Datenschutzerklärung nannte die Ereignisse zu Budgets und deren Urheber nicht | `pages/info/datenschutz.tsx` | 🟢 Erledigt |
-| 34 | P9 | vor dem Echtbetrieb | Zuständigkeiten, Budgets und wer sie geändert hat nach Frist löschen; Frist für Schulhäuser und Klassen bestätigen | folgt mit #27, Fristen in [DATENSCHUTZ.md](DATENSCHUTZ.md) §2 | Offen |
-| 35 | P9 | Hinweis | Zuständigkeit gibt ein Recht, stand aber nur 1 Jahr im Protokoll | `config/eduksx.php`, Kategorie `roles` (5 Jahre), `BudgetTest` | 🟢 Erledigt |
-| 36 | P9 | Hinweis | Zuständigkeit ohne Ende war möglich, SH7 verlangt eines | Ende ist Pflicht, auch in der Datenbank | 🟢 Erledigt |
-| 37 | P10 | Hinweis | Fristen für Budgets und deren Protokolleinträge fehlten in Text und Tabelle; Liste statt Kennung führte zu einem Fehler 500 | [DATENSCHUTZ.md](DATENSCHUTZ.md) §2, `pages/info/datenschutz.tsx`, `BudgetTest` | Im Test |
+| 32 | P9 | vor dem Echtbetrieb | Zurückspielen belebt alte Sitzungen, Einrichtungslinks und entfernte Passkeys wieder | `docs/DEPLOY.md` (leeren, Konten vor dem Tausch vergleichen, Passkeys und Codes entziehen) | 🟢 Erledigt |
+| 33 | P11 | blockierend | Mit gross geschriebener Kennung konnte sich jemand selbst einem Budget zuordnen | `BudgetApproversController::store`, `BudgetTest` | 🟢 Erledigt |
+| 34 | P11 | vor dem Echtbetrieb | Datenschutzerklärung nannte die Ereignisse zu Budgets und deren Urheber nicht | `pages/info/datenschutz.tsx` | 🟢 Erledigt |
+| 35 | P11 | vor dem Echtbetrieb | Zuständigkeiten, Budgets und wer sie geändert hat nach Frist löschen; Frist für Schulhäuser und Klassen bestätigen | folgt mit #27, Fristen in [DATENSCHUTZ.md](DATENSCHUTZ.md) §2 | Offen |
+| 36 | P11 | Hinweis | Zuständigkeit gibt ein Recht, stand aber nur 1 Jahr im Protokoll | `config/eduksx.php`, Kategorie `roles` (5 Jahre), `BudgetTest` | 🟢 Erledigt |
+| 37 | P11 | Hinweis | Zuständigkeit ohne Ende war möglich, SH7 verlangt eines | Ende ist Pflicht, auch in der Datenbank | 🟢 Erledigt |
+| 38 | P12 | Hinweis | Fristen für Budgets und deren Protokolleinträge fehlten in Text und Tabelle; Liste statt Kennung führte zu einem Fehler 500 | [DATENSCHUTZ.md](DATENSCHUTZ.md) §2, `pages/info/datenschutz.tsx`, `BudgetTest` | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.
