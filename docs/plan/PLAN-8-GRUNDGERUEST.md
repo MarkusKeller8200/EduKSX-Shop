@@ -30,14 +30,14 @@ folgt nach dem Konzept shop (#7).
 
 Je Schritt ein eigener Pull Request.
 
-| Nr. | Inhalt                                                                                                                                                      | Status  |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 1   | Laravel mit `eduksx/core`, Inertia, React und `@eduksx/ui`; `composer ci:check`; CI mit PostgreSQL; in `.github/blueprint.toml` auf die eigene CI umstellen | Im Test |
-| 2   | Steckbrief (`config/eduksx.php`, `/.well-known/eduksx-module.json`), `/up`, `/health`, OpenAPI-Gerüst `openapi/shop-v1.json`, Spectral, Konformitätstest    | Offen   |
-| 3   | Organisation, Konten, Anmeldung mit Passkey, Rollen und Rechte, `docs/ROLLEN-RECHTE.md` aus dem Code, Mandantentest mit zwei Organisationen                 | Offen   |
-| 4   | Oberfläche: Seitenleiste, `/sitemap`, Pflichtseiten in der Fusszeile (MV8), Administration unter `/admin`, Tests der Barrierefreiheit                       | Offen   |
-| 5   | Dockerfile, Compose-Datei zum lokalen Testen, `docs/DEPLOY.md`                                                                                              | Offen   |
-| 6   | Datenschutz: Verzeichnis der Bearbeitungen, `app/Data/Purposes.php`, Export «alle Daten einer Person», `docs/NACHWEIS-ISMS.md`; Vorabkontrolle klären (#4)  | Offen   |
+| Nr. | Inhalt                                                                                                                                                      | Status   |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | Laravel mit `eduksx/core`, Inertia, React und `@eduksx/ui`; `composer ci:check`; CI mit PostgreSQL; in `.github/blueprint.toml` auf die eigene CI umstellen | Erledigt |
+| 2   | Steckbrief (`config/eduksx.php`, `/.well-known/eduksx-module.json`), `/up`, `/health`, OpenAPI-Gerüst `openapi/shop-v1.json`, Spectral, Konformitätstest    | Im Test  |
+| 3   | Organisation, Konten, Anmeldung mit Passkey, Rollen und Rechte, `docs/ROLLEN-RECHTE.md` aus dem Code, Mandantentest mit zwei Organisationen                 | Offen    |
+| 4   | Oberfläche: Seitenleiste, `/sitemap`, Pflichtseiten in der Fusszeile (MV8), Administration unter `/admin`, Tests der Barrierefreiheit                       | Offen    |
+| 5   | Dockerfile, Compose-Datei zum lokalen Testen, `docs/DEPLOY.md`                                                                                              | Offen    |
+| 6   | Datenschutz: Verzeichnis der Bearbeitungen, `app/Data/Purposes.php`, Export «alle Daten einer Person», `docs/NACHWEIS-ISMS.md`; Vorabkontrolle klären (#4)  | Offen    |
 
 ## Abnahme
 

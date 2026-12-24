@@ -1,0 +1,6 @@
+# Regelsatz eduksx aus eduksx/core (API-Standard D3); eigene Regeln des Moduls darunter.
+extends:
+    - ./vendor/eduksx/core/resources/spectral/eduksx.yaml
+rules:
+    # «Problem» steht schon bereit, wird aber erst mit dem ersten Endpunkt verwendet (#8, Schritt 3); dann Zeile löschen
+    oas3-unused-component: off

@@ -15,7 +15,6 @@ d2ae79a7178509f21979c08f2afa4850c87975e5d5a82d6b0cdefd7d93611c8f  ok  .github/bl
 85cf69e2091240785700afef7a50fbf007c1b43cb3dfac147da6c0c67d5d502c  ok  .github/blueprint/konformitaet.py
 7936ca3bb662a7efec3fc9076f8241e965e27196ea9b0b8fb9a695178ded028d  ok  .github/blueprint/milestone_admin.py
 88f80b5617c52ebaf253daadac8493ae4a2c444afae7fc1a36c82819a8ffe6d6  ok  .github/blueprint/release.py
-f865c11811626db28c642cbb7e873abbb21f862094f3a310f506a169bd89e501  ok  .github/blueprint/test_annotations.py
 4bb6ad0e3c56d2bd9f113a7233bd766e33da173c7486c7cc0bb4189a55be4a4f  ok  .github/blueprint/third_party.py
 b9afd62c181bf00673ad69ee969da646269b058a306cd8dcde33df1c79f35451  ok  .github/blueprint/von_hand.py
 e4831456c0da3b90497685c086306db8feb211d60e8e69d62ba30baebf8097f0  ok  .github/blueprint/vorlagen_bereinigen.py
@@ -29,6 +28,5 @@ cf0afc6e3f786663d37ceea1b3456eb0160691879744ce9908b608c5bebb5225  ok  .github/wo
 9ef3e9b1caad5a78760e377fc9f9dfff90227feb86c8d9e7799989310ffd2484  ok  .github/workflows/issue-status.yml
 ec98dc0f5d1f98358b1275d7f3e93bd0690904fb062a5f9af29fafb6d1be8e72  ok  .github/workflows/konformitaet.yml
 36a59f309b1766fa79bbd72a59c3cf4a57716b6bd1989c390efdf0a9c3b33ef1  ok  .github/workflows/milestone-admin.yml
-1b03b3bd5dbbdb59b31d9d5e175d5c1f8a05c4b7edaa66aeb0f4b81987b3f288  ok  .github/workflows/pruefungen.yml
 5906f4190b1f0c0831a8a3cb3c7fbf0d6f7606728a6d973b81b502ce0478a1d7  ok  .github/workflows/release.yml
 1643d11d086ab7e8da322db1229fbe54ee88af4f4f5841f6c028c69af27b59ea  ok  docs/GITHUB-ABLAUF.md
