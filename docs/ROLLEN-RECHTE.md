@@ -5,6 +5,7 @@
 
 | Recht | Bezeichnung | Scope | Schutzklasse | `reader` | `editor` | `admin` | Super-Admin |
 | --- | --- | --- | --- | :---: | :---: | :---: | :---: |
+| `accounts.export` | Auskunft über ein Konto der eigenen Organisation erstellen | `shop:accounts.admin` | privileged |  |  | ✓ | ✓ |
 | `accounts.lock` | Konten der eigenen Organisation sperren und freigeben | `shop:accounts.admin` | privileged |  |  | ✓ | ✓ |
 | `accounts.read` | Konten der eigenen Organisation lesen | `shop:accounts.admin` | privileged |  |  | ✓ | ✓ |
 | `administration.access` | Administration der eigenen Organisation öffnen | `shop:administration.admin` | privileged |  |  | ✓ | ✓ |

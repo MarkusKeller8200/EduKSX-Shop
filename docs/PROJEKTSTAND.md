@@ -1,6 +1,6 @@
 # EduKSX-Shop – Projektstand
 
-> Stand 2026-12-24: Der Blueprint 0.16.0 ist angewendet. Vom Laravel-Grundgerüst (#8) stehen die Schritte 1 bis 5 von 6: die
+> Stand 2026-12-24: Der Blueprint 0.16.0 ist angewendet. Vom Laravel-Grundgerüst (#8) stehen alle sechs Schritte: die
 > Anwendung baut, zeigt eine Startseite, liefert Steckbrief und Betriebsstand und wird auf PostgreSQL geprüft; angemeldet wird mit Passkey. Seitenleiste, Pflichtseiten und Administration sind da, und es gibt ein Image für den Betrieb. Bestellungen gibt es noch nicht.
 
 ## Umgesetzt
@@ -12,7 +12,8 @@
 | Grundgerüst Schritt 2: Steckbrief, `/health`, API-Gerüst (#8)                    | Erledigt | –            |
 | Grundgerüst Schritt 3: Konten, Passkey, Rollen, Trennung der Organisationen (#8) | Erledigt | –            |
 | Grundgerüst Schritt 4: Seitenleiste, Pflichtseiten, Sitemap, Administration (#8) | Erledigt | –            |
-| Grundgerüst Schritt 5: Image, Compose, `docs/DEPLOY.md` (#8)                     | Im Test  | –            |
+| Grundgerüst Schritt 5: Image, Compose, `docs/DEPLOY.md` (#8)                     | Erledigt | –            |
+| Grundgerüst Schritt 6: Verzeichnis, Auskunft, ISMS-Nachweis (#8)                 | Im Test  | –            |
 
 ## Offen bzw. geplant
 
@@ -26,5 +27,6 @@
 - Oberfläche: `resources/js/lib/nav.tsx` ist die einzige Quelle für Seitenleiste, Suche und Sitemap; die Fusszeile kommt aus `App\Support\Footer`.
 - Barrierefreiheit: `scripts/barrierefreiheit.mjs` prüft alle Seiten mit axe-core, in der CI als Job «barrierefreiheit».
 - Betrieb: ein Image, die Rolle steht in `ROLLE` (`docker/entrypoint.sh`); Geheimnisse kommen als Dateien über `…_FILE`.
+- Datenschutz: `App\Data\Purposes` (Zweck je Tabelle), `App\Data\PersonalExport` (Auskunft); `PrivacyTest` scheitert bei einer Tabelle ohne Zweck oder ohne Platz in der Auskunft.
 - Tests melden sich mit einem Passkey in Software an (`tests/Support/SoftPasskey.php`), ohne Attrappe der Prüfung.
 - Prüfen: `composer ci:check` (Formatierung, Typen, OpenAPI mit Spectral, PHPStan Stufe 8, Tests auf PostgreSQL samt Konformitätstest)

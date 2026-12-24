@@ -89,6 +89,7 @@ export default function HelpPage() {
                     <li>einen Passkey entfernen</li>
                     <li>neue Codes erstellen</li>
                     <li>Ihr Passwort ändern</li>
+                    <li>Ihre Daten herunterladen</li>
                 </ul>
                 <p>
                     Manchmal müssen Sie dafür nochmals mit dem Passkey
@@ -124,7 +125,8 @@ export default function HelpPage() {
                     <li>
                         <a href="/admin/benutzer">Benutzer</a>: Konten sperren
                         und wieder freigeben. Ein gesperrtes Konto wird sofort
-                        abgemeldet.
+                        abgemeldet. Mit «Auskunft» erstellen Sie eine Datei,
+                        wenn jemand die eigenen Daten sehen will.
                     </li>
                     <li>
                         <a href="/admin/system">System</a>: Version ansehen und

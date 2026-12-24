@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Data\Purposes as ShopPurposes;
 use App\Data\ShopTables;
 use App\Models\User;
 use App\Support\CurrentUser;
@@ -12,6 +13,7 @@ use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Data\DataChanges;
 use EduKSX\Core\Data\DataClasses;
 use EduKSX\Core\Data\Descriptions;
+use EduKSX\Core\Data\Purposes;
 use EduKSX\Core\Database\TableKinds;
 use EduKSX\Core\Settings\Settings;
 use Illuminate\Auth\EloquentUserProvider;
@@ -41,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
         TableKinds::define(ShopTables::kinds());
         DataClasses::define(ShopTables::classes());
         Descriptions::define(ShopTables::descriptions());
+        Purposes::define(ShopPurposes::all());
 
         DataChanges::resolveActorUsing(CurrentUser::actor(...));
         Abilities::registerGates(fn (mixed $user): array => $user instanceof User ? $user->roleNames() : []);

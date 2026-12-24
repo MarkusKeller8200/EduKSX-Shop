@@ -15,17 +15,29 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 
 | Prüfung | Datum | Gegenstand (Plan, Issue, PR) | Urteil | Auflagen |
 | ------- | ----- | ---------------------------- | ------ | -------- |
-|         |       |                              |        |          |
+| P1 | 2026-12-24 | Plan zu #8 Schritt 6 (Verzeichnis, Auskunft) | unbedenklich mit Auflagen | 1–6 |
+| P2 | 2026-12-24 | Umsetzung zu #8 Schritt 6 | nicht freigeben | 7–10 |
+| P3 | 2026-12-24 | Nachprüfung der Korrekturen zu P2 | unbedenklich | – |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
-**Nicht geprüft:** (was die Prüfung ausdrücklich nicht abdeckt, z. B. Verträge, Hosting, Rechtsgrundlagen)
+**Nicht geprüft:** Hosting, Verträge, Sicherungen, Rechtsgrundlagen und Fristen der Schule. Die Schritte 1 bis 5 (Anmeldung,
+Konten, Protokolle, Image) hat der `privacy-reviewer` nicht als Ganzes geprüft; das ist nachzuholen. Status: Offen
 
 ## Auflagen
 
 | Nr. | Prüfung | Schwere | Kurztext | Fundstelle bzw. Umsetzung | Status |
 | --- | ------- | ------- | -------- | ------------------------- | ------ |
-|     |         |         |          |                           |        |
+| 1 | P1 | blockierend | Auskunft an die Person enthält auch Anmeldungen, die ohne Organisation im Protokoll stehen | `PersonalExport`, `PrivacyTest` | 🟢 Erledigt |
+| 2 | P1 | blockierend | Auskunft der Administration ohne Zeitpunkte von Anmeldung und Passkey-Nutzung (PK4) | `PersonalExport::SELF_ONLY` | 🟢 Erledigt |
+| 3 | P1 | vor dem Echtbetrieb | Feste Feldliste je Tabelle, Test über alle Tabellen | `PersonalExport::COLUMNS`, `PrivacyTest` | 🟢 Erledigt |
+| 4 | P1 | vor dem Echtbetrieb | Entscheid über die Herausgabe gehört ins Protokoll (AS4); Ablauf festlegen | [DATENSCHUTZ.md](DATENSCHUTZ.md) §6 | Offen |
+| 5 | P1 | vor dem Echtbetrieb | Weg für Gesuche von Personen, die sich nicht anmelden können | [DATENSCHUTZ.md](DATENSCHUTZ.md) §6 | Offen |
+| 6 | P1 | vor dem Echtbetrieb | Rechtsgrundlage je Zweck durch die Schule bestätigen | `App\Data\Purposes` («ZU PRÜFEN») | Offen |
+| 7 | P2 | blockierend | Verlauf gab Kennungen der handelnden Person aus | `PersonalExport::CHANGES`, `PrivacyTest` | 🟢 Erledigt |
+| 8 | P2 | blockierend | Auskunft der Administration zeigte Schritte der Person beim Einrichten | `PersonalExport::OWN_ACTIONS`, `PrivacyTest` | 🟢 Erledigt |
+| 9 | P2 | vor dem Echtbetrieb | Datenschutzerklärung nennt den Inhalt der Auskunft | `pages/info/datenschutz.tsx` | 🟢 Erledigt |
+| 10 | P2 | vor dem Echtbetrieb | Zu weit gehende Aussagen in ISMS-Nachweis und «Meine Daten» | `docs/NACHWEIS-ISMS.md`, `pages/konto.tsx` | 🟢 Erledigt |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

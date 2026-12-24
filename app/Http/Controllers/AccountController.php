@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Auth\AccountSetups;
+use App\Data\PersonalExport;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Auth\PasswordRules;
@@ -58,6 +59,15 @@ class AccountController extends Controller
         LocalLogin::log('mfa.codes_renewed', $user->organization_id, new Actor('user', $user->id));
 
         return $this->json(['codes' => $codes]);
+    }
+
+    /** «Meine Daten» (DB B8): vor der Ausgabe im Sicherheitsprotokoll, auf dem Server bleibt nichts liegen. */
+    public function export(): JsonResponse
+    {
+        $user = $this->me();
+        LocalLogin::log('export.personal_data', $user->organization_id, new Actor('user', $user->id), ['user_id' => $user->id]);
+
+        return $this->json(PersonalExport::forSelf($user));
     }
 
     public function password(Request $request): RedirectResponse
