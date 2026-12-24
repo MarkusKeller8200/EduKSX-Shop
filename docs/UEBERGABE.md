@@ -27,6 +27,7 @@ danach wird er geschlossen.
 | #24 Warenkorb und Klassenbestellung: freigegeben und umgesetzt, Pull Request | Im Test |
 | #25 Freigabe mit Budgetstand: freigegeben, folgt nach #24 | Offen |
 | #22, #26, #27 Umsetzung des Konzepts shop, je Schritt ein Issue mit `triage`                                      | Offen     |
+| #32 API für eigene Bestellungen (Konzept Kapitel 7), mit `triage` | Offen |
 | #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Abnahme offen                                | In Arbeit |
 | Ruleset: Pflichtprüfung «pruefungen» durch «ci» ersetzt, alten Workflow gelöscht (24.12.2026)                    | Erledigt  |
 | Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)                        | Erledigt  |
