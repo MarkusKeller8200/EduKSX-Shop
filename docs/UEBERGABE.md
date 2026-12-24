@@ -21,7 +21,7 @@ danach wird er geschlossen.
 | --------------------------------------------------------------------------------------------------- | --------- |
 | #1 Abgleich mit EduKSX-Architektur 0.4.0: Grundgerüst nach Modulvorlage planen                      | Offen     |
 | Steckbrief `docs/PROJEKTSTART.md` mit Grundgerüst bestätigt (24.12.2026)                            | Erledigt  |
-| #7 Konzept shop                                                                                     | Offen     |
+| #7 Konzept shop: Entwurf in `docs/KONZEPT-SHOP.md`, Entscheide SH1–SH5 offen                        | In Arbeit |
 | #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Schritt 5 im Test               | In Arbeit |
 | Ruleset: Pflichtprüfung «pruefungen» durch «ci» ersetzt, alten Workflow gelöscht (24.12.2026)       | Erledigt  |
 | Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)           | Erledigt  |
@@ -58,6 +58,11 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-24 (21:42–) – Konzept shop
+
+- Entwurf `docs/KONZEPT-SHOP.md` (#7): Ablauf, Freigaben, Budget, Rollen, Datenmodell, Fristen, Schritte der Umsetzung.
+- Offen: Entscheide SH1–SH5; danach je Schritt ein Issue mit `triage`.
 
 ### Sitzung 2026-12-24 (13:52–) – Blueprint anwenden
 
