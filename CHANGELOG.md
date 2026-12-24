@@ -23,6 +23,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - `robots.txt` und `sitemap.xml`: Suchmaschinen sehen nur öffentliche Seiten und nur in der Produktion.
 - Katalog (#21): Alle mit einem Konto suchen und filtern Artikel mit Preis inkl. MWST. Der Einkauf (Rolle `editor`) pflegt Artikel, Kategorien, Lieferanten und MWST-Sätze unter `/einkauf` mit den neuen Rechten `products.read` und `products.write`.
 - Import von Artikeln aus CSV oder Excel (#21) mit Vorschau: neu, geändert, fehlerhaft. Gespeichert wird erst beim Übernehmen, die Datei selbst nie. `shop:einrichten` legt die MWST-Sätze 8,1 % und 2,6 % an.
+- Budgets (#23): Die neue Rolle `finance` führt Schulhäuser, Fachschaften, Klassen und Budgets und ordnet Freigebende mit Beginn und Ende zu. Unter zwei Personen warnt der Shop. Niemand ordnet sich selbst zu oder ändert ein Budget, für das er oder sie zuständig ist. Das Recht der Freigebenden (`approver`) folgt aus der Zuständigkeit. Neue Rechte `budgets.read`, `budgets.write` und `budget_orders.read`.
 - Fehlermeldungen in Formularen auf Deutsch; ändern zwei Personen denselben Eintrag, geht keine Änderung verloren.
 
 ### Behoben

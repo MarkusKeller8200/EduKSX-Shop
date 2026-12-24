@@ -68,6 +68,16 @@ class User extends Authenticatable
     /** @return list<string> */
     public function roleNames(): array
     {
-        return $this->isActive() ? [$this->role->value] : [];
+        if (! $this->isActive()) {
+            return [];
+        }
+        // je Anfrage nur einmal suchen, die Rechte werden mehrmals geprüft
+        $key = "approver.{$this->id}";
+        $request = request();
+        if (! $request->attributes->has($key)) {
+            $request->attributes->set($key, BudgetApprover::query()->current()->where('user_id', $this->id)->exists());
+        }
+
+        return $request->attributes->get($key) ? [$this->role->value, 'approver'] : [$this->role->value];
     }
 }

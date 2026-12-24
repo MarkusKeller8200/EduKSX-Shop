@@ -3,17 +3,20 @@
 > Erzeugt mit `php artisan eduksx:rollen-rechte` aus `config/eduksx.php` (`access`) – nicht von Hand ändern.
 > Regeln: EduKSX-Architektur KONZEPT-ROLLEN (RO1–RO3). Geprüft wird immer das Recht, nie der Rollenname.
 
-| Recht | Bezeichnung | Scope | Schutzklasse | `reader` | `editor` | `admin` | Super-Admin |
-| --- | --- | --- | --- | :---: | :---: | :---: | :---: |
-| `accounts.export` | Auskunft über ein Konto der eigenen Organisation erstellen | `shop:accounts.admin` | privileged |  |  | ✓ | ✓ |
-| `accounts.lock` | Konten der eigenen Organisation sperren und freigeben | `shop:accounts.admin` | privileged |  |  | ✓ | ✓ |
-| `accounts.read` | Konten der eigenen Organisation lesen | `shop:accounts.admin` | privileged |  |  | ✓ | ✓ |
-| `administration.access` | Administration der eigenen Organisation öffnen | `shop:administration.admin` | privileged |  |  | ✓ | ✓ |
-| `own_account.read` | Eigenes Konto und eigene Passkeys lesen | `shop:own_account.read` | normal | ✓ | ✓ | ✓ | ✓ |
-| `own_account.write` | Eigene Passkeys, Wiederherstellungscodes und eigenes Passwort ändern | `shop:own_account.write` | normal | ✓ | ✓ | ✓ | ✓ |
-| `products.read` | Katalog lesen | `shop:products.read` | normal | ✓ | ✓ | ✓ | ✓ |
-| `products.write` | Katalog, Kategorien, Lieferanten und MWST-Sätze pflegen | `shop:products.write` | normal |  | ✓ | ✓ | ✓ |
-| `system.write` | Angaben der Instanz ändern, z. B. das Impressum | `shop:system.admin` | privileged |  |  | ✓ | ✓ |
+| Recht | Bezeichnung | Scope | Schutzklasse | `reader` | `editor` | `admin` | `approver` | `finance` | Super-Admin |
+| --- | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `accounts.export` | Auskunft über ein Konto der eigenen Organisation erstellen | `shop:accounts.admin` | privileged |  |  | ✓ |  |  | ✓ |
+| `accounts.lock` | Konten der eigenen Organisation sperren und freigeben | `shop:accounts.admin` | privileged |  |  | ✓ |  |  | ✓ |
+| `accounts.read` | Konten der eigenen Organisation lesen | `shop:accounts.admin` | privileged |  |  | ✓ |  |  | ✓ |
+| `administration.access` | Administration der eigenen Organisation öffnen | `shop:administration.admin` | privileged |  |  | ✓ |  |  | ✓ |
+| `budget_orders.read` | Stand der eigenen Budgets lesen | `shop:budget_orders.admin` | normal |  |  |  | ✓ |  | ✓ |
+| `budgets.read` | Alle Budgets lesen | `shop:budgets.admin` | normal |  |  |  |  | ✓ | ✓ |
+| `budgets.write` | Budgets, Schulhäuser, Fachschaften, Klassen und Zuständigkeiten pflegen | `shop:budgets.write` | privileged |  |  |  |  | ✓ | ✓ |
+| `own_account.read` | Eigenes Konto und eigene Passkeys lesen | `shop:own_account.read` | normal | ✓ | ✓ | ✓ |  | ✓ | ✓ |
+| `own_account.write` | Eigene Passkeys, Wiederherstellungscodes und eigenes Passwort ändern | `shop:own_account.write` | normal | ✓ | ✓ | ✓ |  | ✓ | ✓ |
+| `products.read` | Katalog lesen | `shop:products.read` | normal | ✓ | ✓ | ✓ |  | ✓ | ✓ |
+| `products.write` | Katalog, Kategorien, Lieferanten und MWST-Sätze pflegen | `shop:products.write` | normal |  | ✓ | ✓ |  |  | ✓ |
+| `system.write` | Angaben der Instanz ändern, z. B. das Impressum | `shop:system.admin` | privileged |  |  | ✓ |  |  | ✓ |
 
 Schutzklassen: `normal`; `privileged` verlangt den zweiten Faktor; `system` nur Super-Admin.
 Super-Admin: alle Rechte ausser besonders schützenswerten (–); dafür braucht auch er eine Rolle (RO3) oder den

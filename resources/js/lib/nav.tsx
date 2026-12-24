@@ -1,17 +1,20 @@
 import type { NavGroup, NavLink } from '@eduksx/ui';
 import {
     ClipboardList,
+    Coins,
     FileUp,
     Gauge,
     House,
     KeyRound,
     Package,
     Percent,
+    School,
     Settings2,
     ShoppingCart,
     Tags,
     Truck,
     Users,
+    Wallet,
     Wrench,
 } from '@eduksx/ui/lucide';
 import type { ReactNode } from 'react';
@@ -62,6 +65,22 @@ export function navGroups(can: Can): NavGroup[] {
                       link('import', 'Import', '/einkauf/import', <FileUp />),
                   ]
                 : [],
+        },
+        {
+            id: 'finanzen',
+            label: 'Finanzen',
+            icon: <Coins />,
+            items: [
+                (can['budgets.read'] || can['budget_orders.read']) &&
+                    link('budgets', 'Budgets', '/budgets', <Wallet />),
+                can['budgets.write'] &&
+                    link(
+                        'einheiten',
+                        'Schulhäuser und Klassen',
+                        '/budgets/einheiten',
+                        <School />,
+                    ),
+            ],
         },
         {
             id: 'admin',

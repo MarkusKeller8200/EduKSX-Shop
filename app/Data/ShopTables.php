@@ -2,9 +2,11 @@
 
 namespace App\Data;
 
+use App\Enums\ApprovalLevel;
 use App\Enums\ProductType;
 use App\Enums\Role;
 use App\Enums\SetupPurpose;
+use App\Enums\UnitType;
 use App\Enums\VatCode;
 use EduKSX\Core\Data\DataClass;
 use EduKSX\Core\Database\TableKind;
@@ -21,7 +23,7 @@ final class ShopTables
 
     private const X = DataClass::Secret;
 
-    /** Standardspalten, deren Klasse in allen Tabellen gleich ist. */
+    /** Standardspalten; eine Tabelle kann sie strenger einstufen. */
     private const STANDARD = ['id', 'organization_id', 'user_id', 'created_at', 'updated_at', 'lock_version'];
 
     /** Wer geändert hat, steht in der Historie nur als `actor_id`: Dort lässt sich der Personenbezug entfernen. */
@@ -53,6 +55,27 @@ final class ShopTables
                 'token_hash' => [self::X, 'Schlüssel des Links', 'nur als Hash'],
                 'code_hash' => [self::X, 'Übergebener Code', 'nur als Hash'],
                 'expires_at' => [self::I, 'Gültig bis'],
+            ]],
+            'organization_units' => ['kind' => TableKind::Organization, 'table' => ['Einheit', 'Schulhäuser, Fachschaften und Klassen', 'befristet, bis EduKSX-Connect sie liefert'], 'columns' => [
+                'platform_id' => [self::I, 'Plattform-ID', 'Kennung in EduKSX-Connect'],
+                'unit_type' => [self::I, 'Art', '', UnitType::class],
+                'name' => [self::I, 'Name'],
+                'school_year' => [self::I, 'Schuljahr', 'nur bei Klassen, z. B. 2026/27'],
+            ]],
+            'budgets' => ['kind' => TableKind::Organization, 'table' => ['Budget', 'Kredit eines Schulhauses oder einer Fachschaft für eine Periode', 'gepflegt von den Finanzen'], 'columns' => [
+                'unit_id' => [self::I, 'Schulhaus oder Fachschaft'],
+                'name' => [self::I, 'Name', 'keine Namen von Personen'],
+                'account_code' => [self::I, 'Konto in der Buchhaltung'],
+                'valid_from' => [self::I, 'Gültig ab'],
+                'valid_until' => [self::I, 'Gültig bis'],
+                'amount_cents' => [self::I, 'Kredit', 'in Rappen'],
+            ]],
+            'budget_approvers' => ['kind' => TableKind::Organization, 'table' => ['Zuständigkeit', 'wer Bestellungen eines Budgets freigibt', 'gepflegt von den Finanzen'], 'columns' => [
+                'budget_id' => [self::I, 'Budget'],
+                'user_id' => [self::P, 'Person', 'Verweis auf das Konto'],
+                'level' => [self::P, 'Stufe', '', ApprovalLevel::class],
+                'valid_from' => [self::P, 'Zuständig ab'],
+                'valid_until' => [self::P, 'Zuständig bis'],
             ]],
             'suppliers' => ['kind' => TableKind::Organization, 'table' => ['Lieferant', 'Lieferanten der Schule', 'Angaben zur Firma, keine Kontaktpersonen'], 'columns' => [
                 'name' => [self::I, 'Name'],
@@ -96,7 +119,7 @@ final class ShopTables
     /** @return array<string, array<string, DataClass>> */
     public static function classes(): array
     {
-        return array_map(fn (array $table): array => array_fill_keys(self::STANDARD, self::I) + array_fill_keys(self::AUTHORS, self::P) + array_map(fn (array $column): DataClass => $column[0], $table['columns']), self::all());
+        return array_map(fn (array $table): array => array_map(fn (array $column): DataClass => $column[0], $table['columns']) + array_fill_keys(self::AUTHORS, self::P) + array_fill_keys(self::STANDARD, self::I), self::all());
     }
 
     /** @return array<string, array{table: array{0: string, 1: string, 2: string}, columns: array<string, list<mixed>>}> */

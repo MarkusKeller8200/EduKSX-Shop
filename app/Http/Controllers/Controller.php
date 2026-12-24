@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ApprovalLevel;
 use App\Enums\ProductType;
+use App\Enums\UnitType;
 use App\Enums\VatCode;
 use App\Models\ProductCategory;
 use App\Models\Supplier;
@@ -38,12 +40,12 @@ abstract class Controller
     /**
      * Auswahlliste für die Oberfläche.
      *
-     * @param  list<ProductType|VatCode>  $cases
+     * @param  list<ProductType|VatCode|UnitType|ApprovalLevel>  $cases
      * @return list<array{value: string, label: string}>
      */
     protected function choices(array $cases): array
     {
-        return array_map(fn (ProductType|VatCode $case): array => ['value' => $case->value, 'label' => $case->label()], $cases);
+        return array_map(fn (ProductType|VatCode|UnitType|ApprovalLevel $case): array => ['value' => $case->value, 'label' => $case->label()], $cases);
     }
 
     /**

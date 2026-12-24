@@ -20,6 +20,7 @@ const SECTIONS = [
     ['konto', 'Mein Konto'],
     ['katalog', 'Katalog'],
     ['einkauf', 'Einkauf'],
+    ['budgets', 'Budgets'],
     ['verloren', 'Gerät verloren'],
     ['administration', 'Administration'],
     ['probleme', 'Wenn etwas nicht klappt'],
@@ -154,6 +155,31 @@ export default function HelpPage() {
                     Schreiben Sie keine Namen von Personen in den Katalog. Bei
                     der E-Mail eines Lieferanten gehört die allgemeine Adresse
                     der Firma hinein.
+                </p>
+            </InfoSection>
+            <InfoSection id="budgets" title="Budgets">
+                <p>
+                    Dieser Teil ist für Personen mit der Rolle Finanzen. Sind
+                    Sie für ein Budget zuständig, sehen Sie unter{' '}
+                    <a href="/budgets">Budgets</a> nur Ihre eigenen.
+                </p>
+                <ol>
+                    <li>
+                        Legen Sie unter «Schulhäuser und Klassen» die
+                        Schulhäuser und Fachschaften an.
+                    </li>
+                    <li>
+                        Klicken Sie unter «Budgets» auf «Budget anlegen». Wählen
+                        Sie Schulhaus oder Fachschaft, Kredit und Periode.
+                    </li>
+                    <li>
+                        Ordnen Sie mindestens zwei Personen zu. Sonst warnt der
+                        Shop, weil niemand die eigene Bestellung freigibt.
+                    </li>
+                </ol>
+                <p>
+                    Sich selbst können Sie nicht zuordnen. Sind Sie für ein
+                    Budget zuständig, ändert jemand anderes dessen Kredit.
                 </p>
             </InfoSection>
             <InfoSection id="verloren" title="Gerät verloren">

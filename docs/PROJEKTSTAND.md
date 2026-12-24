@@ -15,6 +15,7 @@
 | Grundgerüst Schritt 5: Image, Compose, `docs/DEPLOY.md` (#8)                     | Erledigt | –            |
 | Grundgerüst Schritt 6: Verzeichnis, Auskunft, ISMS-Nachweis (#8)                 | Erledigt | –            |
 | Katalog: Artikel, Kategorien, Lieferanten, MWST-Sätze, Import (#21)              | Im Test  | –            |
+| Budgets, Schulhäuser, Fachschaften, Klassen, Zuständigkeiten (#23)               | Im Test  | –            |
 
 ## Offen bzw. geplant
 
@@ -28,6 +29,7 @@
 - Oberfläche: `resources/js/lib/nav.tsx` ist die einzige Quelle für Seitenleiste, Suche und Sitemap; die Fusszeile kommt aus `App\Support\Footer`.
 - Barrierefreiheit: `scripts/barrierefreiheit.mjs` prüft alle Seiten mit axe-core, in der CI als Job «barrierefreiheit».
 - Katalog: `App\Catalog\ProductFields` (Regeln für Formular und Import), `App\Catalog\ProductImport` (Vorschau und Übernahme ohne gespeicherte Datei, ein Prüfwert erkennt Änderungen dazwischen); Beträge in Rappen über `App\Support\Decimal`.
+- Budgets: `Budget::involves` sperrt Zuständige vom eigenen Budget aus; `User::roleNames` ergänzt `approver` aus `BudgetApprover::current`. Alle Schreibwege verlangen eine frische Bestätigung.
 - Betrieb: ein Image, die Rolle steht in `ROLLE` (`docker/entrypoint.sh`); Geheimnisse kommen als Dateien über `…_FILE`.
 - Datenschutz: `App\Data\Purposes` (Zweck je Tabelle), `App\Data\PersonalExport` (Auskunft); `PrivacyTest` scheitert bei einer Tabelle ohne Zweck oder ohne Platz in der Auskunft.
 - Tests melden sich mit einem Passkey in Software an (`tests/Support/SoftPasskey.php`), ohne Attrappe der Prüfung.

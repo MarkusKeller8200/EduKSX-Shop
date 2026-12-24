@@ -19,7 +19,7 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
 **Status: OFFEN** (Hosting fehlt)
 
-Heute gibt es Konten, die Anmeldung und den Katalog, noch keine Bestellungen. Zwecke, Grundlagen, Tabellen und Fristen stehen im
+Heute gibt es Konten, die Anmeldung, den Katalog und die Budgets, noch keine Bestellungen. Zwecke, Grundlagen, Tabellen und Fristen stehen im
 [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md); der Teil «Bearbeitungen» entsteht aus dem Code.
 
 | Quelle             | Daten                                                                      | Ablage                | Empfänger                                                              | Status  |
@@ -29,6 +29,7 @@ Heute gibt es Konten, die Anmeldung und den Katalog, noch keine Bestellungen. Zw
 | Browser            | IP-Adresse und Angaben zum Browser                                         | Sitzung               | eigene Person über die Auskunft                                        | Im Test |
 | Anwendung          | Sicherheitsprotokoll, Historie                                             | Datenbank der Schule  | eigene Person über die Auskunft, Betrieb bei einem Vorfall             | Im Test |
 | Einkauf            | Artikel, Kategorien, MWST-Sätze und Lieferanten, von Hand oder aus einer Datei; keine Personen vorgesehen. Die Datei wird nicht gespeichert | Datenbank der Schule  | alle mit einem Konto; Kundennummer und E-Mail des Lieferanten nur der Einkauf | Im Test |
+| Finanzen           | Budgets der Schulhäuser und Fachschaften, Namen der Klassen, wer für ein Budget zuständig ist (Stufe, Beginn, Ende) | Datenbank der Schule  | Finanzen; Zuständige nur ihre Budgets ohne andere Namen; eigene Person über die Auskunft | Im Test |
 | Hosting            | alles oben                                                                 | noch kein Server      | Betreiber des Servers, mit Vertrag                                     | Offen   |
 
 ## 2. Aufbewahrung und Löschung
@@ -39,9 +40,13 @@ Heute gibt es Konten, die Anmeldung und den Katalog, noch keine Bestellungen. Zw
 | ---------------------------------------------- | ------------------------------------------------------------ | ------- |
 | Einrichtungslink                               | 72 Stunden, danach stündlich gelöscht                        | Im Test |
 | Sitzung                                        | 12 Stunden nach der letzten Aktivität                        | Im Test |
-| Sicherheitsprotokoll                           | 1 Jahr, Änderungen an Konten und Auskünfte 5 Jahre (DB-E15)  | Im Test |
+| Sicherheitsprotokoll                           | 1 Jahr; Änderungen an Konten, Zuständigkeiten und Auskünfte 5 Jahre (DB-E15)  | Im Test |
 | Historie zum Konto                             | so lange wie das Konto                                       | Offen   |
 | Katalog und dessen Historie (wer geändert hat) | solange in Gebrauch, dann inaktiv; Löschen folgt mit #27     | Offen   |
+| Zuständigkeit für ein Budget | 2 Jahre nach ihrem Ende; Löschen folgt mit #27 | Offen   |
+| Budget ohne Personenbezug | 10 Jahre nach dem Rechnungsjahr; Löschen folgt mit #27 | Offen   |
+| Budget: wer es angelegt oder geändert hat | 2 Jahre nach Ende der Periode; Löschen folgt mit #27 | Offen   |
+| Schulhäuser, Fachschaften, Klassen und deren Historie | solange in Gebrauch (Vorschlag); Löschen folgt mit #27 | Offen   |
 | Konto nach einem Austritt                      | Frist legt die Schule fest, Löschen ist noch nicht gebaut    | Offen   |
 | Löschregister für das Zurückspielen            | mit dem Löschen von Konten                                   | Offen   |
 | Sicherungen                                    | höchstens 30 Tage ([DEPLOY.md](DEPLOY.md)), durch den Betrieb | Offen   |

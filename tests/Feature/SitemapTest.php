@@ -13,6 +13,8 @@ final class SitemapTest extends TestCase
     private const array EXCEPTIONS = [
         'sitemap' => 'die Seite selbst',
         'openapi/shop-v1.json' => 'Datei, verlinkt unter /entwickler',
+        'budgets/neu' => 'Taste unter /budgets',
+        'budgets/{id}' => 'einzelnes Budget, Taste unter /budgets',
         'einkauf/import/vorlage' => 'Datei, verlinkt unter /einkauf/import',
         'einrichten/{token}' => 'leitet auf /einrichten um',
     ];

@@ -4,6 +4,7 @@
  * `playwright` und `@axe-core/playwright` gehören nicht zu den Abhängigkeiten (npm install --no-save, siehe ci.yml).
  */
 import { AxeBuilder } from '@axe-core/playwright';
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { newContext, signIn } from './lib/passkey-browser.mjs';
 
@@ -42,6 +43,7 @@ const DIALOGS = {
     '/einkauf/kategorien': 'Kategorie anlegen',
     '/einkauf/lieferanten': 'Lieferant anlegen',
     '/einkauf/mwst': 'Neuen Satz anlegen',
+    '/budgets/einheiten': 'Eintrag anlegen',
 };
 /** Erfundene Artikel: einer ist fehlerhaft, damit die Vorschau beides zeigt */
 const CATALOG = [
@@ -107,6 +109,46 @@ async function importCatalog(page) {
     await page.getByRole('heading', { name: 'Notebook 14 Zoll' }).waitFor();
 }
 
+/** Zweites Konto mit der Rolle Finanzen, weil die Administration keine Budgets sieht. */
+function financeLink() {
+    const output = execFileSync(
+        process.env.PHP ?? 'php',
+        [
+            'artisan',
+            'shop:konto-anlegen',
+            'finanzen@schule.example',
+            'Fiona Beispiel',
+            '--rolle=finance',
+        ],
+        { encoding: 'utf8' },
+    );
+
+    return output.match(/http:\/\/localhost\S*/)[0];
+}
+
+/** Vom Schulhaus bis zur Zuständigkeit; gibt die Adresse des Budgets zurück. */
+async function createBudget(page) {
+    await page.goto(`${base}/budgets/einheiten`);
+    await page.getByRole('button', { name: 'Eintrag anlegen' }).click();
+    await page.getByLabel('Name').fill('Dorf');
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await page.getByRole('cell', { name: 'Dorf', exact: true }).waitFor();
+    await page.goto(`${base}/budgets/neu`);
+    await page.getByLabel('Name').fill('ICT-Geräte');
+    await page.getByLabel('Schulhaus oder').selectOption('Schulhaus Dorf');
+    await page.getByLabel('Kredit in CHF').fill("25'000");
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await page.getByRole('button', { name: 'Person zuordnen' }).click();
+    await analyse(page, '/budgets/… (Dialog)');
+    await page
+        .getByRole('combobox', { name: /^Person/ })
+        .selectOption('Adele Muster');
+    await page.getByRole('button', { name: 'Speichern' }).last().click();
+    await page.getByText('Heute ist 1 von mindestens 2').waitFor();
+
+    return new URL(page.url()).pathname;
+}
+
 /** Alle Seiten in allen Ansichten; hell und dunkel laufen gleichzeitig in zwei Tabs. */
 async function check(context, who, paths) {
     await Promise.all(
@@ -133,9 +175,18 @@ try {
     const admin = await newContext(browser);
     await signIn(admin.page, link);
     await importCatalog(admin.page);
+    const finance = await newContext(browser);
+    await signIn(finance.page, financeLink());
+    const budget = await createBudget(finance.page);
     await Promise.all([
         check(guest.context, 'ohne Anmeldung', [...INFO, '/anmelden']),
         check(admin.context, 'Administration', [...INFO, ...ACCOUNT]),
+        check(finance.context, 'Finanzen', [
+            '/budgets',
+            '/budgets/neu',
+            '/budgets/einheiten',
+            budget,
+        ]),
     ]);
 } finally {
     await browser.close();
