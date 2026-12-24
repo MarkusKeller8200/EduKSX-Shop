@@ -17,50 +17,86 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
 ## 1. Datenfluss
 
-**Status: OFFEN**
+**Status: OFFEN** (Hosting fehlt)
 
-- Welche Personendaten werden erhoben, von wem, zu welchem Zweck?
-- Wo werden sie gespeichert (Server, Region, Anbieter) und wohin fliessen sie (Schnittstellen, Exporte, E-Mail)?
-- Skizze oder Tabelle: Quelle → Verarbeitung → Ablage → Empfänger.
+Heute gibt es nur Konten und die Anmeldung, noch keine Bestellungen. Zwecke, Grundlagen, Tabellen und Fristen stehen im
+[Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md); der Teil «Bearbeitungen» entsteht aus dem Code.
+
+| Quelle             | Daten                                                                      | Ablage                | Empfänger                                                              | Status  |
+| ------------------ | -------------------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------- | ------- |
+| Betrieb der Schule | Name, E-Mail, Rolle                                                        | Datenbank der Schule  | eigene Person, Administration der Schule                               | Im Test |
+| Person             | öffentlicher Schlüssel und Bezeichnung des Passkeys, Passwort als Prüfwert | Datenbank der Schule  | eigene Person; Administration sieht nur, ob ein Passkey besteht        | Im Test |
+| Browser            | IP-Adresse und Angaben zum Browser                                         | Sitzung               | eigene Person über die Auskunft                                        | Im Test |
+| Anwendung          | Sicherheitsprotokoll, Historie                                             | Datenbank der Schule  | eigene Person über die Auskunft, Betrieb bei einem Vorfall             | Im Test |
+| Hosting            | alles oben                                                                 | noch kein Server      | Betreiber des Servers, mit Vertrag                                     | Offen   |
 
 ## 2. Aufbewahrung und Löschung
 
-**Status: OFFEN**
+**Status: OFFEN** (Fristen bestätigen, Konten löschen)
 
-- Aufbewahrungsfrist je Datenart (gesetzliche Grundlage bzw. Archivpflicht).
-- Wer löscht wann und wie (automatisch, von Hand)? Wie werden Löschungen nachgewiesen?
-- Umgang mit Daten ausgetretener Personen und mit Testdaten.
+| Datenart                                       | Frist                                                        | Status  |
+| ---------------------------------------------- | ------------------------------------------------------------ | ------- |
+| Einrichtungslink                               | 72 Stunden, danach stündlich gelöscht                        | Im Test |
+| Sitzung                                        | 12 Stunden nach der letzten Aktivität                        | Im Test |
+| Sicherheitsprotokoll                           | 1 Jahr, Änderungen an Konten und Auskünfte 5 Jahre (DB-E15)  | Im Test |
+| Historie zum Konto                             | so lange wie das Konto                                       | Offen   |
+| Konto nach einem Austritt                      | Frist legt die Schule fest, Löschen ist noch nicht gebaut    | Offen   |
+| Löschregister für das Zurückspielen            | mit dem Löschen von Konten                                   | Offen   |
+| Sicherungen                                    | höchstens 30 Tage ([DEPLOY.md](DEPLOY.md)), durch den Betrieb | Offen   |
 
 ## 3. Zugriffskonzept
 
-**Status: OFFEN**
+**Status: OFFEN** (Notfallzugriff)
 
-- Rollen und Rechte: wer sieht und ändert welche Daten?
-- Anmeldung, Mehrfaktor, Protokollierung der Zugriffe.
-- Administratorzugänge und Notfallzugriff.
+| Punkt                      | Umsetzung                                                                                                  | Status  |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- | ------- |
+| Rollen und Rechte          | [ROLLEN-RECHTE.md](ROLLEN-RECHTE.md), bei jedem Aufruf auf dem Server geprüft                              | Im Test |
+| Anmeldung                  | nur mit Passkey; frische Bestätigung vor heiklen Schritten und vor jeder Auskunft                          | Im Test |
+| Zugriff der Administration | von den Passkeys nur, ob einer besteht; keine Zeitpunkte der Anmeldung, auch nicht in einer Auskunft | Im Test |
+| Notfallzugriff             | zwei Notfallkonten festlegen (NK1–NK6)                                                                     | Offen   |
 
 ## 4. Drittanbieter und KI-Dienste
 
-**Status: OFFEN**
+**Status: OFFEN** (Vertrag mit dem Betreiber des Servers)
 
-- Welche externen Dienste (Hosting, E-Mail, Analyse, Bibliotheken mit Netzwerkzugriff) erhalten Daten?
-- KI-Dienste: Werden Personendaten an KI-Dienste übermittelt? Wenn ja, mit welcher Rechtsgrundlage und welchem Vertrag
-  (Auftragsbearbeitung, Datenstandort, keine Nutzung zum Training)?
-- Verträge und Auftragsbearbeitungen sind festgehalten (Ablageort).
+Die Anwendung sendet nichts an Dritte, lädt nichts von fremden Servern und nutzt keine KI-Dienste. KI kommt nur beim
+Programmieren zum Einsatz, mit erfundenen Daten.
 
 ## 5. Backups und Wiederherstellung
 
 **Status: OFFEN**
 
-- Was wird wie oft gesichert, wo liegen die Sicherungen, wie lange werden sie aufbewahrt?
-- Sind Sicherungen verschlüsselt? Wann wurde die Wiederherstellung zuletzt getestet?
+Ablauf in [DEPLOY.md](DEPLOY.md), dort ist auch die Wiederherstellung beschrieben und einmal mit erfundenen Daten geprobt.
+Ort, Verschlüsselung und regelmässige Probe legt der Betrieb fest.
 
 ## 6. Rechte der betroffenen Personen
 
-**Status: OFFEN**
+**Status: OFFEN** (Ablauf der Schule)
 
-- Auskunft, Berichtigung, Löschung: Ablauf und zuständige Stelle.
-- Information der betroffenen Personen (Datenschutzerklärung bzw. Hinweis in der Anwendung).
+| Punkt                                                                                                                              | Status  |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Auskunft an die Person: «Meine Daten» unter «Mein Konto», als JSON; ohne Schlüssel, Prüfwerte, Anfrage-IDs und Sicherungen                                                   | Im Test |
+| Auskunft auf Gesuch per Brief: «Auskunft» unter Administration › Benutzer, ohne Anmeldungen und eigene Handlungen der Person         | Im Test |
+| Entscheid über die Herausgabe: wer prüft und entscheidet, und wie der Entscheid ins Protokoll kommt (AS4)                           | Offen   |
+| Gesuch einer Person, die sich nicht mehr anmelden kann: wer liefert die zurückgehaltenen Angaben                                    | Offen   |
+| Halt auf Einträgen des Protokolls: Die Auskunft nennt ihn nicht, die zuständige Stelle entscheidet                                  | Offen   |
+| Berichtigung, Löschung und Einschränkung der Bearbeitung in der Oberfläche                                                          | Offen   |
+| Information: Seite «Datenschutz» in der Anwendung                                                                                   | Im Test |
+
+## 7. Folgenabschätzung und Vorabkontrolle (#4)
+
+**Status: OFFEN** (Entscheid der Projektverantwortung)
+
+Einschätzung nach DB-Standard B10 und Datenschutz-Konzept DZ8, keine Rechtsauskunft:
+
+| Auslöser                                              | Heute                                                                                         | Status |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------ |
+| Felder der Klasse «besonders schützenswert»           | keine; die Stufe «vertraulich» kommt von technischen Geheimnissen (Prüfwerte für Passwort, Codes und Links, Einstellungen)          | Offen  |
+| Personendaten online für viele Personen zugänglich    | nein; Konten sieht nur die Administration der eigenen Schule, alle anderen nur sich selbst    | Offen  |
+
+Nach den Regeln der Plattform ist für den heutigen Umfang keine Folgenabschätzung nötig. Neu beurteilen, sobald das Konzept
+shop (#7) steht: Bestellungen mit Name, Kostenstelle und Freigaben erweitern den Kreis der Einsicht. Unabhängig davon
+beurteilt die Schule ihre Pflichten nach § 10 IDG vor dem Echtbetrieb selbst (ZU PRÜFEN).
 
 ## Entscheide
 

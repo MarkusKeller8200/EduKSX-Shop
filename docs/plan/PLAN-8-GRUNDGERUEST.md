@@ -36,8 +36,8 @@ Je Schritt ein eigener Pull Request.
 | 2   | Steckbrief (`config/eduksx.php`, `/.well-known/eduksx-module.json`), `/up`, `/health`, OpenAPI-Gerüst `openapi/shop-v1.json`, Spectral, Konformitätstest    | Erledigt |
 | 3   | Organisation, Konten, Anmeldung mit Passkey, Rollen und Rechte, `docs/ROLLEN-RECHTE.md` aus dem Code, Mandantentest mit zwei Organisationen                 | Erledigt |
 | 4   | Oberfläche: Seitenleiste, `/sitemap`, Pflichtseiten in der Fusszeile (MV8), Administration unter `/admin`, Tests der Barrierefreiheit                       | Erledigt |
-| 5   | Dockerfile, Compose-Datei zum lokalen Testen, `docs/DEPLOY.md`                                                                                              | Im Test  |
-| 6   | Datenschutz: Verzeichnis der Bearbeitungen, `app/Data/Purposes.php`, Export «alle Daten einer Person», `docs/NACHWEIS-ISMS.md`; Vorabkontrolle klären (#4)  | Offen    |
+| 5   | Dockerfile, Compose-Datei zum lokalen Testen, `docs/DEPLOY.md`                                                                                              | Erledigt |
+| 6   | Datenschutz: Verzeichnis der Bearbeitungen, `app/Data/Purposes.php`, Export «alle Daten einer Person», `docs/NACHWEIS-ISMS.md`; Vorabkontrolle klären (#4)  | Im Test  |
 
 ### Schritt 3: bewusst noch nicht enthalten
 
@@ -63,6 +63,15 @@ Je Schritt ein eigener Pull Request.
 | Signiertes Image in einer Registry (`[container]` im Blueprint): veröffentlicht das Image, braucht darum eine eigene Freigabe | Offen  |
 | Verschlüsselte Sicherung aus Core; vorerst `pg_dump` nach `docs/DEPLOY.md`                                                    | Offen  |
 | Ausrollen auf einen Server: erst wenn es einen gibt                                                                           | Offen  |
+
+### Schritt 6: bewusst noch nicht enthalten
+
+| Punkt                                                                                                        | Status |
+| ------------------------------------------------------------------------------------------------------------ | ------ |
+| Auskunft über die API (`GET /api/v1/me/data-export`, API-Standard C9): mit der ersten API des Moduls         | Offen  |
+| Konto löschen mit Frist, Löschregister und Einschränkung der Bearbeitung (DB B3, B13)                        | Offen  |
+| Entscheid über die Herausgabe einer Auskunft im Protokoll (AS4): Ablauf zuerst mit der Schule festlegen      | Offen  |
+| Folgenabschätzung bzw. Vorabkontrolle: Einschätzung in `docs/DATENSCHUTZ.md` §7, Entscheid in #4             | Offen  |
 
 ## Abnahme
 

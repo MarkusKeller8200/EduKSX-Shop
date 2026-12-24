@@ -12,11 +12,12 @@ return [
         'administration.access' => ['scope_action' => 'admin', 'label' => 'Administration der eigenen Organisation öffnen'],
         'accounts.read' => ['scope_action' => 'admin', 'label' => 'Konten der eigenen Organisation lesen'],
         'accounts.lock' => ['scope_action' => 'admin', 'label' => 'Konten der eigenen Organisation sperren und freigeben'],
+        'accounts.export' => ['scope_action' => 'admin', 'label' => 'Auskunft über ein Konto der eigenen Organisation erstellen'],
         'system.write' => ['scope_action' => 'admin', 'label' => 'Angaben der Instanz ändern, z. B. das Impressum'],
     ],
     'roles' => [
         'reader' => ['own_account.read', 'own_account.write'],
         'editor' => ['reader'],
-        'admin' => ['editor', 'administration.access', 'accounts.read', 'accounts.lock', 'system.write'],
+        'admin' => ['editor', 'administration.access', 'accounts.read', 'accounts.lock', 'accounts.export', 'system.write'],
     ],
 ];
