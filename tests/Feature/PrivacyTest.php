@@ -8,6 +8,7 @@ use App\Data\ProcessingDirectory;
 use App\Enums\Role;
 use App\Enums\SetupPurpose;
 use App\Models\User;
+use App\Support\ExpiredRows;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Data\Actor;
 use EduKSX\Core\Data\DataClasses;
@@ -86,6 +87,7 @@ final class PrivacyTest extends ShopTestCase
 
         $admin = $this->signedIn(Role::Admin);
         $this->post("/admin/benutzer/{$user->id}/sperren");
+        AccountSetups::issue($user->refresh(), SetupPurpose::Recovery);
         $response = $this->postJson("/admin/benutzer/{$user->id}/daten")->assertOk();
         $this->assertSame([PersonalExport::REVIEW, PersonalExport::NOTICE], [$response->json('review'), $response->json('notice')]);
         $this->assertSame(['users', 'account_setups', 'data_changes', 'security_events'], array_keys((array) $response->json('data')));
@@ -136,6 +138,17 @@ final class PrivacyTest extends ShopTestCase
         $this->postJson("/admin/benutzer/{$target->id}/daten")->assertStatus(423);
         $this->postJson('/konto/daten')->assertStatus(423);
         $this->assertSame(0, DB::table('security_events')->where('action', 'export.personal_data')->count());
+    }
+
+    public function test_abgelaufene_sitzungen_und_zaehler_werden_geloescht(): void
+    {
+        $limit = time() - (int) config('session.lifetime') * 60;
+        foreach (['alt' => $limit - 10, 'neu' => $limit + 60] as $id => $time) {
+            DB::table('sessions')->insert(['id' => $id, 'ip_address' => '192.0.2.7', 'payload' => '', 'last_activity' => $time]);
+            DB::table('cache')->insert(['key' => $id, 'value' => '1', 'expiration' => $id === 'alt' ? time() - 1 : time() + 60]);
+        }
+        $this->assertSame(2, ExpiredRows::delete());
+        $this->assertSame(['neu', 'neu'], [DB::table('sessions')->value('id'), DB::table('cache')->value('key')]);
     }
 
     /** Je Tabelle mindestens eine Zeile zum Konto; alle Angaben erfunden. */

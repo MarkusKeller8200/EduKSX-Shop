@@ -84,6 +84,11 @@ final class AccountSetups
         $user = $setup === null ? null : self::account($setup);
         abort_if($state === null || $setup === null || $user === null, 403);
 
+        // Aktivierung unterbrochen oder zweimal geöffnet: Sobald ein Passwort besteht, genügt der Link allein nicht mehr (PP6)
+        if (! $state['password'] && $user->password !== null) {
+            $state = ['proven' => false, 'password' => true];
+        }
+
         return ['setup' => $setup, 'user' => $user, 'proven' => $state['proven'], 'password' => $state['password']];
     }
 
@@ -103,7 +108,7 @@ final class AccountSetups
             return false;
         }
         RateLimiter::clear($key);
-        $request->session()->put(self::SESSION.'.proven', true);
+        $request->session()->put([self::SESSION.'.proven' => true, self::SESSION.'.password' => true]);
 
         return true;
     }
@@ -152,7 +157,13 @@ final class AccountSetups
             ->when($except !== null, fn ($query) => $query->where('id', '<>', $except))->delete();
     }
 
-    /** Abgelaufene Links löschen (täglich). */
+    /** Offenen Link zurückziehen, damit er nach dem Freigeben eines gesperrten Kontos nicht wieder gilt. */
+    public static function revoke(User $user): void
+    {
+        self::query()->where('user_id', $user->id)->delete();
+    }
+
+    /** Abgelaufene Links löschen (stündlich). */
     public static function prune(): int
     {
         return (int) self::query()->where('expires_at', '<=', now())->delete();

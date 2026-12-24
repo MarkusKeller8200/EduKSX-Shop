@@ -9,6 +9,7 @@ public/build
 public/hot
 storage/app/*
 storage/logs/*
+storage/inertia-devtools
 storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/views/*
@@ -17,4 +18,12 @@ docs
 site
 tests
 docker/secrets
+# Sicherungen der Datenbank gehören nie in ein Image
+**/*.dump
+**/*.dump.*
+**/*.gpg
+**/*.bak
+**/*.sql
+**/*.sql.*
+**/*.sqlite
 docker/compose*.yaml

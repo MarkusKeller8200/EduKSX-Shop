@@ -13,7 +13,7 @@
 | Grundgerüst Schritt 3: Konten, Passkey, Rollen, Trennung der Organisationen (#8) | Erledigt | –            |
 | Grundgerüst Schritt 4: Seitenleiste, Pflichtseiten, Sitemap, Administration (#8) | Erledigt | –            |
 | Grundgerüst Schritt 5: Image, Compose, `docs/DEPLOY.md` (#8)                     | Erledigt | –            |
-| Grundgerüst Schritt 6: Verzeichnis, Auskunft, ISMS-Nachweis (#8)                 | Im Test  | –            |
+| Grundgerüst Schritt 6: Verzeichnis, Auskunft, ISMS-Nachweis (#8)                 | Erledigt | –            |
 
 ## Offen bzw. geplant
 

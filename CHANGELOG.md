@@ -22,6 +22,15 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Verzeichnis der Bearbeitungen (`docs/DATENSCHUTZ-VERZEICHNIS.md`) aus dem Code, Nachweis für das ISMS der Schule (`docs/NACHWEIS-ISMS.md`) und `docs/DATENSCHUTZ.md` mit dem heutigen Stand.
 - `robots.txt` und `sitemap.xml`: Suchmaschinen sehen nur öffentliche Seiten und nur in der Produktion.
 
+### Behoben
+
+- Wer einen Passkey entfernt, meldet damit alle anderen Sitzungen ab, zum Beispiel auf einem verlorenen Gerät.
+- `shop:konto-anlegen` gibt für ein Konto mit Passwort keinen neuen Link mehr aus; dafür gibt es `shop:zugang-wiederherstellen` mit zweitem Nachweis.
+- Ein unterbrochener Aktivierungslink verlangt das bereits gesetzte Passwort; der Link allein genügt dann nicht mehr.
+- Sperren zieht einen offenen Einrichtungslink zurück. Abgelaufene Sitzungen und Zähler löscht der Zeitplan stündlich.
+- Sicherungen der Datenbank gelangen nicht mehr in das Image; `docs/DEPLOY.md` sichert neu verschlüsselt und ausserhalb des Quellcodes.
+- Datenschutzerklärung und Hilfe nennen den Abgleich von Passkeys über Apple, Google oder Microsoft.
+
 ### Betrieb
 
 - Schutzbedarf im Projekt durchgehend «vertraulich».

@@ -46,7 +46,10 @@ final class AccountTest extends ShopTestCase
 
         $options = $this->postJson('/konto/passkeys/optionen')->assertOk()->json();
         $this->postJson('/konto/passkeys', ['credential' => (new SoftPasskey)->create($options), 'label' => 'Zweites Gerät'])->assertOk();
+        DB::table('sessions')->insert(['id' => 'verlorenes-geraet', 'user_id' => $user->id, 'payload' => '', 'last_activity' => time()]);
         $this->delete("/konto/passkeys/{$first['id']}")->assertRedirect('/konto');
+        $this->assertSame(0, DB::table('sessions')->where('id', 'verlorenes-geraet')->count());
+        $this->assertAuthenticatedAs($user);
         $this->get('/konto')->assertInertia(fn (AssertableInertia $page) => $page->has('passkeys', 1)->where('passkeys.0.label', 'Zweites Gerät'));
     }
 

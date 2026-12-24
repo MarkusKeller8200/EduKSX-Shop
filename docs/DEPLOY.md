@@ -35,8 +35,8 @@ Nur erfundene Personen anlegen: Das Passwort der Datenbank steht offen in der Da
 > Mit echten Personendaten erst nach der Vorabkontrolle (#4) in Betrieb nehmen.
 
 [`docker/compose.yaml`](../docker/compose.yaml) startet den Shop mit PostgreSQL 18. Davor gehört ein Reverse Proxy mit HTTPS auf
-demselben Server. Er leitet an `127.0.0.1:8190` weiter und setzt `Host` und `X-Forwarded-Proto` selbst. Der Shop vertraut
-diesen Kopfzeilen, darum darf der Port nie direkt aus dem Netz erreichbar sein.
+demselben Server. Er leitet an `127.0.0.1:8190` weiter und setzt `Host`, `X-Forwarded-Proto` und `X-Forwarded-For` selbst;
+Werte aus dem Browser überschreibt er (bei nginx `proxy_set_header X-Forwarded-For $remote_addr`). Der Shop vertraut diesen Kopfzeilen, darum darf der Port nie direkt aus dem Netz erreichbar sein.
 
 ```bash
 cd docker
@@ -76,21 +76,43 @@ Scheitert `vorbereiten`, starten die anderen Rollen nicht. Den Grund zeigt `dock
 
 | Was         | Wie                                                                             |
 | ----------- | ------------------------------------------------------------------------------- |
-| Datenbank   | `docker compose exec -T postgres pg_dump -U shop -Fc shop > shop.dump`          |
-| Geheimnisse | `docker/secrets/` und `docker/.env`, getrennt von der Datenbank                 |
+| Datenbank   | verschlüsselt mit den Befehlen unten                                            |
+| Geheimnisse | `docker/secrets/` und `docker/.env`, ebenfalls verschlüsselt und getrennt von der Datenbank |
 | Dateien     | Volume `dateien`; im Moment liegt dort nichts, was es zum Zurückspielen braucht |
 
-Sicherungen enthalten Personendaten: verschlüsselt und in der Schweiz aufbewahren, höchstens 30 Tage.
+```bash
+set -o pipefail; umask 077; export GPG_TTY=$(tty)
+mkdir -p ~/shop-sicherungen
+DATEI=~/shop-sicherungen/shop-$(date +%F-%H%M).dump.gpg
+docker compose exec -T postgres pg_dump -U shop -Fc shop \
+  | gpg --symmetric --cipher-algo AES256 --no-symkey-cache --output "$DATEI" \
+  && echo "Gesichert: $DATEI" || { rm -f "$DATEI"; echo "FEHLER: keine Sicherung" >&2; }
+find ~/shop-sicherungen -name '*.dump.gpg' -mtime +29 -delete   # älter als 30 Tage
+```
+
+`gpg` fragt nach einer Passphrase; sie gehört in den Passwortmanager, nicht auf den Server. Die Datenbank liegt so nie
+unverschlüsselt auf der Platte. Sicherungen enthalten Personendaten: ausserhalb des Ordners mit dem Quellcode und in der
+Schweiz aufbewahren, höchstens 30 Tage. Eine unverschlüsselte `shop.dump` aus einer früheren Anleitung bitte löschen.
 
 ### Zurückspielen
 
-Ersetzt **alle** Daten durch den Stand der Sicherung:
+Ersetzt **alle** Daten durch den Stand der Sicherung. Darum zuerst in eine zweite Datenbank
+zurückspielen; erst wenn das ohne Fehler endet, wird getauscht:
+
+```bash
+set -o pipefail; export GPG_TTY=$(tty)
+docker compose exec -T postgres createdb -U shop shop_neu
+gpg --decrypt --no-symkey-cache ~/shop-sicherungen/<Datei>.dump.gpg \
+  | docker compose exec -T postgres pg_restore -U shop -d shop_neu --no-owner --exit-on-error \
+  && echo "Vollständig zurückgespielt"
+```
+
+Nur nach «Vollständig zurückgespielt» weiter, sonst `shop_neu` mit `dropdb` löschen:
 
 ```bash
 docker compose stop web worker scheduler
 docker compose exec -T postgres dropdb -U shop --force shop
-docker compose exec -T postgres createdb -U shop shop
-docker compose exec -T postgres pg_restore -U shop -d shop --no-owner --exit-on-error < shop.dump
+docker compose exec -T postgres psql -U shop -d postgres -c 'ALTER DATABASE shop_neu RENAME TO shop'
 docker compose up --detach
 ```
 
