@@ -1088,6 +1088,27 @@
         "stufe": "bedingungen",
         "hinweis": "Für öffentliche Repos kostenlos; private Repos und mehr Actions-Minuten kosten"
       }
+    },
+    {
+      "id": "npm:@scalar/api-reference",
+      "group": "laufzeit",
+      "name": "@scalar/api-reference",
+      "use": "API-Beschreibung unter /api/docs, selbst ausgeliefert, ohne KI-Chat und Telemetrie",
+      "license": "MIT",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "url": "https://github.com/scalar/scalar",
+      "check": {
+        "type": "npm",
+        "package": "@scalar/api-reference"
+      },
+      "checked": {
+        "version": "1.89.0",
+        "license": "MIT",
+        "date": "2026-12-24"
+      },
+      "repo": "scalar/scalar"
     }
   ]
 }

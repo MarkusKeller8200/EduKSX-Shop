@@ -1,5 +1,5 @@
 /*
- * EduKSX-Time: Farben, Schrift und Abstände nur über die Tokens aus @eduksx/ui (KONZEPT-DESIGN).
+ * EduKSX-Shop: Farben, Schrift und Abstände nur über die Tokens aus @eduksx/ui (KONZEPT-DESIGN).
  * Eigene Farbwerte gehören nicht hierher, sondern in das Design-System.
  */
 @import 'tailwindcss';

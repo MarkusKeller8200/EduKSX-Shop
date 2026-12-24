@@ -23,7 +23,7 @@ folgt nach dem Konzept shop (#7).
 | G2  | Datenbank             | PostgreSQL in Entwicklung, Test, CI und Betrieb, weil der Shop Personendaten bearbeitet                                | BESCHLOSSEN (Stack ST6/7) | In Arbeit |
 | G3  | Anmeldung             | lokales Login mit Passkey-Pflicht für Erwachsene; Entra ID der Schule vor dem Echtbetrieb, Ident als weiterer Anbieter | BESCHLOSSEN (AN1, 12, 13) | In Arbeit |
 | G4  | Ausgangsbasis         | Aufbau von EduKSX-Time übernehmen, ohne dessen Fachcode; das spart Arbeit und hält die Module gleich                   | EMPFOHLEN                 | In Arbeit |
-| G5  | Rollen im Grundgerüst | nur `reader`, `editor`, `admin`; Fachrollen wie Freigabe oder Einkauf legt das Konzept shop fest                       | EMPFOHLEN                 | Im Test   |
+| G5  | Rollen im Grundgerüst | nur `reader`, `editor`, `admin`; Fachrollen wie Freigabe oder Einkauf legt das Konzept shop fest                       | EMPFOHLEN                 | Erledigt  |
 | G6  | Betriebsart           | `isolated` (eine Instanz je Schule), wie Time                                                                          | EMPFOHLEN                 | In Arbeit |
 
 ## Schritte
@@ -34,8 +34,8 @@ Je Schritt ein eigener Pull Request.
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | 1   | Laravel mit `eduksx/core`, Inertia, React und `@eduksx/ui`; `composer ci:check`; CI mit PostgreSQL; in `.github/blueprint.toml` auf die eigene CI umstellen | Erledigt |
 | 2   | Steckbrief (`config/eduksx.php`, `/.well-known/eduksx-module.json`), `/up`, `/health`, OpenAPI-Gerüst `openapi/shop-v1.json`, Spectral, Konformitätstest    | Erledigt |
-| 3   | Organisation, Konten, Anmeldung mit Passkey, Rollen und Rechte, `docs/ROLLEN-RECHTE.md` aus dem Code, Mandantentest mit zwei Organisationen                 | Im Test  |
-| 4   | Oberfläche: Seitenleiste, `/sitemap`, Pflichtseiten in der Fusszeile (MV8), Administration unter `/admin`, Tests der Barrierefreiheit                       | Offen    |
+| 3   | Organisation, Konten, Anmeldung mit Passkey, Rollen und Rechte, `docs/ROLLEN-RECHTE.md` aus dem Code, Mandantentest mit zwei Organisationen                 | Erledigt |
+| 4   | Oberfläche: Seitenleiste, `/sitemap`, Pflichtseiten in der Fusszeile (MV8), Administration unter `/admin`, Tests der Barrierefreiheit                       | Im Test  |
 | 5   | Dockerfile, Compose-Datei zum lokalen Testen, `docs/DEPLOY.md`                                                                                              | Offen    |
 | 6   | Datenschutz: Verzeichnis der Bearbeitungen, `app/Data/Purposes.php`, Export «alle Daten einer Person», `docs/NACHWEIS-ISMS.md`; Vorabkontrolle klären (#4)  | Offen    |
 
@@ -47,6 +47,14 @@ Je Schritt ein eigener Pull Request.
 | Konten anlegen, Rolle ändern und Zurücksetzen in der Oberfläche, mit zweiter Person bei privilegierten Konten (PP6)              | Offen  |
 | Befristete Ausnahmen von der Passkey-Pflicht (PP7)                                                                               | Offen  |
 | Entra ID der Schule und Ident als Anbieter, dazu zwei Notfallkonten (NK1–NK6)                                                    | Offen  |
+
+### Schritt 4: bewusst noch nicht enthalten
+
+| Punkt                                                                                                  | Status |
+| ------------------------------------------------------------------------------------------------------ | ------ |
+| Sicherungen als Liste (MV4) und Mail-Protokoll: erst mit dem Betrieb bzw. dem Mail-Versand             | Offen  |
+| Datenlizenz «nicht freigegeben» (W10): vorläufig, der Entscheid gehört ins Konzept shop (#7)           | Offen  |
+| Frist für Konten nach einem Austritt: steht in der Datenschutzerklärung als noch nicht festgelegt (#4) | Offen  |
 
 ## Abnahme
 

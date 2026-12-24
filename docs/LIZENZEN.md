@@ -42,6 +42,7 @@ Erzeugt aus `docs/third-party.json` mit `python3 .github/blueprint/third_party.p
 | [inertiajs/inertia-laravel](https://github.com/inertiajs/inertia-laravel)        | Inertia auf dem Server                                                                         | MIT        | ✅ frei                                                                                                                    |
 | [laravel/framework](https://laravel.com)                                         | Grundgerüst der Anwendung (PHP)                                                                | MIT        | ✅ frei – Framework MIT; kostenpflichtige Laravel-Dienste (Cloud, Forge, Nova) werden nicht genutzt                        |
 | [web-auth/webauthn-lib](https://github.com/web-auth/webauthn-lib)                | Prüfung der Passkeys (WebAuthn) über eduksx/core                                               | MIT        | ✅ frei – MIT; arbeitet ohne Netzwerkzugriff (KONZEPT-ANMELDUNG PK8)                                                       |
+| [@scalar/api-reference](https://github.com/scalar/scalar)                        | API-Beschreibung unter /api/docs, selbst ausgeliefert, ohne KI-Chat und Telemetrie             | MIT        | ✅ frei                                                                                                                    |
 
 ### Bau, Tests und Entwicklung (nicht ausgeliefert)
 

@@ -8,7 +8,7 @@ Quelle bzw. Entscheid).
 | Grundlage         | Wert                |
 | ----------------- | ------------------- |
 | Daten             | Personendaten       |
-| Schutzbedarf      | intern              |
+| Schutzbedarf      | vertraulich         |
 | Anwendbares Recht | IDG (Kanton Zürich) |
 
 Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
@@ -64,6 +64,6 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
 ## Entscheide
 
-| Datum | Punkt | Entscheid | Quelle |
-| ----- | ----- | --------- | ------ |
-|       |       |           |        |
+| Datum      | Punkt        | Entscheid                                                                                   | Quelle         |
+| ---------- | ------------ | ------------------------------------------------------------------------------------------- | -------------- |
+| 2026-12-24 | Schutzbedarf | «vertraulich», weil das Modul Passwort-Hashes und Codes speichert (Datenschutz-Konzept DZ1) | Kachel im Chat |

@@ -5,7 +5,7 @@ import PasskeyError from '@/components/passkey-error';
 import PasskeyForm from '@/components/passkey-form';
 import PasswordFields from '@/components/password-fields';
 import RecoveryCodes from '@/components/recovery-codes';
-import InfoLayout from '@/layouts/info-layout';
+import AppLayout from '@/layouts/app-layout';
 import { postJson } from '@/lib/passkey';
 import { useAction } from '@/lib/use-action';
 import type { SharedProps } from '@/types/shared';
@@ -36,7 +36,7 @@ export default function AccountPage({
     const { error, running, run } = useAction();
 
     return (
-        <InfoLayout
+        <AppLayout
             title="Mein Konto"
             lead={`${account.name}, ${account.email}. Rolle: ${account.role}.`}
         >
@@ -141,6 +141,6 @@ export default function AccountPage({
                     submit="Passwort ändern"
                 />
             </section>
-        </InfoLayout>
+        </AppLayout>
     );
 }

@@ -23,7 +23,7 @@ final class PlatformTest extends TestCase
     public function test_unbekannte_adresse_zeigt_die_fehlerseite(): void
     {
         $this->get('/gibt-es-nicht')->assertNotFound()
-            ->assertInertia(fn (AssertableInertia $page) => $page->component('fehler')->where('status', 404));
+            ->assertInertia(fn (AssertableInertia $page) => $page->component('fehler')->where('code', 404)->where('status', null));
     }
 
     public function test_api_antwortet_bei_fehlern_mit_problem_json(): void
