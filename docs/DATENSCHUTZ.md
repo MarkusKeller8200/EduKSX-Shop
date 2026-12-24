@@ -62,12 +62,15 @@ Heute gibt es nur Konten und die Anmeldung, noch keine Bestellungen. Zwecke, Gru
 Die Anwendung sendet nichts an Dritte, lädt nichts von fremden Servern und nutzt keine KI-Dienste. KI kommt nur beim
 Programmieren zum Einsatz, mit erfundenen Daten.
 
+Synchronisierte Passkeys können samt E-Mail beim Anbieter des Geräts oder des Passwortmanagers liegen, auch im Ausland. Die
+Schule entscheidet, ob sie das zulässt oder Sicherheitsschlüssel abgibt (PK3, PP12). Status: Offen
+
 ## 5. Backups und Wiederherstellung
 
 **Status: OFFEN**
 
 Ablauf in [DEPLOY.md](DEPLOY.md), dort ist auch die Wiederherstellung beschrieben und einmal mit erfundenen Daten geprobt.
-Ort, Verschlüsselung und regelmässige Probe legt der Betrieb fest.
+Die Sicherung ist mit einer Passphrase verschlüsselt. Ort und regelmässige Probe legt der Betrieb fest.
 
 ## 6. Rechte der betroffenen Personen
 

@@ -15,6 +15,7 @@ use EduKSX\Core\Data\DataClasses;
 use EduKSX\Core\Data\Descriptions;
 use EduKSX\Core\Data\Purposes;
 use EduKSX\Core\Database\TableKinds;
+use EduKSX\Core\Security\PseudonymousKey;
 use EduKSX\Core\Settings\Settings;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -53,6 +54,6 @@ class AppServiceProvider extends ServiceProvider
             ->withQuery(fn (Builder $query): Builder => $query->withoutGlobalScope('organization')));
 
         // je Adresse und grosszügig, weil sich eine Schule oft eine Adresse teilt
-        RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(120)->by('login:'.$request->ip()));
+        RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(120)->by('login:'.PseudonymousKey::of('shop-login', (string) $request->ip())));
     }
 }

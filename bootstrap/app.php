@@ -22,8 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // hinter einem Reverse Proxy: HTTPS und Client-IP aus den Proxy-Kopfzeilen; Schutz-Kopfzeilen setzt eduksx/core
-        $middleware->trustProxies(at: '*');
+        // hinter einem Reverse Proxy: nur HTTPS und Client-IP aus den Proxy-Kopfzeilen, nie Host oder Port; Schutz-Kopfzeilen setzt eduksx/core
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
 
         $middleware->web(append: [
             SessionTimeout::class,

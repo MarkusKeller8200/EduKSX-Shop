@@ -62,6 +62,12 @@ export default function HelpPage() {
                     Ein Passkey ist ein Schlüssel auf Ihrem Gerät. Er ersetzt
                     das Passwort beim Anmelden.
                 </p>
+                <p>
+                    Manche Geräte und Passwortmanager speichern den Passkey auch
+                    im Internet, zum Beispiel bei Apple, Google oder Microsoft.
+                    Möchten Sie das nicht, fragen Sie die Schule nach einem
+                    Sicherheitsschlüssel.
+                </p>
             </InfoSection>
             <InfoSection id="anmelden" title="Anmelden">
                 <ol>
@@ -105,7 +111,8 @@ export default function HelpPage() {
                     <li>
                         Haben Sie einen zweiten Passkey? Melden Sie sich damit
                         an. Entfernen Sie den Passkey des verlorenen Geräts
-                        unter <a href="/konto">Mein Konto</a>.
+                        unter <a href="/konto">Mein Konto</a>. Das verlorene
+                        Gerät wird dabei abgemeldet.
                     </li>
                     <li>
                         Haben Sie keinen zweiten Passkey? Melden Sie sich bei

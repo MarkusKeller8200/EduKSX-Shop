@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use EduKSX\Core\Logging\UseEduksxFormat;
 use EduKSX\Core\Testing\AssertsConformance;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -50,6 +51,13 @@ final class ConformanceTest extends TestCase
     public function test_protokoll_im_container_maskiert_personendaten(): void
     {
         $this->assertLoggingMasksPersonalData('stderr');
+    }
+
+    public function test_jeder_kanal_maskiert_personendaten(): void
+    {
+        foreach (array_diff(array_keys((array) config('logging.channels')), ['null', 'emergency']) as $channel) {
+            $this->assertContains(UseEduksxFormat::class, (array) config("logging.channels.{$channel}.tap"), $channel);
+        }
     }
 
     public function test_messwerte_ohne_token_gibt_es_nicht(): void
