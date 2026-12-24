@@ -5,8 +5,8 @@
 
 ## Umgesetzt
 
-| Bereich                               | Status   | Seit Version |
-| ------------------------------------- | -------- | ------------ |
+| Bereich                              | Status   | Seit Version |
+| ------------------------------------ | -------- | ------------ |
 | Blueprint 0.16.0 (Abläufe, Vorlagen) | Erledigt | –            |
 
 ## Offen bzw. geplant
