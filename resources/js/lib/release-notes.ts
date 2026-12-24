@@ -9,6 +9,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
             'Diese Version ist noch in Arbeit. Bestellen geht noch nicht.',
             'Im Katalog suchen Sie Hard- und Software mit Preisen.',
             'Der Einkauf pflegt Artikel, Kategorien und Lieferanten, auch aus einer CSV- oder Excel-Datei.',
+            'Die Finanzen führen Budgets und legen fest, wer Bestellungen freigibt.',
             'Sie melden sich mit einem Passkey an. Das geht mit Fingerabdruck, Gesicht oder PIN.',
             'Unter «Mein Konto» verwalten Sie Ihre Passkeys, Ihre Codes und Ihr Passwort.',
             'Die Administration sperrt Konten und gibt sie wieder frei.',

@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
 /** Die erste Administration entsteht nur per Befehl auf dem Server, nie über die Website (KONZEPT-ANMELDUNG §3). */
 class CreateAccount extends Command
 {
-    protected $signature = 'shop:konto-anlegen {email : E-Mail, zugleich Anmeldename} {name : Name der Person} {--rolle=reader : reader, editor oder admin}';
+    protected $signature = 'shop:konto-anlegen {email : E-Mail, zugleich Anmeldename} {name : Name der Person} {--rolle=reader : reader, editor, finance oder admin}';
 
     protected $description = 'Konto anlegen und den Aktivierungslink ausgeben; wiederholbar, bis die Person ein Passwort gesetzt hat';
 

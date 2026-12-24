@@ -61,7 +61,8 @@ return [
         'table' => 'security_events',
         'retention_days' => 365,
         'retention' => ['roles' => 1825, 'approvals' => 1825, 'sensitive' => 1825, 'emergency' => 1825, 'holds' => 365],
-        'categories' => ['account.' => 'roles', 'export.' => 'sensitive'],
+        // eine Zuständigkeit gibt das Recht approver, darum wie eine Rolle
+        'categories' => ['account.' => 'roles', 'budget.approver_' => 'roles', 'export.' => 'sensitive'],
         'end_actions' => [],
         'max_days' => 3650,
         'denied_window_minutes' => 60,

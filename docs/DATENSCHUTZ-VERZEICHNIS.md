@@ -43,7 +43,7 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 | `auth_passkeys` | Passkey eines Kontos zur Anmeldung und als zweiter Faktor | personenbezogen | intern |
 | `sessions` | Sitzung mit IP-Adresse und Browser | personenbezogen | intern |
 
-### Änderungen an Konten, an der Schule und am Katalog nachvollziehen (`history`)
+### Änderungen an Konten, an der Schule, an Budgets und am Katalog nachvollziehen (`history`)
 
 | Angabe | Inhalt |
 | --- | --- |
@@ -66,7 +66,7 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 | Geltungsbereich | Organisation bzw. Instanz |
 | Betroffene | Mitarbeitende mit einem Konto |
 | Empfänger | eigene Person über die Auskunft; Administration nur in einer Auskunft auf Gesuch, ohne Anmeldungen und eigene Handlungen; Betrieb bei einem Vorfall |
-| Löschfrist | 365 Tage; Änderungen an Konten und Auskünfte 5 Jahre (DB-E15, ZU PRÜFEN) |
+| Löschfrist | 365 Tage; Änderungen an Konten und Zuständigkeiten sowie Auskünfte 5 Jahre (DB-E15, ZU PRÜFEN) |
 | Vorgänge | schreiben, Auskunft erstellen, nach Frist leeren |
 
 | Tabelle | Inhalt | Höchste Datenklasse | Stufe Kanton Zürich |
@@ -76,6 +76,23 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 | `security_hold_entries` | Eintrag unter einem Halt | intern | intern |
 | `security_hold_requests` | Antrag auf einen Halt im Sicherheitsprotokoll | personenbezogen | intern |
 | `security_target_ends` | Ende eines Ziels im Sicherheitsprotokoll | intern | intern |
+
+### Kredite der Schulhäuser und Fachschaften führen und festhalten, wer Ausgaben freigibt (`budgets`)
+
+| Angabe | Inhalt |
+| --- | --- |
+| Grundlage | Finanzhaushalt der Schule; genaue Bestimmung ZU PRÜFEN |
+| Geltungsbereich | Organisation |
+| Betroffene | Mitarbeitende, die für ein Budget zuständig sind oder etwas angelegt oder geändert haben; von Klassen nur Name und Schuljahr |
+| Empfänger | Finanzen: alle Budgets mit den Namen der Zuständigen, zum Zuordnen die Namen der aktiven Konten; Zuständige: eigene Budgets ohne andere Namen; eigene Person und Administration über die Auskunft |
+| Löschfrist | Zuständigkeiten 2 Jahre nach ihrem Ende; Budgets 10 Jahre nach dem Rechnungsjahr, wer sie angelegt oder geändert hat 2 Jahre nach Ende der Periode; Schulhäuser, Fachschaften und Klassen solange in Gebrauch (alles ZU PRÜFEN); Löschen folgt mit #27 |
+| Vorgänge | anzeigen, anlegen, ändern, Person zuordnen, Zuständigkeit beenden, Auskunft erstellen |
+
+| Tabelle | Inhalt | Höchste Datenklasse | Stufe Kanton Zürich |
+| --- | --- | --- | --- |
+| `organization_units` | Einheit | personenbezogen | intern |
+| `budgets` | Budget | personenbezogen | intern |
+| `budget_approvers` | Zuständigkeit | personenbezogen | intern |
 
 ### Katalog führen, aus dem Mitarbeitende Hard- und Software für die Schule wählen (`catalog`)
 

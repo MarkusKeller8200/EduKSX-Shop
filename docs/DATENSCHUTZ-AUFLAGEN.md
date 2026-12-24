@@ -23,6 +23,8 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P6 | 2026-12-24 | Nachprüfung zu P5 | unbedenklich mit Auflagen | 28 |
 | P7 | 2026-12-24 | Umsetzung zu #21 (Katalog, Import) | unbedenklich mit Auflagen | 29–31 |
 | P8 | 2026-12-24 | Nachprüfung der Korrekturen zu P7 | unbedenklich | – |
+| P9 | 2026-12-24 | Umsetzung zu #23 (Budgets, Zuständigkeiten) | nicht freigeben | 32–36 |
+| P10 | 2026-12-24 | Nachprüfung der Korrekturen zu P9 | unbedenklich mit Auflagen | 37 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -65,5 +67,11 @@ Code; den Netzverkehr der API-Beschreibung (Scalar) hat keine geprüft.
 | 29 | P7 | vor dem Echtbetrieb | Historie nannte in den Werten, wer geändert hat; dort liesse sich der Personenbezug nicht entfernen | `ShopTables::AUTHORS`, `CatalogTest` | 🟢 Erledigt |
 | 30 | P7 | vor dem Echtbetrieb | Katalog, Import und dessen Historie fehlten im Datenfluss und bei den Fristen | [DATENSCHUTZ.md](DATENSCHUTZ.md) §1, §2 | 🟢 Erledigt |
 | 31 | P7 | Hinweis | Suchwörter stehen in der Adresse; ein Reverse Proxy darf sie nicht protokollieren | [DEPLOY.md](DEPLOY.md) | 🟢 Erledigt |
+| 32 | P9 | blockierend | Mit gross geschriebener Kennung konnte sich jemand selbst einem Budget zuordnen | `BudgetApproversController::store`, `BudgetTest` | 🟢 Erledigt |
+| 33 | P9 | vor dem Echtbetrieb | Datenschutzerklärung nannte die Ereignisse zu Budgets und deren Urheber nicht | `pages/info/datenschutz.tsx` | 🟢 Erledigt |
+| 34 | P9 | vor dem Echtbetrieb | Zuständigkeiten, Budgets und wer sie geändert hat nach Frist löschen; Frist für Schulhäuser und Klassen bestätigen | folgt mit #27, Fristen in [DATENSCHUTZ.md](DATENSCHUTZ.md) §2 | Offen |
+| 35 | P9 | Hinweis | Zuständigkeit gibt ein Recht, stand aber nur 1 Jahr im Protokoll | `config/eduksx.php`, Kategorie `roles` (5 Jahre), `BudgetTest` | 🟢 Erledigt |
+| 36 | P9 | Hinweis | Zuständigkeit ohne Ende war möglich, SH7 verlangt eines | Ende ist Pflicht, auch in der Datenbank | 🟢 Erledigt |
+| 37 | P10 | Hinweis | Fristen für Budgets und deren Protokolleinträge fehlten in Text und Tabelle; Liste statt Kennung führte zu einem Fehler 500 | [DATENSCHUTZ.md](DATENSCHUTZ.md) §2, `pages/info/datenschutz.tsx`, `BudgetTest` | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

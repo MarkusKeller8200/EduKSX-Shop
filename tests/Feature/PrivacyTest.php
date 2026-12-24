@@ -7,6 +7,9 @@ use App\Data\PersonalExport;
 use App\Data\ProcessingDirectory;
 use App\Enums\Role;
 use App\Enums\SetupPurpose;
+use App\Models\Budget;
+use App\Models\BudgetApprover;
+use App\Models\OrganizationUnit;
 use App\Models\User;
 use App\Support\ExpiredRows;
 use EduKSX\Core\Auth\LocalLogin;
@@ -62,6 +65,7 @@ final class PrivacyTest extends ShopTestCase
         $this->assertSame(PersonalExport::NOTICE, $response->json('notice'));
         $this->assertTrue($response->json('complete'));
         $this->assertSame($user->email, $data['users']['rows'][0]['email']);
+        $this->assertSame(['ICT-Geräte', 'first'], [$data['budget_approvers']['rows'][0]['budget_id'], $data['budget_approvers']['rows'][0]['level']]);
         // die Anmeldung steht ohne Organisation im Protokoll
         $actions = array_column($data['security_events']['rows'], 'person_role', 'action');
         $this->assertSame('actor', $actions['login.succeeded']);
@@ -90,7 +94,7 @@ final class PrivacyTest extends ShopTestCase
         AccountSetups::issue($user->refresh(), SetupPurpose::Recovery);
         $response = $this->postJson("/admin/benutzer/{$user->id}/daten")->assertOk();
         $this->assertSame([PersonalExport::REVIEW, PersonalExport::NOTICE], [$response->json('review'), $response->json('notice')]);
-        $this->assertSame(['users', 'account_setups', 'data_changes', 'security_events'], array_keys((array) $response->json('data')));
+        $this->assertSame(['users', 'budget_approvers', 'account_setups', 'data_changes', 'security_events'], array_keys((array) $response->json('data')));
         $this->assertSame(['target'], array_values(array_unique(array_column((array) $response->json('data.security_events.rows'), 'person_role'))));
         $this->assertContains('account.locked', array_column((array) $response->json('data.security_events.rows'), 'action'));
         $this->assertEqualsCanonicalizing(['users', 'auth_passkeys', 'sessions', 'security_holds', 'security_hold_requests', 'settings', 'data_changes', 'security_events'], array_keys((array) $response->json('withheld')));
@@ -160,6 +164,9 @@ final class PrivacyTest extends ShopTestCase
             $this->flushSession();
         }
         AccountSetups::issue($user, SetupPurpose::Recovery);
+        $unit = OrganizationUnit::query()->create(['unit_type' => 'department', 'name' => $label]);
+        $budget = Budget::query()->create(['unit_id' => $unit->id, 'name' => 'ICT-Geräte', 'valid_from' => '2026-01-01', 'valid_until' => '2026-12-31', 'amount_cents' => 100]);
+        BudgetApprover::query()->create(['budget_id' => $budget->id, 'user_id' => $user->id, 'level' => 'first', 'valid_from' => '2026-01-01', 'valid_until' => '2026-12-31']);
         DB::table('sessions')->insert(['id' => 'sitzung-'.$user->id, 'user_id' => $user->id, 'ip_address' => $ip, 'user_agent' => 'Testbrowser', 'payload' => 'geheimer-inhalt', 'last_activity' => time()]);
         DB::table('security_holds')->insert(['id' => (string) str()->uuid7(), 'organization_id' => $user->organization_id, 'kind' => 'incident', 'case_ref' => 'V-1', 'responsible_id' => $user->id, 'review_on' => '2027-01-01', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('security_hold_requests')->insert(['id' => (string) str()->uuid7(), 'organization_id' => $user->organization_id, 'step' => 'place', 'state' => 'open', 'requested_by_id' => $user->id, 'created_at' => now(), 'updated_at' => now()]);

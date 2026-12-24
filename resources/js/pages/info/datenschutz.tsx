@@ -31,10 +31,10 @@ export default function PrivacyPage({
             <InfoSection id="zweck" title="Wozu?">
                 <p>
                     Über EduKSX-Shop bestellen Mitarbeitende später Hard- und
-                    Software. Im Moment gibt es Konten, die Anmeldung und den
-                    Katalog. Die Daten dienen dazu, dass nur berechtigte
-                    Personen hineinkommen, und nicht dazu, Verhalten zu
-                    überwachen.
+                    Software. Im Moment gibt es Konten, die Anmeldung, den
+                    Katalog und die Budgets. Die Daten dienen dazu, dass nur
+                    berechtigte Personen hineinkommen, und nicht dazu, Verhalten
+                    zu überwachen.
                 </p>
             </InfoSection>
             <InfoSection id="daten" title="Welche Daten?">
@@ -63,7 +63,15 @@ export default function PrivacyPage({
                         abgelaufene Sitzungen, Bestätigungen, Einrichtungslinks
                         und Änderungen an Passkeys, Codes und Passwort; dazu,
                         wer ein Konto angelegt, gesperrt oder freigegeben hat,
-                        und wer eine Auskunft erstellt hat.
+                        wer eine Auskunft erstellt hat, wer ein Budget angelegt
+                        oder geändert hat und wer Personen zugeordnet oder eine
+                        Zuständigkeit beendet hat.
+                    </li>
+                    <li>
+                        Budgets: ob und wie lange Sie für ein Budget zuständig
+                        sind, in welcher Stufe, und wer das festgelegt hat.
+                        Dazu, wer Budgets, Schulhäuser, Fachschaften und Klassen
+                        angelegt oder geändert hat.
                     </li>
                     <li>
                         Katalog: wer Artikel, Kategorien, Lieferanten oder
@@ -84,12 +92,19 @@ export default function PrivacyPage({
                         Nutzung Ihrer Passkeys sieht sie nicht.
                     </li>
                     <li>
+                        Die Finanzen sehen, wer für welches Budget zuständig
+                        ist. Zum Zuordnen sehen sie die Namen aller aktiven
+                        Konten; die E-Mail nur, wenn zwei Personen gleich
+                        heissen.
+                    </li>
+                    <li>
                         Verlangen Sie bei der Schule Auskunft, kann die
                         Administration dafür eine Datei erstellen. Sie enthält
-                        Ihr Konto, offene Einrichtungslinks und Einträge aus
-                        Verlauf und Protokoll, wenn andere etwas an Ihrem Konto
-                        getan haben. Angaben zu Ihren Passkeys und Anmeldungen
-                        stehen nicht darin.
+                        Ihr Konto, Ihre Zuständigkeiten für Budgets, offene
+                        Einrichtungslinks und Einträge aus Verlauf und
+                        Protokoll, wenn andere etwas an Ihrem Konto getan haben.
+                        Angaben zu Ihren Passkeys und Anmeldungen stehen nicht
+                        darin.
                     </li>
                     <li>
                         Wer den Server betreibt, hat technisch Zugang zur
@@ -123,14 +138,24 @@ export default function PrivacyPage({
                     </li>
                     <li>
                         Protokoll der An- und Abmeldungen, Bestätigungen und
-                        Änderungen an Passkeys, Codes und Passwort:{' '}
+                        Änderungen an Passkeys, Codes, Passwort und Budgets:{' '}
                         {securityLogDays} Tage. Einträge zu Änderungen an
-                        Konten, zu Einrichtungslinks und zu Auskünften:{' '}
-                        {accountLogYears} Jahre.
+                        Konten, zu Einrichtungslinks, zu Zuständigkeiten und zu
+                        Auskünften: {accountLogYears} Jahre.
                     </li>
                     <li>
                         Verlauf der Änderungen an Ihrem Konto: so lange wie das
                         Konto.
+                    </li>
+                    <li>
+                        Zuständigkeit für ein Budget: 2 Jahre nach ihrem Ende.
+                        Das automatische Löschen folgt vor dem Echtbetrieb.
+                    </li>
+                    <li>
+                        Wer ein Budget angelegt oder geändert hat: 2 Jahre nach
+                        Ende der Periode. Auch dieses Löschen folgt noch. Bei
+                        Schulhäusern, Fachschaften und Klassen: so lange wie der
+                        Eintrag.
                     </li>
                     <li>
                         Verlauf des Katalogs: so lange wie der Artikel oder

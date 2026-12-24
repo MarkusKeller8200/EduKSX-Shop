@@ -30,6 +30,8 @@ final class PersonalExport
     /** Tabellen ohne Angaben zu einer bestimmten Person, mit Begründung. */
     public const NOT_PERSONAL = [
         'organizations' => 'Angaben zur Schule; wer sie geändert hat, steht in data_changes',
+        'organization_units' => 'Angaben zur Schule; wer sie geändert hat, steht in data_changes',
+        'budgets' => 'Angaben zum Kredit; wer zuständig ist, steht in budget_approvers, wer geändert hat, in data_changes',
         'suppliers' => 'Angaben zu Firmen; wer sie geändert hat, steht in data_changes',
         'product_categories' => 'Ordnung des Katalogs; wer sie geändert hat, steht in data_changes',
         'vat_rates' => 'MWST-Sätze; wer sie geändert hat, steht in data_changes',
@@ -41,6 +43,7 @@ final class PersonalExport
     /** Felder je Tabelle. */
     public const COLUMNS = [
         'users' => ['id', 'platform_id', 'name', 'email', 'role', 'last_login_on', 'disabled_at', 'created_at', 'updated_at'],
+        'budget_approvers' => ['budget_id', 'level', 'valid_from', 'valid_until', 'created_at'],
         'account_setups' => ['purpose', 'expires_at', 'created_at'],
         'auth_passkeys' => ['label', 'transports', 'backup_eligible', 'created_on', 'last_used_on'],
         'sessions' => ['ip_address', 'user_agent', 'last_activity'],
@@ -151,6 +154,9 @@ final class PersonalExport
         $query = match ($table) {
             'users' => DB::table('users')->where('id', $id),
             'account_setups' => DB::table('account_setups')->where('user_id', $id),
+            // der Name sagt der Person mehr als die Kennung
+            'budget_approvers' => DB::table($table.' as a')->join('budgets as b', 'b.id', '=', 'a.budget_id')->where('a.user_id', $id)
+                ->orderBy('a.valid_from')->orderBy('a.id')->select(['b.name as budget_id', 'a.level', 'a.valid_from', 'a.valid_until', 'a.created_at']),
             'auth_passkeys' => DB::table(Passkeys::TABLE)->where('account_id', $id)->orderBy('created_on'),
             'sessions' => DB::table((string) config('session.table', 'sessions'))->where('user_id', $id)->orderByDesc('last_activity'),
             'data_changes' => self::changes($id, $isSelf),

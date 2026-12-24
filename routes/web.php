@@ -7,6 +7,9 @@ use App\Http\Controllers\Admin\SystemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\SetupController;
 use App\Http\Controllers\Auth\StepUpController;
+use App\Http\Controllers\Budget\BudgetApproversController;
+use App\Http\Controllers\Budget\BudgetsController;
+use App\Http\Controllers\Budget\OrganizationUnitsController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Pages\InfoPages;
 use App\Http\Controllers\Purchasing\CategoriesController;
@@ -86,6 +89,29 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/', 'preview');
             Route::post('/uebernehmen', 'apply')->name('purchasing.import.apply');
             Route::get('/vorlage', 'template')->name('purchasing.import.template');
+        });
+    });
+
+    // Budgets: lesen je nach Recht alle oder nur die eigenen, pflegen nur mit frischer Bestätigung. Auch die Seiten mit
+    // Formularen verlangen sie, damit beim Speichern keine Eingabe verloren geht.
+    Route::prefix('budgets')->group(function (): void {
+        Route::get('/', [BudgetsController::class, 'index'])->name('budgets');
+        Route::middleware(['can:budgets.write', 'eduksx.step-up'])->group(function (): void {
+            Route::controller(OrganizationUnitsController::class)->prefix('einheiten')->group(function (): void {
+                Route::get('/', 'index')->name('budgets.units');
+                Route::post('/', 'store');
+                Route::put('/{id}', 'update')->whereUuid('id');
+            });
+            Route::controller(BudgetsController::class)->group(function (): void {
+                Route::get('/neu', 'create')->name('budgets.create');
+                Route::post('/', 'store');
+                Route::get('/{id}', 'show')->whereUuid('id')->name('budgets.show');
+                Route::put('/{id}', 'update')->whereUuid('id');
+            });
+            Route::controller(BudgetApproversController::class)->prefix('{id}/zustaendige')->whereUuid(['id', 'approver'])->group(function (): void {
+                Route::post('/', 'store');
+                Route::delete('/{approver}', 'end');
+            });
         });
     });
 

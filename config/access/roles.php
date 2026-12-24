@@ -2,7 +2,8 @@
 
 /*
 | Rechte und Rollen (KONZEPT-ROLLEN RO2, RO3). Geprüft wird immer das Recht (Gate), nie die Rolle.
-| Rollen und Rechte nach docs/KONZEPT-SHOP.md Kapitel 4: editor ist der Einkauf; Finanzen und Freigabe folgen mit #23.
+| Rollen und Rechte nach docs/KONZEPT-SHOP.md Kapitel 4: editor ist der Einkauf. approver wird nie vergeben, sondern folgt
+| aus einer heute gültigen Zuständigkeit für ein Budget (App\Models\User::roleNames).
 | Matrix: docs/ROLLEN-RECHTE.md (php artisan eduksx:rollen-rechte).
 */
 return [
@@ -11,6 +12,10 @@ return [
         'own_account.write' => ['scope_action' => 'write', 'label' => 'Eigene Passkeys, Wiederherstellungscodes und eigenes Passwort ändern'],
         'products.read' => ['scope_action' => 'read', 'label' => 'Katalog lesen'],
         'products.write' => ['scope_action' => 'write', 'label' => 'Katalog, Kategorien, Lieferanten und MWST-Sätze pflegen'],
+        // «read» gäbe das Recht nach RO1 auch reader; Budgets liest nur, wer zuständig ist, und die Finanzen (wie accounts.read)
+        'budget_orders.read' => ['scope_action' => 'admin', 'label' => 'Stand der eigenen Budgets lesen', 'class' => 'normal'],
+        'budgets.read' => ['scope_action' => 'admin', 'label' => 'Alle Budgets lesen', 'class' => 'normal'],
+        'budgets.write' => ['scope_action' => 'write', 'label' => 'Budgets, Schulhäuser, Fachschaften, Klassen und Zuständigkeiten pflegen', 'class' => 'privileged'],
         'administration.access' => ['scope_action' => 'admin', 'label' => 'Administration der eigenen Organisation öffnen'],
         'accounts.read' => ['scope_action' => 'admin', 'label' => 'Konten der eigenen Organisation lesen'],
         'accounts.lock' => ['scope_action' => 'admin', 'label' => 'Konten der eigenen Organisation sperren und freigeben'],
@@ -19,6 +24,8 @@ return [
     ],
     'roles' => [
         'reader' => ['own_account.read', 'own_account.write', 'products.read'],
+        'approver' => ['budget_orders.read'],
+        'finance' => ['reader', 'budgets.read', 'budgets.write'],
         'editor' => ['reader', 'products.write'],
         'admin' => ['editor', 'administration.access', 'accounts.read', 'accounts.lock', 'accounts.export', 'system.write'],
     ],
