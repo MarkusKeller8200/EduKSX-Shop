@@ -1,18 +1,21 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import {
     Alert,
     AppHeader,
-    Button,
-    ColorSchemeToggle,
     buttonClasses,
-    useColorScheme,
+    cn,
+    useViewAlign,
+    useViewWidth,
+    viewAlignClass,
+    viewWidthClass,
 } from '@eduksx/ui';
 import type { ReactNode } from 'react';
+import AppTools from '@/components/app-tools';
+import ShopFooter from '@/components/shop-footer';
+import AppLayout from '@/layouts/app-layout';
 import type { SharedProps } from '@/types/shared';
 
-const LINK = buttonClasses({ variant: 'ghost', size: 'sm' });
-
-/** Rahmen aller Seiten; Seitenleiste und Fusszeile mit den Pflichtlinks folgen mit Schritt 4 (#8). */
+/** Seiten, die auch ohne Anmeldung gehen: angemeldet im gewohnten Rahmen, sonst mit einfacher Kopfzeile. Nie Personendaten. */
 export default function InfoLayout({
     title,
     lead,
@@ -22,43 +25,36 @@ export default function InfoLayout({
     lead: ReactNode;
     children?: ReactNode;
 }) {
-    const [scheme, setScheme] = useColorScheme();
     const { user, status } = usePage<SharedProps>().props;
+    const [view, setView] = useViewWidth();
+    const [align] = useViewAlign();
+    if (user) {
+        return (
+            <AppLayout title={title} lead={lead}>
+                {children}
+            </AppLayout>
+        );
+    }
 
     return (
         <div className="flex min-h-dvh flex-col">
             <Head title={title} />
             <AppHeader product="Shop" homeUrl="/">
-                <nav aria-label="Konto" className="flex flex-wrap items-center">
-                    {user ? (
-                        <>
-                            {user.can.accounts ? (
-                                <Link href="/admin/benutzer" className={LINK}>
-                                    Benutzer
-                                </Link>
-                            ) : null}
-                            <Link href="/konto" className={LINK}>
-                                Mein Konto
-                            </Link>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => router.post('/abmelden')}
-                            >
-                                Abmelden
-                            </Button>
-                        </>
-                    ) : (
-                        <Link href="/anmelden" className={LINK}>
-                            Anmelden
-                        </Link>
-                    )}
-                </nav>
-                <ColorSchemeToggle value={scheme} onChange={setScheme} />
+                <AppTools view={view} onViewChange={setView} />
+                <a
+                    href="/anmelden"
+                    className={buttonClasses({ variant: 'outline' })}
+                >
+                    Anmelden
+                </a>
             </AppHeader>
             <main
                 id="inhalt"
-                className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6"
+                className={cn(
+                    'flex w-full flex-1 flex-col gap-6 p-6',
+                    viewAlignClass(align),
+                    viewWidthClass(view),
+                )}
             >
                 <header className="flex max-w-prose flex-col gap-2">
                     <h1 className="text-2xl font-semibold tracking-tight">
@@ -73,6 +69,30 @@ export default function InfoLayout({
                 ) : null}
                 {children}
             </main>
+            <ShopFooter view={view} align={viewAlignClass(align)} />
         </div>
+    );
+}
+
+/** Abschnitt mit Fliesstext in Lesebreite. */
+export function InfoSection({
+    id,
+    title,
+    children,
+}: {
+    id: string;
+    title: string;
+    children: ReactNode;
+}) {
+    return (
+        <section
+            aria-labelledby={id}
+            className="flex max-w-prose flex-col gap-3 [&_a]:underline [&_a]:underline-offset-4 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6"
+        >
+            <h2 id={id} className="scroll-mt-20 text-lg font-semibold">
+                {title}
+            </h2>
+            {children}
+        </section>
     );
 }

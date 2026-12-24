@@ -117,6 +117,79 @@ jobs:
       - name: composer ci:check
         run: composer ci:check
 
+  # axe-core prüft alle Seiten der laufenden Anwendung mit einem erfundenen Konto, hell und dunkel, Handy und Bildschirm.
+  # playwright und @axe-core/playwright nur hier (npm install --no-save), keine Abhängigkeit. Keine Pflichtprüfung.
+  barrierefreiheit:
+    needs: aenderungen
+    if: ${{ !cancelled() && needs.aenderungen.outputs.nur_doku != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_DEBUG: 'false'
+      PHP_CLI_SERVER_WORKERS: '4'
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: shop
+          POSTGRES_PASSWORD: shop # nur im Lauf der CI
+          POSTGRES_DB: shop
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U shop" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: PHP 8.5
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql
+          tools: composer:v2
+          coverage: none
+
+      - name: Node 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - name: Zwischenspeicher Composer und npm
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/composer
+            ~/.npm
+          key: deps-${{ runner.os }}-${{ hashFiles('composer.lock', 'package-lock.json') }}
+          restore-keys: |
+            deps-${{ runner.os }}-
+
+      - name: Anwendung einrichten
+        run: composer setup
+
+      - name: Server starten
+        run: |
+          nohup php artisan serve --port=8000 > storage/logs/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8000/up && exit 0; sleep 1; done
+          cat storage/logs/serve.log; exit 1
+
+      - name: Playwright und axe-core
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.66.0 @axe-core/playwright@4.14.1
+          npx playwright install --with-deps chromium
+
+      - name: Alle Seiten prüfen
+        run: |
+          php artisan shop:einrichten
+          link=$(php artisan shop:konto-anlegen admin@schule.example "Adele Muster" --rolle=admin | grep -o 'http://localhost[^ ]*')
+          node scripts/barrierefreiheit.mjs "$link"
+
+      - name: Serverprotokoll bei Fehler
+        if: ${{ failure() }}
+        run: tail -n 200 storage/logs/*.log || true
+
   core-version:
     # Hinweis, keine Sperre (EduKSX-Core #173): gesperrte Version von eduksx/core mit dem neuesten Core-Tag vergleichen. Das Update
     # kommt als Pull Request von Dependabot (.github/dependabot.yml) und wird mit dessen Merge übernommen.

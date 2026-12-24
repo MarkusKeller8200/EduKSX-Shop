@@ -8,7 +8,7 @@ import {
     TableHeader,
     TableRow,
 } from '@eduksx/ui';
-import InfoLayout from '@/layouts/info-layout';
+import AppLayout from '@/layouts/app-layout';
 
 type Account = {
     id: string;
@@ -30,7 +30,7 @@ const state = (user: Account): string => {
 
 export default function AccountsPage({ users }: { users: Account[] }) {
     return (
-        <InfoLayout
+        <AppLayout
             title="Benutzer"
             lead="Konten Ihrer Schule. Neue Konten entstehen vorerst per Befehl auf dem Server."
         >
@@ -77,6 +77,6 @@ export default function AccountsPage({ users }: { users: Account[] }) {
                     ))}
                 </TableBody>
             </Table>
-        </InfoLayout>
+        </AppLayout>
     );
 }

@@ -15,8 +15,15 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Seite «Mein Konto» für Passkeys, Codes und Passwort sowie «Benutzer» zum Sperren und Freigeben von Konten der eigenen Schule. Heikle Änderungen verlangen eine frische Bestätigung mit dem Passkey.
 - Rollen `reader`, `editor` und `admin` mit der Übersicht `docs/ROLLEN-RECHTE.md`, Trennung der Organisationen, Historie und Sicherheitsprotokoll.
 - Befehle `shop:einrichten`, `shop:konto-anlegen` und `shop:zugang-wiederherstellen`.
+- Oberfläche mit Seitenleiste, Suche nach Seiten und Fusszeile (#8, Schritt 4). Dazu die Seiten Hilfe, Datenschutz, Rechtliches, Impressum, KI-Hinweise, «Das ist neu», Für Entwickler, API-Beschreibung und Sitemap, alle ohne Anmeldung lesbar.
+- Administration unter `/admin` mit dem Recht `administration.access`: Übersicht nur mit Zahlen, Benutzer und System. Unter System pflegt die Schule die Angaben für das Impressum.
+- `robots.txt` und `sitemap.xml`: Suchmaschinen sehen nur öffentliche Seiten und nur in der Produktion.
 
 ### Betrieb
+
+- Schutzbedarf im Projekt durchgehend «vertraulich».
+- Neuer Job «barrierefreiheit» in der CI: axe-core prüft alle Seiten hell und dunkel, auf Handy und Bildschirm.
+- Neue Einstellungen `APP_STUFE`, `APP_VERSION`, `SHOP_BUILD`, `SHOP_ISSUES_URL`, `SHOP_PAGES_URL` und `SHOP_SPONSOR_URL` für die Fusszeile.
 
 - Der Steckbrief nennt neu die Stufe «vertraulich», weil das Modul Passwort-Hashes und Codes speichert (Datenschutz-Konzept DZ1).
 - Eigener Workflow `ci` mit PHP 8.5, Node 26 und PostgreSQL 18 anstelle von «pruefungen»; Prüfbefehl ist `composer ci:check`, neu auch mit dem Linter für die API-Beschreibung und dem Konformitätstest der EduKSX-Plattform.

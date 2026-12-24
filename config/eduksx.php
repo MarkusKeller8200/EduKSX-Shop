@@ -85,10 +85,10 @@ return [
         'passkeys' => ['rp_id' => env('EDUKSX_PASSKEYS_RP_ID'), 'rp_name' => null, 'origins' => []],
     ],
 
-    // Suchmaschinen erst mit den öffentlichen Pflichtseiten (Schritt 4)
+    // robots.txt und sitemap.xml: nur öffentliche Seiten, nur in der Produktion (KONZEPT-MODULVORLAGE S5, S6)
     'search_index' => [
-        'enabled' => false,
-        'public_paths' => [],
+        'enabled' => true,
+        'public_paths' => ['/', '/hilfe', '/datenschutz', '/rechtliches', '/impressum', '/ki', '/versionen', '/entwickler'],
         'asset_paths' => ['/build/'],
         'setting' => null,
     ],

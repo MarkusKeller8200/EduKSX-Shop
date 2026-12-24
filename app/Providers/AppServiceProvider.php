@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Data\ShopTables;
 use App\Models\User;
 use App\Support\CurrentUser;
+use App\Support\InstanceSettings;
 use Carbon\CarbonImmutable;
 use EduKSX\Core\Access\Abilities;
 use EduKSX\Core\Auth\LocalLogin;
@@ -29,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->afterResolving(Settings::class, LocalLogin::register(...));
+        $this->app->afterResolving(Settings::class, InstanceSettings::define(...));
     }
 
     public function boot(): void

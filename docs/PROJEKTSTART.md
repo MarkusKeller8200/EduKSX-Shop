@@ -20,7 +20,7 @@ Fachmodul shop der EduKSX-Plattform: Mitarbeitende und Lehrpersonen von Schulen 
 
 - Zielgruppe: öffentliche Organe
 - Anwendbares Recht: IDG (Kanton Zürich)
-- Daten: Personendaten · Schutzbedarf: **intern**
+- Daten: Personendaten · Schutzbedarf: **vertraulich**
 
 Die Zuordnung ist eine Arbeitshilfe, keine Rechtsberatung; bei öffentlichen Organen die zuständige
 Datenschutzstelle einbeziehen (z. B. Vorabkontrolle bzw. Datenschutz-Folgenabschätzung).
@@ -51,7 +51,7 @@ Datenschutzstelle einbeziehen (z. B. Vorabkontrolle bzw. Datenschutz-Folgenabsch
 | Welches Framework bzw. welche Grundlage?                                  | Laravel 13 mit Inertia, React, TypeScript, Tailwind und @eduksx/ui                                                                                                                                                                              |
 | Braucht es getrennte Umgebungen für Entwicklung, Test und Produktion?     | entwicklung, test, produktion                                                                                                                                                                                                                   |
 | Welche Daten verarbeitet die Anwendung?                                   | Personendaten                                                                                                                                                                                                                                   |
-| Welcher Schutzbedarf gilt für die Daten (Klassifizierung)?                | intern                                                                                                                                                                                                                                          |
+| Welcher Schutzbedarf gilt für die Daten (Klassifizierung)?                | vertraulich                                                                                                                                                                                                                                     |
 | Welche Anmeldungen und Zugänge braucht es?                                | externe Dienste (API)                                                                                                                                                                                                                           |
 | Welche Topics (Schlagwörter) kommen zu «About»? Mindestens drei.          | eduksx, schule, schul-it, laravel, php, shop                                                                                                                                                                                                    |
 | Welche Website steht bei «About»?                                         | auto                                                                                                                                                                                                                                            |

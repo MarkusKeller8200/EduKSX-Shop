@@ -30,6 +30,6 @@ final class ErrorPage
             Inertia::share(app(HandleInertiaRequests::class)->share($request));   // unbekannte Adresse: keine Middleware gelaufen
         }
 
-        return Inertia::render('fehler', ['status' => $status])->toResponse($request)->setStatusCode($status);
+        return Inertia::render('fehler', ['code' => $status])->toResponse($request)->setStatusCode($status);
     }
 }

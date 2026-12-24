@@ -14,8 +14,8 @@ const TEXTS: Record<number, [string, string]> = {
     503: ['Kurze Wartung', 'EduKSX-Shop ist gleich zurück.'],
 };
 
-export default function ErrorPage({ status }: { status: number }) {
-    const [title, text] = TEXTS[status] ?? [
+export default function ErrorPage({ code }: { code: number }) {
+    const [title, text] = TEXTS[code] ?? [
         'Das hat nicht geklappt',
         'Auf dem Server ist ein Fehler aufgetreten. Bitte später nochmals versuchen.',
     ];
@@ -27,7 +27,7 @@ export default function ErrorPage({ status }: { status: number }) {
                     Zur Startseite
                 </a>
             </p>
-            <p className="text-sm text-muted-foreground">Fehler {status}</p>
+            <p className="text-sm text-muted-foreground">Fehler {code}</p>
         </InfoLayout>
     );
 }

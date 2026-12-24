@@ -1,7 +1,7 @@
 # EduKSX-Shop – Projektstand
 
-> Stand 2026-12-24: Der Blueprint 0.16.0 ist angewendet. Vom Laravel-Grundgerüst (#8) stehen die Schritte 1 bis 3 von 6: die
-> Anwendung baut, zeigt eine Startseite, liefert Steckbrief und Betriebsstand und wird auf PostgreSQL geprüft; angemeldet wird mit Passkey. Bestellungen gibt es noch nicht.
+> Stand 2026-12-24: Der Blueprint 0.16.0 ist angewendet. Vom Laravel-Grundgerüst (#8) stehen die Schritte 1 bis 4 von 6: die
+> Anwendung baut, zeigt eine Startseite, liefert Steckbrief und Betriebsstand und wird auf PostgreSQL geprüft; angemeldet wird mit Passkey. Seitenleiste, Pflichtseiten und Administration sind da. Bestellungen gibt es noch nicht.
 
 ## Umgesetzt
 
@@ -10,7 +10,8 @@
 | Blueprint 0.16.0 (Abläufe, Vorlagen)                                             | Erledigt | –            |
 | Grundgerüst Schritt 1: Laravel und CI (#8)                                       | Erledigt | –            |
 | Grundgerüst Schritt 2: Steckbrief, `/health`, API-Gerüst (#8)                    | Erledigt | –            |
-| Grundgerüst Schritt 3: Konten, Passkey, Rollen, Trennung der Organisationen (#8) | Im Test  | –            |
+| Grundgerüst Schritt 3: Konten, Passkey, Rollen, Trennung der Organisationen (#8) | Erledigt | –            |
+| Grundgerüst Schritt 4: Seitenleiste, Pflichtseiten, Sitemap, Administration (#8) | Im Test  | –            |
 
 ## Offen bzw. geplant
 
@@ -21,5 +22,7 @@
 
 - PHP 8.5, Laravel 13, Inertia 3, React 19, TypeScript 7, Tailwind 4, `eduksx/core` und `@eduksx/ui`; PostgreSQL 18 überall.
 - Anmeldung: `App\Auth\AccountSetups` (Einrichtungslink) und `Auth\Passkeys` aus Core; Trennung der Organisationen über `BelongsToOrganization`, Rechte in `config/access/roles.php`.
+- Oberfläche: `resources/js/lib/nav.tsx` ist die einzige Quelle für Seitenleiste, Suche und Sitemap; die Fusszeile kommt aus `App\Support\Footer`.
+- Barrierefreiheit: `scripts/barrierefreiheit.mjs` prüft alle Seiten mit axe-core, in der CI als Job «barrierefreiheit».
 - Tests melden sich mit einem Passkey in Software an (`tests/Support/SoftPasskey.php`), ohne Attrappe der Prüfung.
 - Prüfen: `composer ci:check` (Formatierung, Typen, OpenAPI mit Spectral, PHPStan Stufe 8, Tests auf PostgreSQL samt Konformitätstest)

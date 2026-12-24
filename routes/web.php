@@ -2,15 +2,31 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AccountsController;
+use App\Http\Controllers\Admin\OverviewController;
+use App\Http\Controllers\Admin\SystemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\SetupController;
 use App\Http\Controllers\Auth\StepUpController;
+use App\Http\Controllers\Pages\InfoPages;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('start'))->name('start');
 
 Route::get('/openapi/shop-v1.json', fn () => response()->file(base_path('openapi/shop-v1.json'), ['Content-Type' => 'application/json']))->name('openapi');
+
+// Pflichtseiten (KONZEPT-MODULVORLAGE W1–W8), ohne Anmeldung lesbar
+Route::controller(InfoPages::class)->group(function (): void {
+    Route::get('/hilfe', 'help')->name('help');
+    Route::get('/datenschutz', 'privacy')->name('privacy');
+    Route::get('/rechtliches', 'legal')->name('legal');
+    Route::get('/impressum', 'imprint')->name('imprint');
+    Route::get('/ki', 'ai')->name('ai');
+    Route::get('/versionen', 'versions')->name('versions');
+    Route::get('/entwickler', 'developers')->name('developers');
+    Route::get('/api/docs', 'api')->name('api.docs');
+    Route::get('/sitemap', 'sitemap')->name('sitemap');
+});
 
 // Passkey-Wege sperren die Sitzung, damit zwei gleichzeitige Anfragen nicht dieselbe Aufgabe lesen (Auth\Passkeys)
 Route::middleware('guest')->controller(LoginController::class)->group(function (): void {
@@ -49,11 +65,21 @@ Route::middleware('auth')->group(function (): void {
         });
     });
 
-    Route::controller(AccountsController::class)->prefix('admin/benutzer')->group(function (): void {
-        Route::get('/', 'index')->middleware('can:accounts.read')->name('admin.accounts');
-        Route::middleware(['can:accounts.lock', 'eduksx.step-up'])->group(function (): void {
-            Route::post('/{user}/sperren', 'lock')->whereUuid('user')->name('admin.accounts.lock');
-            Route::post('/{user}/freigeben', 'unlock')->whereUuid('user')->name('admin.accounts.unlock');
+    // Administration: immer mit administration.access, dazu das Recht der Seite (KONZEPT-MODULVORLAGE MV1)
+    Route::prefix('admin')->middleware('can:administration.access')->group(function (): void {
+        Route::get('/', OverviewController::class)->name('admin');
+
+        Route::controller(AccountsController::class)->prefix('benutzer')->group(function (): void {
+            Route::get('/', 'index')->middleware('can:accounts.read')->name('admin.accounts');
+            Route::middleware(['can:accounts.lock', 'eduksx.step-up'])->group(function (): void {
+                Route::post('/{user}/sperren', 'lock')->whereUuid('user')->name('admin.accounts.lock');
+                Route::post('/{user}/freigeben', 'unlock')->whereUuid('user')->name('admin.accounts.unlock');
+            });
+        });
+
+        Route::controller(SystemController::class)->prefix('system')->group(function (): void {
+            Route::get('/', 'show')->name('admin.system');
+            Route::put('/impressum', 'updateImprint')->middleware('can:system.write')->name('admin.imprint');
         });
     });
 });

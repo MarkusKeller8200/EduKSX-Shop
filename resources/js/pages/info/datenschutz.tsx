@@ -1,0 +1,119 @@
+import InfoLayout, { InfoSection } from '@/layouts/info-layout';
+import type { Imprint } from '@/types/shared';
+
+/** Datenschutzerklärung der Instanz (W6). Ändert mit jeder Funktion, die Personendaten anders bearbeitet. */
+export default function PrivacyPage({
+    imprint,
+    activationHours,
+    securityLogDays,
+    accountLogYears,
+}: {
+    imprint: Imprint;
+    activationHours: number;
+    securityLogDays: number;
+    accountLogYears: number;
+}) {
+    return (
+        <InfoLayout
+            title="Datenschutz"
+            lead="Was EduKSX-Shop über Sie speichert, wozu, wie lange und wer es sieht."
+        >
+            <InfoSection id="stelle" title="Wer ist verantwortlich?">
+                <p>
+                    {imprint.operator
+                        ? `Verantwortlich ist: ${imprint.operator}.`
+                        : 'Verantwortlich ist die Schule, die EduKSX-Shop betreibt. Ihre Angaben fehlen noch im Impressum.'}{' '}
+                    {imprint.privacy_contact
+                        ? `Fragen zum Datenschutz: ${imprint.privacy_contact}`
+                        : 'Fragen richten Sie bitte an die Schulverwaltung.'}
+                </p>
+            </InfoSection>
+            <InfoSection id="zweck" title="Wozu?">
+                <p>
+                    Über EduKSX-Shop bestellen Mitarbeitende später Hard- und
+                    Software. Im Moment gibt es nur Konten und die Anmeldung.
+                    Die Daten dienen dazu, dass nur berechtigte Personen
+                    hineinkommen, und nicht dazu, Verhalten zu überwachen.
+                </p>
+            </InfoSection>
+            <InfoSection id="daten" title="Welche Daten?">
+                <ul>
+                    <li>
+                        Konto: Name, E-Mail, Rolle, Datum der letzten Anmeldung
+                        und ob das Konto gesperrt ist.
+                    </li>
+                    <li>
+                        Passkeys: der öffentliche Schlüssel, Ihre Bezeichnung,
+                        das Datum der Einrichtung und der letzten Nutzung.
+                        Fingerabdruck, Gesicht und PIN bleiben auf Ihrem Gerät.
+                    </li>
+                    <li>
+                        Passwort und Wiederherstellungscodes: nur als Prüfwert,
+                        aus dem sich das Original nicht ablesen lässt.
+                    </li>
+                    <li>
+                        Sitzung: IP-Adresse und Angaben zum Browser, solange die
+                        Sitzung besteht.
+                    </li>
+                    <li>
+                        Protokolle: wer sich wann angemeldet und wer ein Konto
+                        geändert, gesperrt oder freigegeben hat.
+                    </li>
+                </ul>
+            </InfoSection>
+            <InfoSection id="einsicht" title="Wer sieht was?">
+                <ul>
+                    <li>
+                        Ihr eigenes Konto sehen Sie unter{' '}
+                        <a href="/konto">Mein Konto</a>.
+                    </li>
+                    <li>
+                        Die Administration Ihrer Schule sieht Name, E-Mail,
+                        Rolle und ob ein Passkey besteht. Bezeichnung und
+                        Nutzung Ihrer Passkeys sieht sie nicht.
+                    </li>
+                    <li>
+                        Wer den Server betreibt, hat technisch Zugang zur
+                        Datenbank.
+                    </li>
+                </ul>
+                <p>
+                    EduKSX-Shop gibt keine Daten an andere Stellen weiter und
+                    nutzt keine fremden Dienste.
+                </p>
+            </InfoSection>
+            <InfoSection id="dauer" title="Wie lange?">
+                <ul>
+                    <li>
+                        Konto und Passkeys: bis die Schule das Konto löscht. Die
+                        Frist nach einem Austritt legt die Schule noch fest.
+                    </li>
+                    <li>
+                        Einrichtungslink: höchstens {activationHours} Stunden.
+                    </li>
+                    <li>
+                        Protokoll der Anmeldungen: {securityLogDays} Tage.
+                        Einträge zu Änderungen an Konten: {accountLogYears}{' '}
+                        Jahre.
+                    </li>
+                </ul>
+            </InfoSection>
+            <InfoSection id="geraet" title="Was liegt auf meinem Gerät?">
+                <p>
+                    Ihr Passkey, zwei technisch nötige Cookies für Sitzung und
+                    Schutz der Formulare sowie Ihre Wahl zur Darstellung, zum
+                    Beispiel hell oder dunkel. EduKSX-Shop misst keine Besuche
+                    und lädt nichts von fremden Servern.
+                </p>
+            </InfoSection>
+            <InfoSection id="rechte" title="Ihre Rechte">
+                <p>
+                    Es gilt das Gesetz über die Information und den Datenschutz
+                    des Kantons Zürich (IDG). Auskunft, Berichtigung und
+                    Löschung verlangen Sie bei der Schule. Aufsicht hat die
+                    Datenschutzbeauftragte des Kantons Zürich.
+                </p>
+            </InfoSection>
+        </InfoLayout>
+    );
+}
