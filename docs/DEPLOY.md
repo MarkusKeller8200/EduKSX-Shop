@@ -84,15 +84,18 @@ Scheitert `vorbereiten`, starten die anderen Rollen nicht. Den Grund zeigt `dock
 set -o pipefail; umask 077; export GPG_TTY=$(tty)
 mkdir -p ~/shop-sicherungen
 DATEI=~/shop-sicherungen/shop-$(date +%F-%H%M%S).dump.gpg
-docker compose exec -T postgres pg_dump -U shop -Fc shop \
-  | gpg --symmetric --cipher-algo AES256 --no-symkey-cache --output "$DATEI" \
-  && echo "Gesichert: $DATEI" \
-  && find ~/shop-sicherungen -name '*.dump.gpg' -mtime +29 -delete \
-  || { rm -f "$DATEI"; echo "FEHLER: keine Sicherung" >&2; }
+if docker compose exec -T postgres pg_dump -U shop -Fc shop \
+  | gpg --symmetric --cipher-algo AES256 --no-symkey-cache --output "$DATEI"; then
+  echo "Gesichert: $DATEI"
+  find ~/shop-sicherungen -name '*.dump.gpg' -mtime +29 -delete
+else
+  rm -f "$DATEI"; echo "FEHLER: keine Sicherung" >&2
+fi
 ```
 
-Nach einer gelungenen Sicherung löscht der Befehl jene, die älter als 30 Tage sind. `gpg` fragt nach einer Passphrase; sie gehört in den Passwortmanager, nicht auf den Server. Die Datenbank liegt so nie
-unverschlüsselt auf der Platte. Sicherungen enthalten Personendaten: ausserhalb des Ordners mit dem Quellcode und in der
+Nach einer gelungenen Sicherung löscht der Befehl jene, die älter als 30 Tage sind. Wer seltener sichert
+oder einen Fehler sieht, löscht alte Sicherungen von Hand. `gpg` fragt nach einer Passphrase; sie gehört in den
+Passwortmanager, nicht auf den Server. Die Sicherung liegt so nie unverschlüsselt auf der Platte. Sicherungen enthalten Personendaten: ausserhalb des Ordners mit dem Quellcode und in der
 Schweiz aufbewahren, höchstens 30 Tage. Eine unverschlüsselte `shop.dump` aus einer früheren Anleitung bitte löschen.
 
 ### Zurückspielen
@@ -109,17 +112,48 @@ gpg --decrypt --no-symkey-cache ~/shop-sicherungen/<Datei>.dump.gpg \
 ```
 
 Nur nach «Vollständig zurückgespielt» weiter, sonst
-`docker compose exec -T postgres dropdb -U shop shop_neu` und von vorne beginnen:
+`docker compose exec -T postgres dropdb -U shop shop_neu` und von vorne beginnen.
+
+Was nach der Sicherung geändert wurde, wäre wieder wie vorher, auch ein Passkey auf einem verlorenen Gerät. Darum die
+Konten vor dem Tausch vergleichen; `<` steht vor dem Stand der Sicherung, `>` vor dem heutigen:
+
+```bash
+docker compose stop web worker scheduler
+konten() { docker compose exec -T postgres psql -U shop -d "$1" -v ON_ERROR_STOP=1 -Atc \
+  "SELECT u.email, u.role, u.disabled_at IS NOT NULL AS gesperrt, md5(concat(u.password, '|', u.recovery_codes)) AS geheim,
+     (SELECT string_agg(p.id::text, ' ' ORDER BY p.id) FROM auth_passkeys p WHERE p.account_id = u.id::text) AS passkeys
+   FROM users u ORDER BY u.email" || echo "FEHLER: $1 nicht lesbar"; }
+diff <(konten shop_neu) <(konten shop) && echo "Konten sind gleich"
+```
+
+Jedem Konto mit einem Unterschied vor dem Tausch Passkeys und Codes entziehen. Lässt sich die bisherige Datenbank nicht
+mehr lesen, gilt das für alle Konten, die seit der Sicherung geändert worden sein könnten:
+
+```bash
+docker compose exec -T postgres psql -U shop -d shop_neu -v ON_ERROR_STOP=1 --single-transaction \
+  -c "DELETE FROM auth_passkeys WHERE account_id IN (SELECT id::text FROM users WHERE email IN ('<E-Mail>'))" \
+  -c "UPDATE users SET recovery_codes = NULL WHERE email IN ('<E-Mail>')"
+```
+
+Nach dem Tausch richten diese Personen den Zugang mit `shop:zugang-wiederherstellen <E-Mail> --zuruecksetzen` neu ein.
+Gesperrte und gelöschte Konten sowie geänderte Rollen stellt die Administration danach wieder richtig.
+
+Dann tauschen:
 
 ```bash
 docker compose stop web worker scheduler \
-  && docker compose exec -T postgres dropdb -U shop --maintenance-db=postgres --force shop \
-  && docker compose exec -T postgres psql -U shop -d postgres -c 'ALTER DATABASE shop_neu RENAME TO shop' \
-  && docker compose up --detach \
-  || echo "FEHLER: nicht getauscht, Shop bleibt angehalten" >&2
+  && docker compose exec -T postgres psql -U shop -d shop_neu -v ON_ERROR_STOP=1 \
+       -c 'TRUNCATE sessions, account_setups, cache, cache_locks' \
+  && docker compose exec -T postgres psql -U shop -d postgres -v ON_ERROR_STOP=1 --single-transaction \
+       -c 'ALTER DATABASE shop RENAME TO shop_alt' -c 'ALTER DATABASE shop_neu RENAME TO shop' \
+  && echo "Getauscht" || echo "FEHLER: nicht getauscht, die bisherige Datenbank ist noch da" >&2
+docker compose up --detach
 ```
 
-Konten, die nach der Sicherung gesperrt oder gelöscht wurden, sind danach wieder offen. Bitte einzeln prüfen.
+Alte Sitzungen und Einrichtungslinks leert der erste Befehl. Die bisherige Datenbank heisst danach `shop_alt`. Weitere
+Daten, die nach der Sicherung gelöscht wurden, löschen Sie nochmals. Erst wenn alles geprüft ist, `shop_alt` löschen, denn
+auch sie enthält Personendaten: `docker compose exec -T postgres dropdb -U shop shop_alt`. Ein `shop_alt` von früher
+verhindert den nächsten Tausch.
 
 ## 3. Störungen
 

@@ -31,6 +31,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - `shop:konto-anlegen` gibt für ein Konto mit Passwort keinen neuen Link mehr aus; dafür gibt es `shop:zugang-wiederherstellen` mit zweitem Nachweis.
 - Ein unterbrochener Aktivierungslink verlangt das bereits gesetzte Passwort; der Link allein genügt dann nicht mehr.
 - Sperren zieht einen offenen Einrichtungslink zurück. Abgelaufene Sitzungen und Zähler löscht der Zeitplan stündlich.
+- `docs/DEPLOY.md` tauscht beim Zurückspielen erst nach dem Vergleich der Konten und behält die bisherige Datenbank bis zur Kontrolle.
 - Sicherungen der Datenbank gelangen nicht mehr in das Image; `docs/DEPLOY.md` sichert neu verschlüsselt und ausserhalb des Quellcodes.
 - Datenschutzerklärung und Hilfe nennen den Abgleich von Passkeys über Apple, Google oder Microsoft.
 
