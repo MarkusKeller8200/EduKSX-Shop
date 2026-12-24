@@ -4,6 +4,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetOrganization;
 use App\Http\Pages\ErrorPage;
 use EduKSX\Core\Auth\PasskeyFailed;
+use EduKSX\Core\Eloquent\StaleModel;
 use EduKSX\Core\Http\Middleware\SessionTimeout;
 use EduKSX\Core\Http\Problem;
 use Illuminate\Foundation\Application;
@@ -56,5 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return $request->header('X-Inertia') ? back()->withErrors(['passkey' => $message]) : new JsonResponse(['message' => $message], 422, ['Cache-Control' => 'no-store']);
         });
         Problem::register($exceptions);
+        $exceptions->dontReport(StaleModel::class);
+        $exceptions->render(fn (StaleModel $e, Request $request): RedirectResponse => back()->withErrors(['lock_version' => 'Jemand anderes hat diesen Eintrag inzwischen geändert. Bitte schliessen, nochmals öffnen und erneut ändern.']));
         $exceptions->respond(ErrorPage::respond(...));
     })->create();

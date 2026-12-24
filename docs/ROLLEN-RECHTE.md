@@ -11,6 +11,8 @@
 | `administration.access` | Administration der eigenen Organisation öffnen | `shop:administration.admin` | privileged |  |  | ✓ | ✓ |
 | `own_account.read` | Eigenes Konto und eigene Passkeys lesen | `shop:own_account.read` | normal | ✓ | ✓ | ✓ | ✓ |
 | `own_account.write` | Eigene Passkeys, Wiederherstellungscodes und eigenes Passwort ändern | `shop:own_account.write` | normal | ✓ | ✓ | ✓ | ✓ |
+| `products.read` | Katalog lesen | `shop:products.read` | normal | ✓ | ✓ | ✓ | ✓ |
+| `products.write` | Katalog, Kategorien, Lieferanten und MWST-Sätze pflegen | `shop:products.write` | normal |  | ✓ | ✓ | ✓ |
 | `system.write` | Angaben der Instanz ändern, z. B. das Impressum | `shop:system.admin` | privileged |  |  | ✓ | ✓ |
 
 Schutzklassen: `normal`; `privileged` verlangt den zweiten Faktor; `system` nur Super-Admin.

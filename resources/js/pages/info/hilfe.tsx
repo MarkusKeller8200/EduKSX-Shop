@@ -18,6 +18,8 @@ const SECTIONS = [
     ['einrichten', 'Zugang einrichten'],
     ['anmelden', 'Anmelden'],
     ['konto', 'Mein Konto'],
+    ['katalog', 'Katalog'],
+    ['einkauf', 'Einkauf'],
     ['verloren', 'Gerät verloren'],
     ['administration', 'Administration'],
     ['probleme', 'Wenn etwas nicht klappt'],
@@ -105,6 +107,54 @@ export default function HelpPage() {
                     name="konto"
                     alt="Seite Mein Konto mit einem eingerichteten Passkey"
                 />
+            </InfoSection>
+            <InfoSection id="katalog" title="Katalog">
+                <p>
+                    Im <a href="/katalog">Katalog</a> sehen Sie, was Ihre Schule
+                    beschafft. Alle Preise sind inkl. MWST.
+                </p>
+                <ol>
+                    <li>Schreiben Sie ein Wort ins Feld «Suche».</li>
+                    <li>Klicken Sie auf «Suchen».</li>
+                    <li>
+                        Wählen Sie bei Bedarf eine Kategorie, eine Art oder
+                        einen Lieferanten.
+                    </li>
+                </ol>
+                <p>Bestellen können Sie hier noch nicht.</p>
+            </InfoSection>
+            <InfoSection id="einkauf" title="Einkauf">
+                <p>
+                    Dieser Teil ist für Personen, die den Katalog pflegen. Das
+                    sind die Rollen Bearbeiten und Administration.
+                </p>
+                <ul>
+                    <li>
+                        <a href="/einkauf/artikel">Artikel</a>: anlegen und
+                        ändern. Entfernen Sie den Haken bei «Aktiv», dann
+                        verschwindet der Artikel aus dem Katalog.
+                    </li>
+                    <li>
+                        <a href="/einkauf/kategorien">Kategorien</a> und{' '}
+                        <a href="/einkauf/lieferanten">Lieferanten</a>: Jeder
+                        Artikel braucht beides.
+                    </li>
+                    <li>
+                        <a href="/einkauf/mwst">MWST-Sätze</a>: Ändert der Bund
+                        einen Satz, legen Sie einen neuen mit Datum an.
+                    </li>
+                    <li>
+                        <a href="/einkauf/import">Import</a>: viele Artikel aus
+                        einer CSV- oder Excel-Datei übernehmen. Sie sehen
+                        zuerst, was neu, geändert oder fehlerhaft ist. Erst mit
+                        «übernehmen» wird gespeichert.
+                    </li>
+                </ul>
+                <p>
+                    Schreiben Sie keine Namen von Personen in den Katalog. Bei
+                    der E-Mail eines Lieferanten gehört die allgemeine Adresse
+                    der Firma hinein.
+                </p>
             </InfoSection>
             <InfoSection id="verloren" title="Gerät verloren">
                 <ol>

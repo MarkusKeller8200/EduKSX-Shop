@@ -37,13 +37,13 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 
 | Tabelle | Inhalt | Höchste Datenklasse | Stufe Kanton Zürich |
 | --- | --- | --- | --- |
-| `organizations` | Schule | intern | intern |
+| `organizations` | Schule | personenbezogen | intern |
 | `users` | Konto | geheim | vertraulich |
 | `account_setups` | Einrichtungslink | geheim | vertraulich |
 | `auth_passkeys` | Passkey eines Kontos zur Anmeldung und als zweiter Faktor | personenbezogen | intern |
 | `sessions` | Sitzung mit IP-Adresse und Browser | personenbezogen | intern |
 
-### Änderungen an Konten und an der Schule nachvollziehen (`history`)
+### Änderungen an Konten, an der Schule und am Katalog nachvollziehen (`history`)
 
 | Angabe | Inhalt |
 | --- | --- |
@@ -76,6 +76,24 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 | `security_hold_entries` | Eintrag unter einem Halt | intern | intern |
 | `security_hold_requests` | Antrag auf einen Halt im Sicherheitsprotokoll | personenbezogen | intern |
 | `security_target_ends` | Ende eines Ziels im Sicherheitsprotokoll | intern | intern |
+
+### Katalog führen, aus dem Mitarbeitende Hard- und Software für die Schule wählen (`catalog`)
+
+| Angabe | Inhalt |
+| --- | --- |
+| Grundlage | Aufgabe der Schule: Material beschaffen; genaue Bestimmung ZU PRÜFEN |
+| Geltungsbereich | Organisation |
+| Betroffene | keine vorgesehen; Mitarbeitende des Einkaufs nur als Person, die angelegt oder geändert hat |
+| Empfänger | alle mit einem Konto der Schule: aktive Artikel mit Lieferant und Preis; Einkauf auch Kundennummer und E-Mail der Lieferanten |
+| Löschfrist | solange in Gebrauch, danach inaktiv; Löschen folgt mit #27 |
+| Vorgänge | anzeigen, suchen, anlegen, ändern, aus einer Datei übernehmen |
+
+| Tabelle | Inhalt | Höchste Datenklasse | Stufe Kanton Zürich |
+| --- | --- | --- | --- |
+| `suppliers` | Lieferant | personenbezogen | intern |
+| `product_categories` | Kategorie | personenbezogen | intern |
+| `vat_rates` | MWST-Satz | personenbezogen | intern |
+| `products` | Artikel | personenbezogen | intern |
 
 ### Angaben der Instanz, zum Beispiel das Impressum (`settings`)
 

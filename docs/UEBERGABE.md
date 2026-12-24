@@ -22,7 +22,9 @@ danach wird er geschlossen.
 | #1 Abgleich mit EduKSX-Architektur 0.4.0: Grundgerüst nach Modulvorlage planen                                   | Offen     |
 | Steckbrief `docs/PROJEKTSTART.md` mit Grundgerüst bestätigt (24.12.2026)                                         | Erledigt  |
 | #7 Konzept shop `docs/KONZEPT-SHOP.md`: SH1–SH5 entschieden, zwei Punkte in EduKSX-Architektur offen (Kapitel 9) | In Arbeit |
-| #21–#27 Umsetzung des Konzepts shop, je Schritt ein Issue mit `triage`                                           | Offen     |
+| #21 Katalog mit Import: freigegeben und umgesetzt, Pull Request                                                  | Im Test   |
+| #23 Budgets, Schulhäuser, Zuständigkeiten: freigegeben, folgt nach #21                                           | Offen     |
+| #22, #24–#27 Umsetzung des Konzepts shop, je Schritt ein Issue mit `triage`                                      | Offen     |
 | #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Abnahme offen                                | In Arbeit |
 | Ruleset: Pflichtprüfung «pruefungen» durch «ci» ersetzt, alten Workflow gelöscht (24.12.2026)                    | Erledigt  |
 | Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)                        | Erledigt  |
@@ -44,6 +46,7 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 - Ändert ein Recht, `php artisan eduksx:rollen-rechte` ausführen. Neue Tabellen mit `organization_id` erhalten `BelongsToOrganization` und einen Eintrag in `App\Data\ShopTables`.
 - Neue Tabelle: Zweck in `App\Data\Purposes`, Felder in `App\Data\PersonalExport`, dann `php artisan shop:datenschutz-verzeichnis`; sonst scheitert `PrivacyTest`. Was die Administration nicht sehen darf, gehört in `SELF_ONLY`.
 - Neue Seite: Eintrag in `resources/js/lib/nav.tsx` (Menü, `INFO_PAGES` oder `HIDDEN_PAGES`), sonst scheitert `SitemapTest`. Ändert eine Funktion die Bearbeitung von Personendaten, im selben Pull Request `pages/info/datenschutz.tsx` anpassen; bei jedem Release `lib/release-notes.ts` ergänzen.
+- Formulare: `components/form-dialog.tsx` schickt `lock_version` mit; Meldungen der Regeln stehen in `lang/de/validation.php` (neue Regel: Text ergänzen).
 - Image bauen und starten: `docs/DEPLOY.md`. Die Container führen kein Zugriffsprotokoll, weil Einrichtungslinks in der Adresse stehen.
 - Bilder der Hilfe: `scripts/hilfe-bilder.mjs`, nur mit erfundenen Konten.
 - Passkeys gelten nur für die Adresse aus `APP_URL`; lokal `http://localhost:8000`, nicht `127.0.0.1`.
@@ -66,7 +69,8 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
 - Entwurf `docs/KONZEPT-SHOP.md` (#7): Ablauf, Freigaben, Budget, Rollen, Datenmodell, Fristen, Schritte der Umsetzung.
 - SH1 bis SH5 entschieden, Issues #21 bis #27 angelegt.
-- Offen: Freigabe der Issues; Entscheide in EduKSX-Architektur zu Lehrmitteln (#22) und Historie (#27).
+- #21 und #23 freigegeben (Kachel, 24.12.2026); #21 Katalog mit Import umgesetzt.
+- Offen: Entscheide in EduKSX-Architektur zu Lehrmitteln (#22) und Historie (#27).
 
 ### Sitzung 2026-12-24 (13:52–) – Blueprint anwenden
 

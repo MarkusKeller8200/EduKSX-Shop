@@ -1,10 +1,16 @@
 import type { NavGroup, NavLink } from '@eduksx/ui';
 import {
+    ClipboardList,
+    FileUp,
     Gauge,
     House,
     KeyRound,
-    ShoppingCart,
+    Package,
+    Percent,
     Settings2,
+    ShoppingCart,
+    Tags,
+    Truck,
     Users,
     Wrench,
 } from '@eduksx/ui/lucide';
@@ -22,9 +28,40 @@ export function navGroups(can: Can): NavGroup[] {
             icon: <ShoppingCart />,
             items: [
                 link('start', 'Startseite', '/', <House />),
+                can['products.read'] &&
+                    link('katalog', 'Katalog', '/katalog', <Package />),
                 can['own_account.read'] &&
                     link('konto', 'Mein Konto', '/konto', <KeyRound />),
             ],
+        },
+        {
+            id: 'einkauf',
+            label: 'Einkauf',
+            icon: <ClipboardList />,
+            items: can['products.write']
+                ? [
+                      link(
+                          'artikel',
+                          'Artikel',
+                          '/einkauf/artikel',
+                          <Package />,
+                      ),
+                      link(
+                          'kategorien',
+                          'Kategorien',
+                          '/einkauf/kategorien',
+                          <Tags />,
+                      ),
+                      link(
+                          'lieferanten',
+                          'Lieferanten',
+                          '/einkauf/lieferanten',
+                          <Truck />,
+                      ),
+                      link('mwst', 'MWST-Sätze', '/einkauf/mwst', <Percent />),
+                      link('import', 'Import', '/einkauf/import', <FileUp />),
+                  ]
+                : [],
         },
         {
             id: 'admin',
