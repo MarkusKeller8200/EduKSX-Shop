@@ -83,14 +83,15 @@ Scheitert `vorbereiten`, starten die anderen Rollen nicht. Den Grund zeigt `dock
 ```bash
 set -o pipefail; umask 077; export GPG_TTY=$(tty)
 mkdir -p ~/shop-sicherungen
-DATEI=~/shop-sicherungen/shop-$(date +%F-%H%M).dump.gpg
+DATEI=~/shop-sicherungen/shop-$(date +%F-%H%M%S).dump.gpg
 docker compose exec -T postgres pg_dump -U shop -Fc shop \
   | gpg --symmetric --cipher-algo AES256 --no-symkey-cache --output "$DATEI" \
-  && echo "Gesichert: $DATEI" || { rm -f "$DATEI"; echo "FEHLER: keine Sicherung" >&2; }
-find ~/shop-sicherungen -name '*.dump.gpg' -mtime +29 -delete   # älter als 30 Tage
+  && echo "Gesichert: $DATEI" \
+  && find ~/shop-sicherungen -name '*.dump.gpg' -mtime +29 -delete \
+  || { rm -f "$DATEI"; echo "FEHLER: keine Sicherung" >&2; }
 ```
 
-`gpg` fragt nach einer Passphrase; sie gehört in den Passwortmanager, nicht auf den Server. Die Datenbank liegt so nie
+Nach einer gelungenen Sicherung löscht der Befehl jene, die älter als 30 Tage sind. `gpg` fragt nach einer Passphrase; sie gehört in den Passwortmanager, nicht auf den Server. Die Datenbank liegt so nie
 unverschlüsselt auf der Platte. Sicherungen enthalten Personendaten: ausserhalb des Ordners mit dem Quellcode und in der
 Schweiz aufbewahren, höchstens 30 Tage. Eine unverschlüsselte `shop.dump` aus einer früheren Anleitung bitte löschen.
 
@@ -107,13 +108,15 @@ gpg --decrypt --no-symkey-cache ~/shop-sicherungen/<Datei>.dump.gpg \
   && echo "Vollständig zurückgespielt"
 ```
 
-Nur nach «Vollständig zurückgespielt» weiter, sonst `shop_neu` mit `dropdb` löschen:
+Nur nach «Vollständig zurückgespielt» weiter, sonst
+`docker compose exec -T postgres dropdb -U shop shop_neu` und von vorne beginnen:
 
 ```bash
-docker compose stop web worker scheduler
-docker compose exec -T postgres dropdb -U shop --force shop
-docker compose exec -T postgres psql -U shop -d postgres -c 'ALTER DATABASE shop_neu RENAME TO shop'
-docker compose up --detach
+docker compose stop web worker scheduler \
+  && docker compose exec -T postgres dropdb -U shop --maintenance-db=postgres --force shop \
+  && docker compose exec -T postgres psql -U shop -d postgres -c 'ALTER DATABASE shop_neu RENAME TO shop' \
+  && docker compose up --detach \
+  || echo "FEHLER: nicht getauscht, Shop bleibt angehalten" >&2
 ```
 
 Konten, die nach der Sicherung gesperrt oder gelöscht wurden, sind danach wieder offen. Bitte einzeln prüfen.

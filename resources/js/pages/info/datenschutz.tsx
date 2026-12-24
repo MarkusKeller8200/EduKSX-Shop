@@ -116,10 +116,11 @@ export default function PrivacyPage({
                         Stunden nach der letzten Nutzung.
                     </li>
                     <li>
-                        Protokoll der Anmeldungen und der Änderungen an
-                        Passkeys, Codes und Passwort: {securityLogDays} Tage.
-                        Einträge zu Änderungen an Konten, zu Einrichtungslinks
-                        und zu Auskünften: {accountLogYears} Jahre.
+                        Protokoll der An- und Abmeldungen, Bestätigungen und
+                        Änderungen an Passkeys, Codes und Passwort:{' '}
+                        {securityLogDays} Tage. Einträge zu Änderungen an
+                        Konten, zu Einrichtungslinks und zu Auskünften:{' '}
+                        {accountLogYears} Jahre.
                     </li>
                     <li>
                         Verlauf der Änderungen an Ihrem Konto: so lange wie das

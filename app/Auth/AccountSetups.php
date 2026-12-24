@@ -115,9 +115,14 @@ final class AccountSetups
 
     public static function setPassword(Request $request, string $password): void
     {
-        $user = self::current($request)['user'];
-        $user->update(['password' => $password]);
-        self::log('password.reset', $user);
+        $id = self::current($request)['user']->id;
+        DB::transaction(function () use ($id, $password): void {
+            // zwei gleichzeitige Anfragen: Nur die erste darf das Passwort setzen
+            $user = User::query()->withoutGlobalScope('organization')->lockForUpdate()->findOrFail($id);
+            abort_if($user->password !== null, 403);
+            $user->update(['password' => $password]);
+            self::log('password.reset', $user);
+        });
         $request->session()->put(self::SESSION.'.password', true);
     }
 

@@ -3,6 +3,7 @@
 .claude
 .env
 **/.env
+**/.env.*
 node_modules
 vendor
 public/build
@@ -10,6 +11,7 @@ public/hot
 storage/app/*
 storage/logs/*
 storage/inertia-devtools
+storage/pail
 storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/views/*
