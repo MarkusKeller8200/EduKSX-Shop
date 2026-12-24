@@ -1,0 +1,140 @@
+name: ci
+
+# Prüfungen des Shops: PHP 8.5, Node 26 und PostgreSQL 18 (KONZEPT-STACK ST2, ST6, ST7), dann composer ci:check. Ersetzt den
+# Workflow «pruefungen» des Blueprints, weil die Runner kein PHP 8.5 mitbringen ([ci] aktiv = false in
+# .github/blueprint.toml). Der Workflow läuft immer (kein paths-ignore, docs/GITHUB-ABLAUF.md §6): «ci» ist Pflichtprüfung
+# des Rulesets, und ein ausbleibender Lauf würde den Merge blockieren. Bei reinen Doku-Änderungen überspringt der Job
+# «aenderungen» die Prüfung; übersprungene Jobs gelten als bestanden. «Run workflow» prüft immer alles.
+# Push nur auf main, Branches prüft der Pull Request; ein neuer Push bricht den laufenden PR-Lauf ab, auf main nie.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Nur Dokumentation geändert? Gleiche Regeln wie der Workflow «pruefungen» des Blueprints (ci_plan.py).
+  aenderungen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      nur_doku: ${{ steps.p.outputs.nur_doku }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: p
+        name: Nur Dokumentation geändert?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALLES: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          sys.path.insert(0, ".github/blueprint")
+          import ci_plan
+          cfg, ev = ci_plan.release.config(), ci_plan.event()
+          nur = (os.environ["ALLES"] != "true" and cfg.get("ci", {}).get("nur_doku_ueberspringen", True)
+                 and ci_plan.only_docs(ci_plan.changed_files(ev), ci_plan.doc_patterns(cfg, "ci")))
+          if nur:
+              print("::notice title=ci übersprungen::nur Dokumentation geändert")
+          ci_plan.write_outputs({"nur_doku": "true" if nur else "false"})
+          PY
+
+  ci:
+    needs: aenderungen
+    # !cancelled(): scheitert «aenderungen», läuft die Prüfung trotzdem (kein stilles Überspringen)
+    if: ${{ !cancelled() && needs.aenderungen.outputs.nur_doku != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: shop
+          POSTGRES_PASSWORD: shop # nur im Lauf der CI
+          POSTGRES_DB: shop
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U shop" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # Tags für Version und Release-Prüfung
+
+      - name: PHP 8.5
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql
+          tools: composer:v2
+          coverage: none
+
+      - name: Node 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - name: Zwischenspeicher Composer und npm
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/composer
+            ~/.npm
+          key: deps-${{ runner.os }}-${{ hashFiles('composer.lock', 'package-lock.json') }}
+          restore-keys: |
+            deps-${{ runner.os }}-
+
+      - name: Testdatenbank anlegen
+        run: psql -h 127.0.0.1 -U shop -d shop -c 'CREATE DATABASE shop_test'
+        env:
+          PGPASSWORD: shop
+
+      - name: Anwendung einrichten
+        run: composer setup
+
+      - name: Bekannte Lücken in Abhängigkeiten
+        # scheitert ab Stufe «hoch»; begründete Ausnahmen in composer.json (config.audit.ignore) dokumentieren
+        run: |
+          composer audit --no-dev --ignore-severity=low --ignore-severity=medium --abandoned=report
+          npm audit --omit=dev --audit-level=high
+
+      - name: Version und CHANGELOG prüfen
+        run: python3 .github/blueprint/release.py check
+
+      - name: composer ci:check
+        run: composer ci:check
+
+  core-version:
+    # Hinweis, keine Sperre (EduKSX-Core #173): gesperrte Version von eduksx/core mit dem neuesten Core-Tag vergleichen. Das Update
+    # kommt als Pull Request von Dependabot (.github/dependabot.yml) und wird mit dessen Merge übernommen.
+    name: core-version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Core-Version vergleichen
+        run: |
+          gesperrt=$(php -r '$l = json_decode(file_get_contents("composer.lock"), true); foreach ($l["packages"] ?? [] as $p) { if ($p["name"] === "eduksx/core") { echo ltrim($p["version"], "v"); } }')
+          neueste=$(git ls-remote --tags --refs https://github.com/MarkusKeller8200/EduKSX-Core 'v*' | sed 's#.*refs/tags/v##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)
+          echo "eduksx/core gesperrt: ${gesperrt:-unbekannt}, neueste: ${neueste:-unbekannt}"
+          if [ -n "$gesperrt" ] && [ -n "$neueste" ] && [ "$gesperrt" != "$neueste" ] && [ "$(printf '%s\n%s\n' "$gesperrt" "$neueste" | sort -V | tail -1)" = "$neueste" ]; then
+            echo "::warning title=Core veraltet::eduksx/core $gesperrt ist gesperrt, neueste Version ist $neueste. Das Update kommt als Pull Request von Dependabot."
+          fi

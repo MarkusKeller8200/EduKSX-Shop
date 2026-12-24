@@ -28,7 +28,7 @@ pruefbefehl = "composer ci:check"
 # Zusätzliche Punkte für die Checkliste der PR-Vorlage, z. B. ["Nur erfundene Testdaten"]
 pr_checkliste = []
 # Abschnitt «Entwicklungsumgebung» in CONTRIBUTING.md (Markdown), leer = kein Abschnitt
-entwicklung = ""
+entwicklung = "PHP 8.5, Node 26 und PostgreSQL 18 mit den Datenbanken `shop` und `shop_test`; einrichten mit `composer setup`, starten mit `composer dev` (siehe README)."
 # Abschnitt «Grundsätze» in SECURITY.md, z. B. ["Zugangsdaten nur verschlüsselt speichern"]
 sicherheit_grundsaetze = ["Personendaten nur so weit wie nötig bearbeiten (Datensparsamkeit); Testdaten immer erfunden", "Personendaten nach IDG (Kanton Zürich) bearbeiten (Zweckbindung, Verhältnismässigkeit, Informationssicherheit)", "Zugangsdaten, Tokens und Schlüssel nie im Repository; nur verschlüsselt bzw. im Schlüsselbund speichern"]
 # Zusätzlicher Link bei «Neues Issue» (z. B. Doku-Ordner), leer = keiner
@@ -77,7 +77,7 @@ web_commit_signoff = "auto"       # Sign-off bei Commits im Browser (DCO); auto:
 secret_scanning = "auto"          # Secret Scanning + Push-Schutz; auto: öffentlich an (privat kostenpflichtig)
 branch_schutz = true              # Rulesets: Standard-Branch nicht löschen/force-pushen, Versions-Tags v* unveränderlich
 branch_schutz_ohne = ""            # Pflicht-Begründung, wenn branch_schutz = false (sonst Konformität «nicht bestanden»)
-pflicht_pruefungen = ["pruefungen"] # Status-Checks vor dem Merge (Job-Namen, z. B. ["pruefungen"]); start.py: team/öffentlich → ["pruefungen"]
+pflicht_pruefungen = ["ci"] # Status-Checks vor dem Merge (Job-Namen, z. B. ["pruefungen"]); start.py: team/öffentlich → ["pruefungen"]
 lineare_historie = "auto"         # keine Merge-Commits auf dem Standard-Branch; auto: öffentlich an
 
 [sponsoring]
@@ -153,7 +153,7 @@ release_titel = "{kurz} {version}"
 # Workflows (Namen), die für den Release-Commit grün sein müssen, z. B. ["pruefungen"] oder ["pruefungen", "installer"].
 # Leer = Release ohne Prüfung – das ist nur mit Begründung in «ohne_pruefung» eine gewollte Ausnahme; sonst warnen
 # release.py und apply.py (start.py trägt «pruefungen» ein).
-release_nach = ["pruefungen"]
+release_nach = ["ci"]
 ohne_pruefung = ""                # Begründung für ein Release ohne Prüfung, z. B. "reines Doku-Repository"
 # Workflows (Name oder Datei), die nach einem neuen Release starten sollen, z. B. ["paket"] für ein npm-Paket am
 # Release. Sie brauchen «workflow_dispatch» mit der Eingabe «tag» (z. B. v0.2.0). Nötig, weil ein Release, das
@@ -205,9 +205,9 @@ timeout_minuten = 60
 [ci]
 # Workflow «pruefungen»: Prüfbefehl auf allen Zielsystemen, Fehler als Anmerkungen. Als Pflichtprüfung bzw. für
 # release_nach den Namen «pruefungen» verwenden.
-aktiv = true
-befehl = "python3 .github/blueprint/release.py check"  # Übergang bis zum Laravel-Grundgerüst; danach leer (= composer ci:check)
-vorbereiten = ""                  # mit dem Grundgerüst: "composer install --no-interaction --no-progress && npm ci"
+aktiv = false                     # eigener Workflow .github/workflows/ci.yml: PHP 8.5, Node 26 und PostgreSQL 18
+befehl = ""                       # leer = projekt.pruefbefehl (composer ci:check)
+vorbereiten = ""
 betriebssysteme = "auto"          # auto: web → ubuntu; desktop → windows + macos; beides → alle drei
 betriebssysteme_beta = []         # bei Vorabversionen nur diese, z. B. ["windows-latest"]; leer = wie oben
 # Sprachversionen (leer = nicht einrichten; Listen ergeben eine Matrix, z. B. python = ["3.12", "3.13"]).
