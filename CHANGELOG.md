@@ -17,12 +17,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Befehle `shop:einrichten`, `shop:konto-anlegen` und `shop:zugang-wiederherstellen`.
 - Oberfläche mit Seitenleiste, Suche nach Seiten und Fusszeile (#8, Schritt 4). Dazu die Seiten Hilfe, Datenschutz, Rechtliches, Impressum, KI-Hinweise, «Das ist neu», Für Entwickler, API-Beschreibung und Sitemap, alle ohne Anmeldung lesbar.
 - Administration unter `/admin` mit dem Recht `administration.access`: Übersicht nur mit Zahlen, Benutzer und System. Unter System pflegt die Schule die Angaben für das Impressum.
+- Image für den Betrieb mit den Rollen `web`, `worker`, `scheduler` und `vorbereiten`, nie als root (#8, Schritt 5). `docker/compose.lokal.yaml` startet den Shop zum Ausprobieren, `docker/compose.yaml` auf einem Server; Anleitung in `docs/DEPLOY.md`.
 - `robots.txt` und `sitemap.xml`: Suchmaschinen sehen nur öffentliche Seiten und nur in der Produktion.
 
 ### Betrieb
 
 - Schutzbedarf im Projekt durchgehend «vertraulich».
 - Neuer Job «barrierefreiheit» in der CI: axe-core prüft alle Seiten hell und dunkel, auf Handy und Bildschirm.
+- Neuer Job «image» in der CI: baut das Image und startet alle Rollen. Dependabot verfolgt neu auch die Basis-Images.
 - Neue Einstellungen `APP_STUFE`, `APP_VERSION`, `SHOP_BUILD`, `SHOP_ISSUES_URL`, `SHOP_PAGES_URL` und `SHOP_SPONSOR_URL` für die Fusszeile.
 
 - Der Steckbrief nennt neu die Stufe «vertraulich», weil das Modul Passwort-Hashes und Codes speichert (Datenschutz-Konzept DZ1).

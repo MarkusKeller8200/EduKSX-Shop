@@ -18,6 +18,10 @@
 Thumbs.db
 __pycache__/
 
+# Werte und Geheimnisse des Servers
+/docker/.env
+/docker/secrets
+
 # Lokale Datenbanken und Sicherungen nie einchecken
 *.sqlite
 *.dump

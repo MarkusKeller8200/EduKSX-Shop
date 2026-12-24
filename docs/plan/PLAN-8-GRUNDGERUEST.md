@@ -35,8 +35,8 @@ Je Schritt ein eigener Pull Request.
 | 1   | Laravel mit `eduksx/core`, Inertia, React und `@eduksx/ui`; `composer ci:check`; CI mit PostgreSQL; in `.github/blueprint.toml` auf die eigene CI umstellen | Erledigt |
 | 2   | Steckbrief (`config/eduksx.php`, `/.well-known/eduksx-module.json`), `/up`, `/health`, OpenAPI-Gerüst `openapi/shop-v1.json`, Spectral, Konformitätstest    | Erledigt |
 | 3   | Organisation, Konten, Anmeldung mit Passkey, Rollen und Rechte, `docs/ROLLEN-RECHTE.md` aus dem Code, Mandantentest mit zwei Organisationen                 | Erledigt |
-| 4   | Oberfläche: Seitenleiste, `/sitemap`, Pflichtseiten in der Fusszeile (MV8), Administration unter `/admin`, Tests der Barrierefreiheit                       | Im Test  |
-| 5   | Dockerfile, Compose-Datei zum lokalen Testen, `docs/DEPLOY.md`                                                                                              | Offen    |
+| 4   | Oberfläche: Seitenleiste, `/sitemap`, Pflichtseiten in der Fusszeile (MV8), Administration unter `/admin`, Tests der Barrierefreiheit                       | Erledigt |
+| 5   | Dockerfile, Compose-Datei zum lokalen Testen, `docs/DEPLOY.md`                                                                                              | Im Test  |
 | 6   | Datenschutz: Verzeichnis der Bearbeitungen, `app/Data/Purposes.php`, Export «alle Daten einer Person», `docs/NACHWEIS-ISMS.md`; Vorabkontrolle klären (#4)  | Offen    |
 
 ### Schritt 3: bewusst noch nicht enthalten
@@ -55,6 +55,14 @@ Je Schritt ein eigener Pull Request.
 | Sicherungen als Liste (MV4) und Mail-Protokoll: erst mit dem Betrieb bzw. dem Mail-Versand             | Offen  |
 | Datenlizenz «nicht freigegeben» (W10): vorläufig, der Entscheid gehört ins Konzept shop (#7)           | Offen  |
 | Frist für Konten nach einem Austritt: steht in der Datenschutzerklärung als noch nicht festgelegt (#4) | Offen  |
+
+### Schritt 5: bewusst noch nicht enthalten
+
+| Punkt                                                                                                                         | Status |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Signiertes Image in einer Registry (`[container]` im Blueprint): veröffentlicht das Image, braucht darum eine eigene Freigabe | Offen  |
+| Verschlüsselte Sicherung aus Core; vorerst `pg_dump` nach `docs/DEPLOY.md`                                                    | Offen  |
+| Ausrollen auf einen Server: erst wenn es einen gibt                                                                           | Offen  |
 
 ## Abnahme
 
