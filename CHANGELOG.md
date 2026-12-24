@@ -25,6 +25,15 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Import von Artikeln aus CSV oder Excel (#21) mit Vorschau: neu, geändert, fehlerhaft. Gespeichert wird erst beim Übernehmen, die Datei selbst nie. `shop:einrichten` legt die MWST-Sätze 8,1 % und 2,6 % an.
 - Fehlermeldungen in Formularen auf Deutsch; ändern zwei Personen denselben Eintrag, geht keine Änderung verloren.
 
+### Behoben
+
+- Wer einen Passkey entfernt, meldet damit alle anderen Sitzungen ab, zum Beispiel auf einem verlorenen Gerät.
+- `shop:konto-anlegen` gibt für ein Konto mit Passwort keinen neuen Link mehr aus; dafür gibt es `shop:zugang-wiederherstellen` mit zweitem Nachweis.
+- Ein unterbrochener Aktivierungslink verlangt das bereits gesetzte Passwort; der Link allein genügt dann nicht mehr.
+- Sperren zieht einen offenen Einrichtungslink zurück. Abgelaufene Sitzungen und Zähler löscht der Zeitplan stündlich.
+- Sicherungen der Datenbank gelangen nicht mehr in das Image; `docs/DEPLOY.md` sichert neu verschlüsselt und ausserhalb des Quellcodes.
+- Datenschutzerklärung und Hilfe nennen den Abgleich von Passkeys über Apple, Google oder Microsoft.
+
 ### Betrieb
 
 - Schutzbedarf im Projekt durchgehend «vertraulich».

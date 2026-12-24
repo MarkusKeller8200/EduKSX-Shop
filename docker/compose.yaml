@@ -2,7 +2,13 @@
 # als Dateien unter docker/secrets/, beides nie im Repository. Zum Ausprobieren: compose.lokal.yaml.
 name: eduksx-shop
 
+# Protokolle der Container begrenzen, sie enthalten Angaben zu Zugriffen
+x-logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: '3' }
+
 x-app: &app
+    logging: *logging
     image: ${SHOP_IMAGE:-eduksx-shop:lokal}
     restart: unless-stopped
     init: true
@@ -63,6 +69,7 @@ services:
 
     postgres:
         image: postgres:18
+        logging: *logging
         restart: unless-stopped
         security_opt: [no-new-privileges:true]
         environment:

@@ -19,7 +19,7 @@ class UserFactory extends Factory
             'organization_id' => Organization::instanceId(),
             'name' => 'Lea Muster',
             'email' => Str::lower(Str::random(12)).'@schule.example',
-            'password' => 'nur-fuer-tests-passwort',
+            'password' => null,
             'role' => Role::Reader,
         ];
     }

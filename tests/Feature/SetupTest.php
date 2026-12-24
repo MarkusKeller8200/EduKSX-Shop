@@ -36,6 +36,28 @@ final class SetupTest extends ShopTestCase
         $this->assertSame(1, User::query()->count());
     }
 
+    public function test_konto_mit_passwort_erhaelt_keinen_link_ohne_zweiten_nachweis(): void
+    {
+        $user = $this->account();
+        $this->withPasskey($user);
+        $this->assertSame(0, Artisan::call('shop:zugang-wiederherstellen', ['email' => $user->email, '--zuruecksetzen' => true]));
+        $this->assertSame(0, Passkeys::count($user->id));
+        $this->assertSame(1, Artisan::call('shop:konto-anlegen', ['email' => $user->email, 'name' => $user->name]));
+        $this->assertSame(SetupPurpose::Reset, AccountSetup::query()->sole()->purpose);
+    }
+
+    public function test_sperren_zieht_den_offenen_link_zurueck(): void
+    {
+        $user = $this->account();
+        $link = AccountSetups::issue($user, SetupPurpose::Activation)['link'];
+        $this->signedIn(Role::Admin);
+        $this->post("/admin/benutzer/{$user->id}/sperren");
+        $this->post("/admin/benutzer/{$user->id}/freigeben");
+        $this->post('/abmelden');
+        $this->assertTrue($user->refresh()->isActive());
+        $this->get($link)->assertForbidden();
+    }
+
     public function test_neues_konto_setzt_passwort_und_passkey_und_erhaelt_acht_codes(): void
     {
         $user = User::factory()->create(['password' => null]);
@@ -54,6 +76,23 @@ final class SetupTest extends ShopTestCase
         $this->assertSame(0, AccountSetup::query()->count());
         $this->get('/einrichten')->assertForbidden();
         $this->assertLogged('passkey.added');
+    }
+
+    public function test_unterbrochene_aktivierung_verlangt_das_gesetzte_passwort(): void
+    {
+        $user = User::factory()->create(['password' => null]);
+        $link = AccountSetups::issue($user, SetupPurpose::Activation)['link'];
+        $this->get($link);
+        // Während dieser Sitzung setzt eine zweite mit demselben Link das Passwort
+        $user->update(['password' => self::PASSWORD]);
+        $this->post('/einrichten/passwort', ['password' => 'Fremdes-Passwort-2026', 'password_confirmation' => 'Fremdes-Passwort-2026'])->assertForbidden();
+        $this->postJson('/einrichten/optionen')->assertForbidden();
+
+        $this->get($link);
+        $this->get('/einrichten')->assertInertia(fn (AssertableInertia $page) => $page->where('step', 'proof'));
+        $this->post('/einrichten/nachweis', ['proof' => self::PASSWORD])->assertRedirect('/einrichten');
+        $this->get('/einrichten')->assertInertia(fn (AssertableInertia $page) => $page->where('step', 'passkey'));
+        $this->setUpPasskey(new SoftPasskey)->assertOk();
     }
 
     public function test_link_gilt_einmal_befristet_und_nur_der_neueste(): void

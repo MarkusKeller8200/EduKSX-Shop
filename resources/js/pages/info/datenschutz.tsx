@@ -47,6 +47,8 @@ export default function PrivacyPage({
                         Passkeys: der öffentliche Schlüssel, Ihre Bezeichnung,
                         das Datum der Einrichtung und der letzten Nutzung.
                         Fingerabdruck, Gesicht und PIN bleiben auf Ihrem Gerät.
+                        Zum Passkey speichert Ihr Gerät Ihre E-Mail, damit Sie
+                        ihn wiedererkennen.
                     </li>
                     <li>
                         Passwort und Wiederherstellungscodes: nur als Prüfwert,
@@ -57,9 +59,11 @@ export default function PrivacyPage({
                         Sitzung besteht.
                     </li>
                     <li>
-                        Protokolle: wer sich wann angemeldet und wer ein Konto
-                        geändert, gesperrt oder freigegeben hat, und wer eine
-                        Auskunft erstellt hat.
+                        Protokolle: Anmeldungen, auch gescheiterte, Abmeldungen,
+                        abgelaufene Sitzungen, Bestätigungen, Einrichtungslinks
+                        und Änderungen an Passkeys, Codes und Passwort; dazu,
+                        wer ein Konto angelegt, gesperrt oder freigegeben hat,
+                        und wer eine Auskunft erstellt hat.
                     </li>
                     <li>
                         Katalog: wer Artikel, Kategorien, Lieferanten oder
@@ -96,6 +100,13 @@ export default function PrivacyPage({
                     EduKSX-Shop gibt keine Daten an andere Stellen weiter und
                     nutzt keine fremden Dienste.
                 </p>
+                <p>
+                    Manche Geräte und Passwortmanager gleichen Passkeys über das
+                    Internet ab, zum Beispiel bei Apple, Google oder Microsoft.
+                    Dann liegen Passkey und E-Mail auch in Ihrem Konto bei
+                    diesem Anbieter. Möchten Sie das nicht, verwenden Sie einen
+                    Sicherheitsschlüssel.
+                </p>
             </InfoSection>
             <InfoSection id="dauer" title="Wie lange?">
                 <ul>
@@ -107,8 +118,14 @@ export default function PrivacyPage({
                         Einrichtungslink: höchstens {activationHours} Stunden.
                     </li>
                     <li>
-                        Protokoll der Anmeldungen: {securityLogDays} Tage.
-                        Einträge zu Änderungen an Konten und zu Auskünften:{' '}
+                        Sitzung: bis Sie sich abmelden, sonst höchstens 13
+                        Stunden nach der letzten Nutzung.
+                    </li>
+                    <li>
+                        Protokoll der An- und Abmeldungen, Bestätigungen und
+                        Änderungen an Passkeys, Codes und Passwort:{' '}
+                        {securityLogDays} Tage. Einträge zu Änderungen an
+                        Konten, zu Einrichtungslinks und zu Auskünften:{' '}
                         {accountLogYears} Jahre.
                     </li>
                     <li>
@@ -118,6 +135,10 @@ export default function PrivacyPage({
                     <li>
                         Verlauf des Katalogs: so lange wie der Artikel oder
                         Lieferant.
+                    </li>
+                    <li>
+                        Verschlüsselte Sicherungen: höchstens 30 Tage.
+                        Zugriffsprotokolle des Servers: höchstens 14 Tage.
                     </li>
                 </ul>
             </InfoSection>

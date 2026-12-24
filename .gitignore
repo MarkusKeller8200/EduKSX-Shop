@@ -25,6 +25,7 @@ __pycache__/
 # Lokale Datenbanken und Sicherungen nie einchecken
 *.sqlite
 *.dump
+*.dump.*
 /storage/app/backups
 
 # EduKSX-Icons kommen aus @eduksx/ui (scripts/eduksx-icons.mjs)

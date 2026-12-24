@@ -18,14 +18,17 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P1 | 2026-12-24 | Plan zu #8 Schritt 6 (Verzeichnis, Auskunft) | unbedenklich mit Auflagen | 1–6 |
 | P2 | 2026-12-24 | Umsetzung zu #8 Schritt 6 | nicht freigeben | 7–10 |
 | P3 | 2026-12-24 | Nachprüfung der Korrekturen zu P2 | unbedenklich | – |
-| P4 | 2026-12-24 | Umsetzung zu #21 (Katalog, Import) | unbedenklich mit Auflagen | 11–13 |
-| P5 | 2026-12-24 | Nachprüfung der Korrekturen zu P4 | unbedenklich | – |
+| P4 | 2026-12-24 | Umsetzung der Schritte 1 bis 5 zu #8, nachgeholt | unbedenklich mit Auflagen | 11–21 |
+| P5 | 2026-12-24 | Nachprüfung der Korrekturen zu P4 | unbedenklich mit Auflagen | 22–27 |
+| P6 | 2026-12-24 | Nachprüfung zu P5 | unbedenklich mit Auflagen | 28 |
+| P7 | 2026-12-24 | Umsetzung zu #21 (Katalog, Import) | unbedenklich mit Auflagen | 29–31 |
+| P8 | 2026-12-24 | Nachprüfung der Korrekturen zu P7 | unbedenklich | – |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
-**Nicht geprüft:** Hosting, Verträge, Sicherungen, Rechtsgrundlagen und Fristen der Schule. Die Schritte 1 bis 5 (Anmeldung,
-Konten, Protokolle, Image) hat der `privacy-reviewer` nicht als Ganzes geprüft; das ist nachzuholen. Status: Offen
+**Nicht geprüft:** Hosting, Verträge, Sicherungen, Rechtsgrundlagen und Fristen der Schule. Die Prüfungen lesen den
+Code; den Netzverkehr der API-Beschreibung (Scalar) hat keine geprüft.
 
 ## Auflagen
 
@@ -41,8 +44,26 @@ Konten, Protokolle, Image) hat der `privacy-reviewer` nicht als Ganzes geprüft;
 | 8 | P2 | blockierend | Auskunft der Administration zeigte Schritte der Person beim Einrichten | `PersonalExport::OWN_ACTIONS`, `PrivacyTest` | 🟢 Erledigt |
 | 9 | P2 | vor dem Echtbetrieb | Datenschutzerklärung nennt den Inhalt der Auskunft | `pages/info/datenschutz.tsx` | 🟢 Erledigt |
 | 10 | P2 | vor dem Echtbetrieb | Zu weit gehende Aussagen in ISMS-Nachweis und «Meine Daten» | `docs/NACHWEIS-ISMS.md`, `pages/konto.tsx` | 🟢 Erledigt |
-| 11 | P4 | vor dem Echtbetrieb | Historie nannte in den Werten, wer geändert hat; dort liesse sich der Personenbezug nicht entfernen | `ShopTables::AUTHORS`, `CatalogTest` | 🟢 Erledigt |
-| 12 | P4 | vor dem Echtbetrieb | Katalog, Import und dessen Historie fehlten im Datenfluss und bei den Fristen | [DATENSCHUTZ.md](DATENSCHUTZ.md) §1, §2 | 🟢 Erledigt |
-| 13 | P4 | Hinweis | Suchwörter stehen in der Adresse; ein Reverse Proxy darf sie nicht protokollieren | [DEPLOY.md](DEPLOY.md) | 🟢 Erledigt |
+| 11 | P4 | vor dem Echtbetrieb | Sicherung der Datenbank konnte beim Aktualisieren in das Image gelangen | `.dockerignore`, `docs/DEPLOY.md` (Sicherung verschlüsselt, ausserhalb des Quellcodes) | 🟢 Erledigt |
+| 12 | P4 | vor dem Echtbetrieb | Passkey entfernen liess Sitzungen auf dem verlorenen Gerät offen | `AccountController::destroy`, `AccountTest` | 🟢 Erledigt |
+| 13 | P4 | vor dem Echtbetrieb | `shop:konto-anlegen` umging nach dem Zurücksetzen den zweiten Nachweis (PP6) | `CreateAccount`, `SetupTest` | 🟢 Erledigt |
+| 14 | P4 | vor dem Echtbetrieb | Hinweis fehlte, dass E-Mail und synchronisierte Passkeys beim Anbieter des Geräts liegen können (PK3, PP12) | `pages/info/{datenschutz,hilfe}.tsx` | 🟢 Erledigt |
+| 15 | P4 | vor dem Echtbetrieb | Abgelaufene Sitzungen und Zähler mit IP-Bezug blieben liegen | `App\Support\ExpiredRows`, stündlich, `PrivacyTest` | 🟢 Erledigt |
+| 16 | P4 | Hinweis | Sitzungsdauer im Image 120 statt 720 Minuten | `config/session.php` | 🟢 Erledigt |
+| 17 | P4 | Hinweis | Offener Einrichtungslink galt nach Sperren und Freigeben wieder | `AccountsController::lock`, `SetupTest` | 🟢 Erledigt |
+| 18 | P4 | Hinweis | Reverse Proxy muss `X-Forwarded-For` selbst setzen | `docs/DEPLOY.md` | 🟢 Erledigt |
+| 19 | P4 | Hinweis | Datenschutzerklärung nannte nicht alle protokollierten Ereignisse und deren Frist | `pages/info/datenschutz.tsx` | 🟢 Erledigt |
+| 20 | P4 | Hinweis | Nicht alle Protokollkanäle maskierten Personendaten | `config/logging.php`, `ConformanceTest` | 🟢 Erledigt |
+| 21 | P4 | Hinweis | CSP erzwingt nicht, dass nichts von fremden Servern geladen wird (`default-src`, `script-src`, `connect-src`) | Kopfzeilen setzt `eduksx/core`; dort zu klären | Offen |
+| 22 | P5 | vor dem Echtbetrieb | Sichern und Zurückspielen ohne Fehlerprüfung, Löschbefehl und Probe vor dem Ersetzen | `docs/DEPLOY.md` | Im Test |
+| 23 | P5 | Hinweis | Aktivierungslink erlaubte nach gesetztem Passwort, dieses ohne zweiten Nachweis zu ersetzen | `AccountSetups::current`, `SetupTest` | Im Test |
+| 24 | P5 | Hinweis | Aufzeichnungen der Entwicklungswerkzeuge konnten beim Bau aus einem Entwicklungsordner in das Image gelangen | `.dockerignore` | Im Test |
+| 25 | P5 | Hinweis | Host und Port aus Proxy-Kopfzeilen nicht übernehmen, Zähler der Anmeldung pseudonym | `bootstrap/app.php`, `AppServiceProvider` | 🟢 Erledigt |
+| 26 | P5 | Hinweis | Texte: Sicherungen, Protokolle des Servers, Sitzungen und Passwortmanager nennen | `pages/info/{datenschutz,hilfe}.tsx` | 🟢 Erledigt |
+| 27 | P5 | Hinweis | Fällt ein Protokollkanal aus, schreibt Laravel ohne Maskierung nach `laravel.log` | `emergency` in `config/logging.php` kennt keinen `tap`; mit `eduksx/core` zu klären | Offen |
+| 28 | P6 | Hinweis | Protokolle der Container wuchsen unbegrenzt | `docker/compose.yaml` (`logging`) | Im Test |
+| 29 | P7 | vor dem Echtbetrieb | Historie nannte in den Werten, wer geändert hat; dort liesse sich der Personenbezug nicht entfernen | `ShopTables::AUTHORS`, `CatalogTest` | 🟢 Erledigt |
+| 30 | P7 | vor dem Echtbetrieb | Katalog, Import und dessen Historie fehlten im Datenfluss und bei den Fristen | [DATENSCHUTZ.md](DATENSCHUTZ.md) §1, §2 | 🟢 Erledigt |
+| 31 | P7 | Hinweis | Suchwörter stehen in der Adresse; ein Reverse Proxy darf sie nicht protokollieren | [DEPLOY.md](DEPLOY.md) | 🟢 Erledigt |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

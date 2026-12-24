@@ -43,6 +43,7 @@ class AccountsController extends Controller
         DB::transaction(function () use ($user): void {
             $user->update(['disabled_at' => now()]);
             AccountSetups::endSessions($user);
+            AccountSetups::revoke($user);
             $this->log('account.locked', $user);
         });
 

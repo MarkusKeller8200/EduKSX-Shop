@@ -19,7 +19,7 @@ class CreateAccount extends Command
 {
     protected $signature = 'shop:konto-anlegen {email : E-Mail, zugleich Anmeldename} {name : Name der Person} {--rolle=reader : reader, editor oder admin}';
 
-    protected $description = 'Konto anlegen und den Aktivierungslink ausgeben; ohne eingerichteten Passkey wiederholbar';
+    protected $description = 'Konto anlegen und den Aktivierungslink ausgeben; wiederholbar, bis die Person ein Passwort gesetzt hat';
 
     public function handle(): int
     {
@@ -31,8 +31,9 @@ class CreateAccount extends Command
             return self::FAILURE;
         }
         $user = User::query()->where('email', $data['email'])->first();
-        if ($user !== null && (Passkeys::count($user->id) > 0 || $user->role->value !== $data['role'] || ! $user->isActive())) {
-            $this->components->error('Dieses Konto gibt es schon. Nach Verlust des Passkeys: shop:zugang-wiederherstellen.');
+        // Ist ein Passwort gesetzt, braucht jeder neue Link einen zweiten Nachweis (PP6)
+        if ($user !== null && ($user->password !== null || Passkeys::count($user->id) > 0 || $user->role->value !== $data['role'] || ! $user->isActive())) {
+            $this->components->error('Dieses Konto gibt es schon. Neuer Zugang: shop:zugang-wiederherstellen, ohne Wiederherstellungscodes mit --zuruecksetzen.');
 
             return self::FAILURE;
         }

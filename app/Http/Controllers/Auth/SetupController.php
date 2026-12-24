@@ -52,7 +52,7 @@ class SetupController extends Controller
 
     public function password(Request $request): RedirectResponse
     {
-        abort_unless(AccountSetups::current($request)['setup']->purpose === SetupPurpose::Activation, 403);
+        abort_if(AccountSetups::current($request)['password'], 403);
         $data = $request->validate(['password' => ['required', 'string', 'confirmed', PasswordRules::rule()]]);
         AccountSetups::setPassword($request, $data['password']);
 

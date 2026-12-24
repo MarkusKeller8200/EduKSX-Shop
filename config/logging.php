@@ -75,6 +75,7 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
             'replace_placeholders' => true,
+            'tap' => [UseEduksxFormat::class],
         ],
 
         'monthly' => [
@@ -83,6 +84,7 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => 3,
             'replace_placeholders' => true,
+            'tap' => [UseEduksxFormat::class],
         ],
 
         'slack' => [
@@ -92,6 +94,7 @@ return [
             'emoji' => env('LOG_SLACK_EMOJI', ':boom:'),
             'level' => env('LOG_LEVEL', 'critical'),
             'replace_placeholders' => true,
+            'tap' => [UseEduksxFormat::class],
         ],
 
         'papertrail' => [
@@ -104,6 +107,7 @@ return [
                 'connectionString' => 'tls://'.env('PAPERTRAIL_URL').':'.env('PAPERTRAIL_PORT'),
             ],
             'processors' => [PsrLogMessageProcessor::class],
+            'tap' => [UseEduksxFormat::class],
         ],
 
         'stderr' => [
@@ -125,6 +129,7 @@ return [
             'level' => 'debug',
             'handler' => StreamHandler::class,
             'handler_with' => ['stream' => 'php://stderr'],
+            'tap' => [UseEduksxFormat::class],
         ],
 
         'syslog' => [
@@ -132,12 +137,14 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'facility' => env('LOG_SYSLOG_FACILITY', LOG_USER),
             'replace_placeholders' => true,
+            'tap' => [UseEduksxFormat::class],
         ],
 
         'errorlog' => [
             'driver' => 'errorlog',
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
+            'tap' => [UseEduksxFormat::class],
         ],
 
         'null' => [

@@ -44,12 +44,15 @@ class AccountController extends Controller
         return $this->json(['redirect' => route('account')]);
     }
 
-    public function destroy(string $passkey): RedirectResponse
+    public function destroy(Request $request, string $passkey): RedirectResponse
     {
+        $user = $this->me();
         // Unter der Passkey-Pflicht bleibt immer mindestens ein Passkey (PK7)
-        Passkeys::remove($this->me()->id, $passkey, secondFactorRequired: true);
+        Passkeys::remove($user->id, $passkey, secondFactorRequired: true);
+        // Auf einem verlorenen Gerät kann noch eine Sitzung offen sein
+        AccountSetups::endSessions($user, $request->session()->getId());
 
-        return redirect()->route('account')->with('status', 'Passkey entfernt.');
+        return redirect()->route('account')->with('status', 'Passkey entfernt. Andere Sitzungen sind abgemeldet.');
     }
 
     public function codes(): JsonResponse
