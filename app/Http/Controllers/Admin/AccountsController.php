@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Auth\AccountSetups;
+use App\Data\PersonalExport;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Data\Actor;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -53,6 +55,14 @@ class AccountsController extends Controller
         $this->log('account.unlocked', $user);
 
         return redirect()->route('admin.accounts')->with('status', 'Konto freigegeben.');
+    }
+
+    /** Auskunft auf Gesuch per Brief (DB B8, AS4); über die Herausgabe entscheidet die zuständige Stelle. */
+    public function export(User $user): JsonResponse
+    {
+        $this->log('export.personal_data', $user);
+
+        return $this->json(PersonalExport::forAdministration($user));
     }
 
     private function log(string $action, User $user): void

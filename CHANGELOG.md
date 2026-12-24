@@ -18,6 +18,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Oberfläche mit Seitenleiste, Suche nach Seiten und Fusszeile (#8, Schritt 4). Dazu die Seiten Hilfe, Datenschutz, Rechtliches, Impressum, KI-Hinweise, «Das ist neu», Für Entwickler, API-Beschreibung und Sitemap, alle ohne Anmeldung lesbar.
 - Administration unter `/admin` mit dem Recht `administration.access`: Übersicht nur mit Zahlen, Benutzer und System. Unter System pflegt die Schule die Angaben für das Impressum.
 - Image für den Betrieb mit den Rollen `web`, `worker`, `scheduler` und `vorbereiten`, nie als root (#8, Schritt 5). `docker/compose.lokal.yaml` startet den Shop zum Ausprobieren, `docker/compose.yaml` auf einem Server; Anleitung in `docs/DEPLOY.md`.
+- «Meine Daten» unter «Mein Konto»: die Angaben zum eigenen Konto herunterladen, auch Anmeldungen und Änderungen (#8, Schritt 6). Für Gesuche per Brief erstellt die Administration mit dem neuen Recht `accounts.export` eine Auskunft, ohne Anmeldungen und eigene Handlungen der Person. Jede Auskunft steht im Sicherheitsprotokoll.
+- Verzeichnis der Bearbeitungen (`docs/DATENSCHUTZ-VERZEICHNIS.md`) aus dem Code, Nachweis für das ISMS der Schule (`docs/NACHWEIS-ISMS.md`) und `docs/DATENSCHUTZ.md` mit dem heutigen Stand.
 - `robots.txt` und `sitemap.xml`: Suchmaschinen sehen nur öffentliche Seiten und nur in der Produktion.
 
 ### Betrieb

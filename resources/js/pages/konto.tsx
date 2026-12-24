@@ -6,6 +6,7 @@ import PasskeyForm from '@/components/passkey-form';
 import PasswordFields from '@/components/password-fields';
 import RecoveryCodes from '@/components/recovery-codes';
 import AppLayout from '@/layouts/app-layout';
+import { downloadJson } from '@/lib/download';
 import { postJson } from '@/lib/passkey';
 import { useAction } from '@/lib/use-action';
 import type { SharedProps } from '@/types/shared';
@@ -34,6 +35,7 @@ export default function AccountPage({
     const { errors } = usePage<SharedProps>().props;
     const [newCodes, setNewCodes] = useState<string[] | null>(null);
     const { error, running, run } = useAction();
+    const download = useAction();
 
     return (
         <AppLayout
@@ -140,6 +142,32 @@ export default function AccountPage({
                     account={account.email}
                     submit="Passwort ändern"
                 />
+            </section>
+
+            <section className="flex max-w-2xl flex-col gap-4">
+                <h2 className="text-lg font-semibold">Meine Daten</h2>
+                <p>
+                    Laden Sie die Angaben zu Ihrem Konto herunter, auch Ihre
+                    Anmeldungen und Änderungen. Technische Schlüssel und
+                    Prüfwerte fehlen darin. Bewahren Sie die Datei geschützt
+                    auf.
+                </p>
+                <PasskeyError message={download.error} />
+                <Button
+                    variant="outline"
+                    className="self-start"
+                    loading={download.running}
+                    onClick={() =>
+                        download.run(() =>
+                            downloadJson(
+                                '/konto/daten',
+                                'eduksx-shop-meine-daten.json',
+                            ),
+                        )
+                    }
+                >
+                    Meine Daten herunterladen
+                </Button>
             </section>
         </AppLayout>
     );

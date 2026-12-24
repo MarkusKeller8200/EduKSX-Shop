@@ -57,7 +57,8 @@ export default function PrivacyPage({
                     </li>
                     <li>
                         Protokolle: wer sich wann angemeldet und wer ein Konto
-                        geändert, gesperrt oder freigegeben hat.
+                        geändert, gesperrt oder freigegeben hat, und wer eine
+                        Auskunft erstellt hat.
                     </li>
                 </ul>
             </InfoSection>
@@ -71,6 +72,14 @@ export default function PrivacyPage({
                         Die Administration Ihrer Schule sieht Name, E-Mail,
                         Rolle und ob ein Passkey besteht. Bezeichnung und
                         Nutzung Ihrer Passkeys sieht sie nicht.
+                    </li>
+                    <li>
+                        Verlangen Sie bei der Schule Auskunft, kann die
+                        Administration dafür eine Datei erstellen. Sie enthält
+                        Ihr Konto, offene Einrichtungslinks und Einträge aus
+                        Verlauf und Protokoll, wenn andere etwas an Ihrem Konto
+                        getan haben. Angaben zu Ihren Passkeys und Anmeldungen
+                        stehen nicht darin.
                     </li>
                     <li>
                         Wer den Server betreibt, hat technisch Zugang zur
@@ -93,8 +102,12 @@ export default function PrivacyPage({
                     </li>
                     <li>
                         Protokoll der Anmeldungen: {securityLogDays} Tage.
-                        Einträge zu Änderungen an Konten: {accountLogYears}{' '}
-                        Jahre.
+                        Einträge zu Änderungen an Konten und zu Auskünften:{' '}
+                        {accountLogYears} Jahre.
+                    </li>
+                    <li>
+                        Verlauf der Änderungen an Ihrem Konto: so lange wie das
+                        Konto.
                     </li>
                 </ul>
             </InfoSection>
@@ -109,9 +122,10 @@ export default function PrivacyPage({
             <InfoSection id="rechte" title="Ihre Rechte">
                 <p>
                     Es gilt das Gesetz über die Information und den Datenschutz
-                    des Kantons Zürich (IDG). Auskunft, Berichtigung und
-                    Löschung verlangen Sie bei der Schule. Aufsicht hat die
-                    Datenschutzbeauftragte des Kantons Zürich.
+                    des Kantons Zürich (IDG). Ihre Daten laden Sie unter{' '}
+                    <a href="/konto">Mein Konto</a> selbst herunter. Auskunft,
+                    Berichtigung und Löschung verlangen Sie bei der Schule.
+                    Aufsicht hat die Datenschutzbeauftragte des Kantons Zürich.
                 </p>
             </InfoSection>
         </InfoLayout>

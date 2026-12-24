@@ -56,6 +56,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::controller(AccountController::class)->prefix('konto')->group(function (): void {
         Route::get('/', 'show')->middleware('can:own_account.read')->name('account');
+        Route::post('/daten', 'export')->middleware(['can:own_account.read', 'eduksx.step-up'])->name('account.export');
         Route::middleware(['can:own_account.write', 'eduksx.step-up'])->group(function (): void {
             Route::post('/passkeys/optionen', 'options')->block()->name('account.passkeys.options');
             Route::post('/passkeys', 'store')->block()->name('account.passkeys.store');
@@ -71,6 +72,7 @@ Route::middleware('auth')->group(function (): void {
 
         Route::controller(AccountsController::class)->prefix('benutzer')->group(function (): void {
             Route::get('/', 'index')->middleware('can:accounts.read')->name('admin.accounts');
+            Route::post('/{user}/daten', 'export')->whereUuid('user')->middleware(['can:accounts.export', 'eduksx.step-up'])->name('admin.accounts.export');
             Route::middleware(['can:accounts.lock', 'eduksx.step-up'])->group(function (): void {
                 Route::post('/{user}/sperren', 'lock')->whereUuid('user')->name('admin.accounts.lock');
                 Route::post('/{user}/freigeben', 'unlock')->whereUuid('user')->name('admin.accounts.unlock');
