@@ -8,6 +8,7 @@ use EduKSX\Core\Auth\PasskeyFailed;
 use EduKSX\Core\Eloquent\StaleModel;
 use EduKSX\Core\Http\Middleware\SessionTimeout;
 use EduKSX\Core\Http\Problem;
+use EduKSX\Core\Problem\ProblemException;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
@@ -71,6 +72,8 @@ return Application::configure(basePath: dirname(__DIR__))
             return $request->header('X-Inertia') ? back()->withErrors(['passkey' => $message]) : new JsonResponse(['message' => $message], 422, ['Cache-Control' => 'no-store']);
         });
         Problem::register($exceptions);
+        // Fehler der aufrufenden Seite gehören nicht ins Protokoll: Ihr Text kann Eingaben enthalten
+        $exceptions->dontReportWhen(fn (Throwable $e): bool => $e instanceof ProblemException && $e->status < 500);
         $exceptions->dontReport(StaleModel::class);
         $exceptions->render(fn (StaleModel $e, Request $request): RedirectResponse => back()->withErrors(['lock_version' => 'Jemand anderes hat diesen Eintrag inzwischen geändert. Bitte schliessen, nochmals öffnen und erneut ändern.']));
         $exceptions->respond(ErrorPage::respond(...));

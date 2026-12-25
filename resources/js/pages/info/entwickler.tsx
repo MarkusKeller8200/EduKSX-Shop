@@ -43,6 +43,12 @@ export default function DevelopersPage() {
                     </li>
                 </ul>
                 <p>
+                    Die Kennungen dafür liefern{' '}
+                    <code>/api/v1/org/products</code>,{' '}
+                    <code>/api/v1/org/units</code> und{' '}
+                    <code>/api/v1/me/budgets</code>.
+                </p>
+                <p>
                     Eine neue Bestellung verlangt die Kopfzeile{' '}
                     <code>Idempotency-Key</code>: Kommt dieselbe Anfrage
                     innerhalb von 24 Stunden zweimal, entsteht nur eine

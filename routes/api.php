@@ -1,13 +1,28 @@
 <?php
 
+use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\MyOrdersController;
 use Illuminate\Support\Facades\Route;
 
-// Eigene Bestellungen (KONZEPT-SHOP Kapitel 7); jede Route steht in openapi/shop-v1.json
-Route::middleware(['auth', 'throttle:api-account'])->prefix('me/orders')->controller(MyOrdersController::class)->group(function (): void {
-    Route::middleware('can:own_orders.read')->group(function (): void {
-        Route::get('/', 'index')->name('api.me.orders');
-        Route::get('/{id}', 'show')->whereUuid('id');
+// KONZEPT-SHOP Kapitel 7; jede Route steht in openapi/shop-v1.json
+Route::middleware(['auth', 'throttle:api-account'])->group(function (): void {
+    Route::prefix('me/orders')->controller(MyOrdersController::class)->group(function (): void {
+        Route::middleware('can:own_orders.read')->group(function (): void {
+            Route::get('/', 'index')->name('api.me.orders');
+            Route::get('/{id}', 'show')->whereUuid('id');
+        });
+        Route::post('/', 'store')->middleware(['can:own_orders.write', 'throttle:api-orders']);
     });
-    Route::post('/', 'store')->middleware(['can:own_orders.write', 'throttle:api-orders']);
+
+    // Auswahl zum Bestellen, mit denselben Rechten wie Katalog und Warenkorb in der Oberfläche
+    Route::controller(CatalogController::class)->group(function (): void {
+        Route::middleware('can:products.read')->group(function (): void {
+            Route::get('org/products', 'products');
+            Route::get('org/product-categories', 'categories');
+        });
+        Route::middleware('can:own_orders.read')->group(function (): void {
+            Route::get('org/units', 'units');
+            Route::get('me/budgets', 'budgets');
+        });
+    });
 });

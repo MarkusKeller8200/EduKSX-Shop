@@ -10,6 +10,7 @@ use App\Models\ProductCategory;
 use App\Models\Supplier;
 use App\Models\VatRate;
 use App\Orders\Ordering;
+use App\Orders\OrderRules;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -29,11 +30,9 @@ class CatalogController extends Controller
         $type = $request->enum('art', ProductType::class);
         $rates = VatRate::current();
 
-        $products = Product::query()->with(['supplier:id,name', 'category:id,name'])
-            ->where('is_active', true)
-            ->whereHas('supplier', fn (Builder $q): Builder => $q->where('is_active', true))
+        $products = OrderRules::availableProducts()->with(['supplier:id,name', 'category:id,name'])
             ->matching($search)
-            ->when($category, fn (Builder $q): Builder => $q->whereHas('category', fn (Builder $c): Builder => $c->whereKey($category)->orWhere('parent_id', $category)))
+            ->when($category, fn (Builder $q, string $id): Builder => $q->inCategory($id))
             ->when($supplier, fn (Builder $q): Builder => $q->where('supplier_id', $supplier))
             ->when($type, fn (Builder $q): Builder => $q->where('product_type', $type))
             ->orderBy('name')->orderBy('id')->paginate(self::PER_PAGE, pageName: 'seite');

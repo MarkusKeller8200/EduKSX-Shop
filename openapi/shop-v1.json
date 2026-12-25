@@ -26,6 +26,10 @@
         {
             "name": "orders",
             "description": "Eigene Bestellungen"
+        },
+        {
+            "name": "catalog",
+            "description": "Artikel und Auswahl zum Bestellen, nur lesen"
         }
     ],
     "security": [
@@ -395,6 +399,530 @@
                     },
                     "422": {
                         "description": "Unbekannter Parameter",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Zu viele Anfragen, siehe Kopfzeile Retry-After",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/org/products": {
+            "get": {
+                "operationId": "listProducts",
+                "summary": "Artikel suchen",
+                "description": "Aktive Artikel aktiver Lieferanten, wie im Katalog der Oberfläche.",
+                "tags": [
+                    "catalog"
+                ],
+                "security": [
+                    {
+                        "session": []
+                    }
+                ],
+                "x-eduksx-ability": "products.read",
+                "x-eduksx-data-classes": [
+                    "internal"
+                ],
+                "x-eduksx-purpose": "Artikel zum Bestellen finden",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "description": "jedes Wort muss in Name, Artikelnummer oder Beschreibung vorkommen",
+                        "schema": {
+                            "title": "Suche",
+                            "type": "string",
+                            "maxLength": 100
+                        },
+                        "example": "kopfhörer"
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "required": false,
+                        "description": "mit ihren Unterkategorien",
+                        "schema": {
+                            "title": "Kategorie",
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    {
+                        "name": "supplier_id",
+                        "in": "query",
+                        "required": false,
+                        "description": "Kennung aus `supplier_id` eines Artikels",
+                        "schema": {
+                            "title": "Lieferant",
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    {
+                        "name": "product_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "Art des Artikels",
+                        "schema": {
+                            "title": "Art",
+                            "type": "string",
+                            "enum": [
+                                "hardware",
+                                "software",
+                                "accessory"
+                            ],
+                            "x-eduksx-labels": {
+                                "hardware": "Hardware",
+                                "software": "Software",
+                                "accessory": "Zubehör"
+                            }
+                        },
+                        "example": "accessory"
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "description": "undurchsichtiger Wert aus `meta.next_cursor`",
+                        "schema": {
+                            "title": "Cursor",
+                            "type": "string"
+                        },
+                        "example": "eyJjIjp7fX0"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 bis 200",
+                        "schema": {
+                            "title": "Einträge je Seite",
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "example": 50
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "description": "`name`, `price_cents` oder `id`, mit Minus absteigend",
+                        "schema": {
+                            "title": "Sortierung",
+                            "type": "string",
+                            "default": "name,id"
+                        },
+                        "example": "name,id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Eine Seite der Liste",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductPage"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Nicht angemeldet oder Sitzung abgelaufen",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Kein Recht",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Ungültiger oder unbekannter Parameter",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Zu viele Anfragen, siehe Kopfzeile Retry-After",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/org/product-categories": {
+            "get": {
+                "operationId": "listProductCategories",
+                "summary": "Kategorien auflisten",
+                "description": "Alle Kategorien des Katalogs.",
+                "tags": [
+                    "catalog"
+                ],
+                "security": [
+                    {
+                        "session": []
+                    }
+                ],
+                "x-eduksx-ability": "products.read",
+                "x-eduksx-data-classes": [
+                    "internal"
+                ],
+                "x-eduksx-purpose": "Artikel zum Bestellen finden",
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "description": "undurchsichtiger Wert aus `meta.next_cursor`",
+                        "schema": {
+                            "title": "Cursor",
+                            "type": "string"
+                        },
+                        "example": "eyJjIjp7fX0"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 bis 200",
+                        "schema": {
+                            "title": "Einträge je Seite",
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "example": 50
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "description": "`position`, `name` oder `id`, mit Minus absteigend",
+                        "schema": {
+                            "title": "Sortierung",
+                            "type": "string",
+                            "default": "position,name,id"
+                        },
+                        "example": "position,name,id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Eine Seite der Liste",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductCategoryPage"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Nicht angemeldet oder Sitzung abgelaufen",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Kein Recht",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Ungültiger oder unbekannter Parameter",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Zu viele Anfragen, siehe Kopfzeile Retry-After",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/org/units": {
+            "get": {
+                "operationId": "listUnits",
+                "summary": "Schulhäuser und Klassen auflisten",
+                "description": "Schulhäuser für die Lieferung und Klassen für eine Klassenbestellung. Fachschaften gehören nicht dazu.",
+                "tags": [
+                    "catalog"
+                ],
+                "security": [
+                    {
+                        "session": []
+                    }
+                ],
+                "x-eduksx-ability": "own_orders.read",
+                "x-eduksx-data-classes": [
+                    "internal"
+                ],
+                "x-eduksx-purpose": "Lieferort und Klasse beim Bestellen wählen",
+                "parameters": [
+                    {
+                        "name": "unit_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "nur Schulhäuser oder nur Klassen",
+                        "schema": {
+                            "title": "Art",
+                            "type": "string",
+                            "enum": [
+                                "school_house",
+                                "class"
+                            ],
+                            "x-eduksx-labels": {
+                                "school_house": "Schulhaus",
+                                "class": "Klasse"
+                            }
+                        },
+                        "example": "school_house"
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "description": "undurchsichtiger Wert aus `meta.next_cursor`",
+                        "schema": {
+                            "title": "Cursor",
+                            "type": "string"
+                        },
+                        "example": "eyJjIjp7fX0"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 bis 200",
+                        "schema": {
+                            "title": "Einträge je Seite",
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "example": 50
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "description": "`name` oder `id`, mit Minus absteigend",
+                        "schema": {
+                            "title": "Sortierung",
+                            "type": "string",
+                            "default": "name,id"
+                        },
+                        "example": "name,id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Eine Seite der Liste",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnitPage"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Nicht angemeldet oder Sitzung abgelaufen",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Kein Recht",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Ungültiger oder unbekannter Parameter",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Zu viele Anfragen, siehe Kopfzeile Retry-After",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/me/budgets": {
+            "get": {
+                "operationId": "listMyBudgets",
+                "summary": "Budgets zum Bestellen auflisten",
+                "description": "Budgets, für die sich heute bestellen lässt. Kredit, Stand und Namen der Freigebenden stehen nicht darin.",
+                "tags": [
+                    "catalog"
+                ],
+                "security": [
+                    {
+                        "session": []
+                    }
+                ],
+                "x-eduksx-ability": "own_orders.read",
+                "x-eduksx-data-classes": [
+                    "internal"
+                ],
+                "x-eduksx-purpose": "Budget beim Bestellen wählen",
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "description": "undurchsichtiger Wert aus `meta.next_cursor`",
+                        "schema": {
+                            "title": "Cursor",
+                            "type": "string"
+                        },
+                        "example": "eyJjIjp7fX0"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 bis 200",
+                        "schema": {
+                            "title": "Einträge je Seite",
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "example": 50
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "description": "`name` oder `id`, mit Minus absteigend",
+                        "schema": {
+                            "title": "Sortierung",
+                            "type": "string",
+                            "default": "name,id"
+                        },
+                        "example": "name,id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Eine Seite der Liste",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpenBudgetPage"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Nicht angemeldet oder Sitzung abgelaufen",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Kein Recht",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Ungültiger oder unbekannter Parameter",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1216,6 +1744,394 @@
                 },
                 "required": [
                     "next"
+                ]
+            },
+            "Product": {
+                "title": "Artikel",
+                "description": "Artikel des Katalogs, wie ihn alle mit einem Konto sehen",
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "title": "ID",
+                        "description": "Kennung des Artikels; beim Bestellen `product_id`",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "description": "Bezeichnung im Katalog",
+                        "type": "string",
+                        "example": "Kopfhörer"
+                    },
+                    "article_number": {
+                        "title": "Artikelnummer",
+                        "description": "des Lieferanten",
+                        "type": "string",
+                        "example": "KH-1"
+                    },
+                    "description": {
+                        "title": "Beschreibung",
+                        "description": "Freitext zum Artikel",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "mit Kabel"
+                    },
+                    "product_type": {
+                        "title": "Art",
+                        "description": "Art des Artikels",
+                        "type": "string",
+                        "x-extensible-enum": [
+                            "hardware",
+                            "software",
+                            "accessory"
+                        ],
+                        "x-eduksx-labels": {
+                            "hardware": "Hardware",
+                            "software": "Software",
+                            "accessory": "Zubehör"
+                        },
+                        "example": "accessory"
+                    },
+                    "product_type_label": {
+                        "title": "Art, Text",
+                        "description": "deutscher Text zur Art",
+                        "type": "string",
+                        "example": "Zubehör"
+                    },
+                    "category_id": {
+                        "title": "Kategorie",
+                        "description": "Kennung der Kategorie",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "category_name": {
+                        "title": "Kategorie, Name",
+                        "description": "Name der Kategorie",
+                        "type": "string",
+                        "example": "Audio"
+                    },
+                    "supplier_id": {
+                        "title": "Lieferant",
+                        "description": "Kennung des Lieferanten",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "supplier_name": {
+                        "title": "Lieferant, Name",
+                        "description": "Name der Firma",
+                        "type": "string",
+                        "example": "Muster Informatik AG"
+                    },
+                    "price_cents": {
+                        "title": "Preis",
+                        "description": "je Stück in Rappen, inkl. MWST; gilt heute",
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 2450
+                    },
+                    "currency": {
+                        "title": "Währung",
+                        "description": "immer Schweizer Franken",
+                        "type": "string",
+                        "example": "CHF"
+                    },
+                    "vat_rate_basis_points": {
+                        "title": "MWST-Satz",
+                        "description": "heute gültiger Satz in Basispunkten, 810 sind 8,1 Prozent",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "example": 810
+                    },
+                    "price_checked_on": {
+                        "title": "Preis geprüft am",
+                        "description": "Tag der letzten Prüfung durch den Einkauf",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date",
+                        "example": "2027-01-15"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "article_number",
+                    "description",
+                    "product_type",
+                    "product_type_label",
+                    "category_id",
+                    "category_name",
+                    "supplier_id",
+                    "supplier_name",
+                    "price_cents",
+                    "currency",
+                    "vat_rate_basis_points",
+                    "price_checked_on"
+                ]
+            },
+            "ProductCategory": {
+                "title": "Kategorie",
+                "description": "Kategorie des Katalogs, höchstens zwei Ebenen",
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "title": "ID",
+                        "description": "Kennung der Kategorie",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "parent_id": {
+                        "title": "Übergeordnete Kategorie",
+                        "description": "leer bei einer Hauptkategorie",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "description": "Name der Kategorie",
+                        "type": "string",
+                        "example": "Audio"
+                    },
+                    "position": {
+                        "title": "Reihenfolge",
+                        "description": "Platz in der Liste, kleinste zuerst",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 1
+                    }
+                },
+                "required": [
+                    "id",
+                    "parent_id",
+                    "name",
+                    "position"
+                ]
+            },
+            "Unit": {
+                "title": "Einheit",
+                "description": "Schulhaus oder Klasse der Schule",
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "title": "ID",
+                        "description": "Kennung; beim Bestellen `delivery_unit_id` oder `class_unit_id`",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "unit_type": {
+                        "title": "Art",
+                        "description": "Schulhaus oder Klasse",
+                        "type": "string",
+                        "x-extensible-enum": [
+                            "school_house",
+                            "class"
+                        ],
+                        "x-eduksx-labels": {
+                            "school_house": "Schulhaus",
+                            "class": "Klasse"
+                        },
+                        "example": "school_house"
+                    },
+                    "unit_type_label": {
+                        "title": "Art, Text",
+                        "description": "deutscher Text zur Art",
+                        "type": "string",
+                        "example": "Schulhaus"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "description": "Name des Schulhauses oder der Klasse",
+                        "type": "string",
+                        "example": "Schulhaus Muster"
+                    },
+                    "school_year": {
+                        "title": "Schuljahr",
+                        "description": "nur bei Klassen",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "2026/27"
+                    }
+                },
+                "required": [
+                    "id",
+                    "unit_type",
+                    "unit_type_label",
+                    "name",
+                    "school_year"
+                ]
+            },
+            "OpenBudget": {
+                "title": "Budget",
+                "description": "Budget, das heute gilt; ohne Kredit und Stand",
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "title": "ID",
+                        "description": "Kennung des Budgets; beim Bestellen `budget_id`",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "description": "Name des Budgets",
+                        "type": "string",
+                        "example": "ICT-Geräte"
+                    },
+                    "unit_name": {
+                        "title": "Schulhaus oder Fachschaft",
+                        "description": "wem das Budget gehört",
+                        "type": "string",
+                        "example": "Schulhaus Muster"
+                    },
+                    "unit_type": {
+                        "title": "Art",
+                        "description": "Schulhaus oder Fachschaft",
+                        "type": "string",
+                        "x-extensible-enum": [
+                            "school_house",
+                            "department"
+                        ],
+                        "x-eduksx-labels": {
+                            "school_house": "Schulhaus",
+                            "department": "Fachschaft"
+                        },
+                        "example": "school_house"
+                    },
+                    "unit_type_label": {
+                        "title": "Art, Text",
+                        "description": "deutscher Text zur Art",
+                        "type": "string",
+                        "example": "Schulhaus"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "unit_name",
+                    "unit_type",
+                    "unit_type_label"
+                ]
+            },
+            "ProductPage": {
+                "title": "Seite mit Artikeln",
+                "description": "Hülle um eine Seite der Liste",
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "title": "Einträge",
+                        "description": "in der verlangten Reihenfolge",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Product"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/CursorMeta"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/CursorLinks"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta",
+                    "links"
+                ]
+            },
+            "ProductCategoryPage": {
+                "title": "Seite mit Kategorien",
+                "description": "Hülle um eine Seite der Liste",
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "title": "Einträge",
+                        "description": "in der verlangten Reihenfolge",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductCategory"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/CursorMeta"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/CursorLinks"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta",
+                    "links"
+                ]
+            },
+            "UnitPage": {
+                "title": "Seite mit Einheiten",
+                "description": "Hülle um eine Seite der Liste",
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "title": "Einträge",
+                        "description": "in der verlangten Reihenfolge",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Unit"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/CursorMeta"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/CursorLinks"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta",
+                    "links"
+                ]
+            },
+            "OpenBudgetPage": {
+                "title": "Seite mit Budgets",
+                "description": "Hülle um eine Seite der Liste",
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "title": "Einträge",
+                        "description": "in der verlangten Reihenfolge",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OpenBudget"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/CursorMeta"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/CursorLinks"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta",
+                    "links"
                 ]
             }
         }

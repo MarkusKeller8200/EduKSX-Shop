@@ -6,26 +6,22 @@ use App\Api\Idempotency;
 use App\Api\OrderPresenter;
 use App\Enums\OrderStatus;
 use App\Enums\UnitType;
-use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Orders\Ordering;
 use App\Orders\OrderRules;
-use EduKSX\Core\Http\CursorPagination;
 use EduKSX\Core\Http\ETag;
 use EduKSX\Core\Problem\ProblemException;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator as ValidationValidator;
-use UnexpectedValueException;
 
 /** Eigene Bestellungen über die API (KONZEPT-SHOP Kapitel 7). Der Warenkorb gehört nicht dazu. */
-class MyOrdersController extends Controller
+class MyOrdersController extends ApiController
 {
     private const array FIELDS = ['budget_id', 'delivery_unit_id', 'class_unit_id', 'pupil_count', 'reason', 'total_cents', 'items'];
 
@@ -35,14 +31,9 @@ class MyOrdersController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $this->rejectUnknown(array_keys($request->query()), ['cursor', 'limit', 'sort']);
+        $this->filters($request);
 
-        try {
-            return new JsonResponse(CursorPagination::paginate($this->orders()->with('items'), $request, ['submitted_at'], '-submitted_at,-id', OrderPresenter::summary(...)));
-        } catch (QueryException|UnexpectedValueException $e) {
-            // ein selbst gebauter Cursor mit falschen Werten
-            throw $request->filled('cursor') ? ProblemException::common(422, 'invalid_cursor', 'Der Cursor ist ungültig.') : $e;
-        }
+        return $this->page($request, $this->orders()->with('items'), ['submitted_at'], '-submitted_at,-id', OrderPresenter::summary(...));
     }
 
     public function show(Request $request, string $id): JsonResponse
@@ -160,19 +151,5 @@ class MyOrdersController extends Controller
             'per_pupil' => $isPerPupil && ! $hasClass ? 'Stück je Kind geht nur mit class_unit_id und pupil_count.' : null,
             'spare_quantity' => ! $isPerPupil && isset($item['spare_quantity']) ? 'Eine Reserve gibt es nur mit per_pupil.' : null,
         ]);
-    }
-
-    /**
-     * Unbekannte Felder und Parameter ablehnen statt übergehen (API-Standard A2).
-     *
-     * @param  list<int|string>  $given
-     * @param  list<string>  $known
-     */
-    private function rejectUnknown(array $given, array $known, string $prefix = ''): void
-    {
-        $unknown = array_diff(array_map(strval(...), $given), $known);
-        if ($unknown !== []) {
-            throw ValidationException::withMessages(array_fill_keys(array_map(fn (string $field): string => $prefix.$field, $unknown), 'Dieses Feld gibt es nicht.'));
-        }
     }
 }
