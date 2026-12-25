@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Zustand einer Bestellung (KONZEPT-SHOP Kapitel 2); Freigabe und Einkauf ergänzen die weiteren. */
+/** Zustand einer Bestellung (KONZEPT-SHOP Kapitel 2); der Einkauf ergänzt die weiteren. */
 enum OrderStatus: string
 {
     case Draft = 'draft';
@@ -10,6 +10,8 @@ enum OrderStatus: string
     case Submitted = 'submitted';
     case Returned = 'returned';
     case Withdrawn = 'withdrawn';
+    case Rejected = 'rejected';
+    case Approved = 'approved';
 
     public function label(): string
     {
@@ -19,6 +21,8 @@ enum OrderStatus: string
             self::Submitted => 'Wartet auf Freigabe',
             self::Returned => 'Rückfrage',
             self::Withdrawn => 'Zurückgezogen',
+            self::Rejected => 'Abgelehnt',
+            self::Approved => 'Freigegeben',
         };
     }
 

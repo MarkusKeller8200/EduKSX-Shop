@@ -6,6 +6,7 @@ use App\Enums\Decision;
 use App\Enums\DecisionLevel;
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Models\OrderDecision;
 use App\Models\OrderItem;
 use App\Models\Organization;
 use App\Models\Product;
@@ -27,6 +28,9 @@ use Illuminate\Validation\ValidationException;
  */
 final class Ordering
 {
+    /** Freitexte, die sich leeren lassen: Begründung, freie Wünsche, Gründe der Entscheide. */
+    public const array TEXTS = ['reason', 'wishes', 'decisions'];
+
     /** Warenkorb der Person; `null`, solange nichts darin liegt. */
     public static function cart(User $user): ?Order
     {
@@ -136,19 +140,52 @@ final class Ordering
         foreach ($order->items as $item) {
             $item->save();
         }
+        $isWaiting = ! $order->hasOpenRequests();
         $order->update([
             'number' => $order->number ?? self::nextNumber($order->organization_id),
-            'status' => $order->hasOpenRequests() ? OrderStatus::Completing : OrderStatus::Submitted,
+            'status' => $isWaiting ? OrderStatus::Submitted : OrderStatus::Completing,
             'submitted_at' => now(),
+            'awaiting_since' => $isWaiting ? now() : null,
+            // nach einer Rückfrage verfallen frühere Freigaben
+            'round' => $order->status === OrderStatus::Returned ? $order->round + 1 : $order->round,
         ]);
     }
 
-    /** Rückfrage des Einkaufs zu einem freien Wunsch. */
+    /** Rückfrage an die bestellende Person, vom Einkauf oder von einer freigebenden Person. */
     public static function returnToRequester(Order $order, DecisionLevel $level, string $reason): void
     {
-        $order->decisions()->create(['level' => $level, 'decision' => Decision::Returned, 'decided_by_id' => CurrentUser::id(), 'reason' => $reason, 'amount_cents' => $order->totalCents()]);
-        $order->update(['status' => OrderStatus::Returned]);
-        LocalLogin::log('order.returned', $order->organization_id, new Actor('user', CurrentUser::id()), ['order_id' => $order->id, 'level' => $level->value]);
+        self::record($order, $level, Decision::Returned, $reason);
+        $order->update(['status' => OrderStatus::Returned, 'awaiting_since' => null]);
+    }
+
+    /** Entscheid festhalten; im Sicherheitsprotokoll ohne Grund. */
+    public static function record(Order $order, DecisionLevel $level, Decision $decision, ?string $reason): void
+    {
+        $order->decisions()->create(['level' => $level, 'decision' => $decision, 'decided_by_id' => CurrentUser::id(), 'reason' => $reason, 'amount_cents' => $order->totalCents(), 'round' => $order->round]);
+        LocalLogin::log("order.{$decision->value}", $order->organization_id, new Actor('user', CurrentUser::id()), ['order_id' => $order->id, 'level' => $level->value]);
+    }
+
+    /**
+     * Freitext leeren, in dem trotz Hinweis etwas steht, das nicht hineingehört (KONZEPT-SHOP Kapitel 6). In der Historie
+     * steht der Wert nie, im Protokoll nur, dass geleert wurde.
+     */
+    public static function eraseText(User $user, string $number, string $text): void
+    {
+        DB::transaction(function () use ($user, $number, $text): void {
+            $order = Order::query()->where('number', $number)->whereIn('budget_id', Approvals::budgetIds($user))->lockForUpdate()->first();
+            if ($order === null) {
+                throw ValidationException::withMessages(['number' => 'In Ihren Budgets gibt es keine Bestellung mit dieser Nummer.']);
+            }
+            if ($text === 'decisions' && $order->requested_by_id === $user->id) {
+                throw ValidationException::withMessages(['text' => 'Gründe zu Ihrer eigenen Bestellung entfernt eine andere zuständige Person.']);
+            }
+            match ($text) {
+                'reason' => $order->update(['reason' => null]),
+                'wishes' => $order->items()->where('is_free_request', true)->get()->each(fn (OrderItem $item): bool => $item->update(['name' => 'Freier Wunsch (Text entfernt)'])),
+                default => $order->decisions()->whereNotNull('reason')->get()->each(fn (OrderDecision $decision): bool => $decision->update(['reason' => null])),
+            };
+            LocalLogin::log('order.text_erased', $order->organization_id, new Actor('user', $user->id), ['order_id' => $order->id, 'text' => $text]);
+        });
     }
 
     /** Positionen in den Warenkorb übernehmen, mit heutigem Preis. @return int Anzahl Artikel, die es nicht mehr gibt */

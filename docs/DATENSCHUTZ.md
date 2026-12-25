@@ -19,7 +19,7 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
 **Status: OFFEN** (Hosting fehlt)
 
-Heute gibt es Konten, die Anmeldung, den Katalog, die Budgets und Bestellungen bis zum Einreichen, noch keine Freigaben. Zwecke, Grundlagen, Tabellen und Fristen stehen im
+Heute gibt es Konten, die Anmeldung, den Katalog, die Budgets und Bestellungen bis zur Freigabe. Zwecke, Grundlagen, Tabellen und Fristen stehen im
 [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md); der Teil «Bearbeitungen» entsteht aus dem Code.
 
 | Quelle             | Daten                                                                      | Ablage                | Empfänger                                                              | Status  |
@@ -30,7 +30,7 @@ Heute gibt es Konten, die Anmeldung, den Katalog, die Budgets und Bestellungen b
 | Anwendung          | Sicherheitsprotokoll, Historie                                             | Datenbank der Schule  | eigene Person über die Auskunft, Betrieb bei einem Vorfall             | Im Test |
 | Einkauf            | Artikel, Kategorien, MWST-Sätze und Lieferanten, von Hand oder aus einer Datei; keine Personen vorgesehen. Die Datei wird nicht gespeichert | Datenbank der Schule  | alle mit einem Konto; Kundennummer und E-Mail des Lieferanten nur der Einkauf | Im Test |
 | Finanzen           | Budgets der Schulhäuser und Fachschaften, Namen der Klassen, wer für ein Budget zuständig ist (Stufe, Beginn, Ende) | Datenbank der Schule  | Finanzen; Zuständige nur ihre Budgets ohne andere Namen; wer bestellt, sieht die Namen der Freigebenden; eigene Person über die Auskunft | Im Test |
-| Bestellungen       | wer bestellt, Artikel, Budget, Lieferort, Klasse und Anzahl, Begründung und Rückfragen (Freitext mit Hinweis) | Datenbank der Schule  | eigene Person; Einkauf nur freie Wünsche ohne Name, Klasse und Begründung; Namen der Freigebenden für alle, die bestellen | Im Test |
+| Bestellungen       | wer bestellt, Artikel, Budget, Lieferort, Klasse und Anzahl, Begründung, Entscheide mit Grund (Freitext mit Hinweis) | Datenbank der Schule  | eigene Person; Zuständige des Budgets ab dem Einreichen; Finanzen nur Summen; Einkauf nur freie Wünsche ohne Name, Klasse und Begründung; Namen der Freigebenden für alle, die bestellen | Im Test |
 | Hosting            | alles oben                                                                 | noch kein Server      | Betreiber des Servers, mit Vertrag                                     | Offen   |
 
 ## 2. Aufbewahrung und Löschung
@@ -45,7 +45,7 @@ Heute gibt es Konten, die Anmeldung, den Katalog, die Budgets und Bestellungen b
 | Historie zum Konto                             | so lange wie das Konto                                       | Offen   |
 | Katalog und dessen Historie (wer geändert hat) | solange in Gebrauch, dann inaktiv; Löschen folgt mit #27     | Offen   |
 | Warenkorb (ohne Historie) und Bestellung mit Rückfrage | 90 Tage ohne Änderung; Löschen folgt mit #27 | Offen   |
-| Zurückgezogene Bestellung | 1 Jahr nach dem letzten Schritt; Löschen folgt mit #27 | Offen   |
+| Zurückgezogene oder abgelehnte Bestellung | 1 Jahr nach dem letzten Schritt; Löschen folgt mit #27 | Offen   |
 | Eingereichte Bestellung ohne Entscheid | 1 Jahr, gilt dann als zurückgezogen; folgt mit #27 | Offen   |
 | Abgeschlossene Bestellung, Personenbezug | 2 Jahre nach Abschluss (SH5); Entfernen folgt mit #27 | Offen   |
 | Abgeschlossene Bestellung ohne Namen | 10 Jahre ab Abschluss des Rechnungsjahres; Löschen folgt mit #27 | Offen   |

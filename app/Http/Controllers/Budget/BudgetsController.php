@@ -9,6 +9,7 @@ use App\Models\Budget;
 use App\Models\BudgetApprover;
 use App\Models\OrganizationUnit;
 use App\Models\User;
+use App\Orders\BudgetState;
 use App\Support\Decimal;
 use App\Support\LocalDate;
 use Closure;
@@ -38,6 +39,7 @@ class BudgetsController extends Controller
         // wie viele verschiedene Personen heute freigeben, nur für die Finanzen
         $people = $seesAll ? BudgetApprover::query()->current()->toBase()->selectRaw('budget_id, count(distinct user_id) as total')->groupBy('budget_id')->pluck('total', 'budget_id') : null;
         $today = LocalDate::today();
+        $states = BudgetState::all($budgets);
 
         return Inertia::render('budgets/liste', [
             'budgets' => $budgets->map(fn (Budget $budget): array => [
@@ -47,7 +49,7 @@ class BudgetsController extends Controller
                 'account_code' => $budget->account_code,
                 'valid_from' => $budget->valid_from,
                 'valid_until' => $budget->valid_until,
-                'amount_cents' => $budget->amount_cents,
+                ...$states[$budget->id]->props(),
                 'approver_count' => $people === null ? null : (int) ($people[$budget->id] ?? 0),
                 'is_over' => $budget->valid_until < $today,
             ])->all(),

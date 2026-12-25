@@ -44,9 +44,9 @@ final class PersonalExport
     public const COLUMNS = [
         'users' => ['id', 'platform_id', 'name', 'email', 'role', 'last_login_on', 'disabled_at', 'created_at', 'updated_at'],
         'budget_approvers' => ['budget_id', 'level', 'valid_from', 'valid_until', 'created_at'],
-        'orders' => ['number', 'status', 'budget_id', 'delivery_unit_id', 'class_unit_id', 'pupil_count', 'reason', 'submitted_at', 'created_at'],
+        'orders' => ['number', 'status', 'budget_id', 'delivery_unit_id', 'class_unit_id', 'pupil_count', 'reason', 'submitted_at', 'round', 'awaiting_since', 'created_at'],
         'order_items' => ['order_id', 'name', 'quantity', 'per_pupil', 'spare_quantity', 'unit_price_cents', 'is_free_request'],
-        'order_decisions' => ['order_id', 'level', 'decision', 'reason', 'amount_cents', 'created_at'],
+        'order_decisions' => ['order_id', 'level', 'decision', 'reason', 'amount_cents', 'round', 'created_at'],
         'account_setups' => ['purpose', 'expires_at', 'created_at'],
         'auth_passkeys' => ['label', 'transports', 'backup_eligible', 'created_on', 'last_used_on'],
         'sessions' => ['ip_address', 'user_agent', 'last_activity'],
@@ -77,7 +77,7 @@ final class PersonalExport
         'settings' => true,
     ];
 
-    private const TIMES = ['disabled_at', 'created_at', 'updated_at', 'expires_at', 'submitted_at', 'occurred_at', 'released_at', 'decided_at'];
+    private const TIMES = ['disabled_at', 'created_at', 'updated_at', 'expires_at', 'submitted_at', 'awaiting_since', 'occurred_at', 'released_at', 'decided_at'];
 
     /** Was nur die Person selbst tut; auch ohne Angabe, wer gehandelt hat, nichts für die Administration. */
     private const OWN_ACTIONS = '/^(login\.|passkey\.|password\.|mfa\.(?!reset$))/';
@@ -166,13 +166,13 @@ final class PersonalExport
                 ->orderBy('a.valid_from')->orderBy('a.id')->select(['b.name as budget_id', 'a.level', 'a.valid_from', 'a.valid_until', 'a.created_at']),
             'orders' => self::orders($id, $isSelf)->leftJoin('budgets as b', 'b.id', '=', 'o.budget_id')
                 ->leftJoin('organization_units as d', 'd.id', '=', 'o.delivery_unit_id')->leftJoin('organization_units as c', 'c.id', '=', 'o.class_unit_id')
-                ->select(['o.number', 'o.status', 'b.name as budget_id', 'd.name as delivery_unit_id', 'c.name as class_unit_id', 'o.pupil_count', 'o.reason', 'o.submitted_at', 'o.created_at']),
+                ->select(['o.number', 'o.status', 'b.name as budget_id', 'd.name as delivery_unit_id', 'c.name as class_unit_id', 'o.pupil_count', 'o.reason', 'o.submitted_at', 'o.round', 'o.awaiting_since', 'o.created_at']),
             'order_items' => self::orders($id, $isSelf)->join('order_items as i', 'i.order_id', '=', 'o.id')->orderBy('i.id')
                 ->select(['o.number as order_id', 'i.quantity', 'i.per_pupil', 'i.spare_quantity', 'i.unit_price_cents', 'i.is_free_request'])
                 ->selectRaw($isSelf ? 'i.name' : "case when i.is_free_request then 'Freier Wunsch' else i.name end as name"),
             'order_decisions' => DB::table('order_decisions as e')->join('orders as o', 'o.id', '=', 'e.order_id')
                 ->where(fn (Builder $q): Builder => $q->where('o.requested_by_id', $id)->orWhere('e.decided_by_id', $id))->orderBy('e.created_at')->orderBy('e.id')
-                ->select(['o.number as order_id', 'e.level', 'e.decision', 'e.reason', 'e.amount_cents', 'e.created_at'])->selectRaw("case when e.decided_by_id = ? then 'actor' else 'target' end as person_role", [$id]),
+                ->select(['o.number as order_id', 'e.level', 'e.decision', 'e.reason', 'e.amount_cents', 'e.round', 'e.created_at'])->selectRaw("case when e.decided_by_id = ? then 'actor' else 'target' end as person_role", [$id]),
             'auth_passkeys' => DB::table(Passkeys::TABLE)->where('account_id', $id)->orderBy('created_on'),
             'sessions' => DB::table((string) config('session.table', 'sessions'))->where('user_id', $id)->orderByDesc('last_activity'),
             'data_changes' => self::changes($id, $isSelf),

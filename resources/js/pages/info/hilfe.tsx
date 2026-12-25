@@ -20,6 +20,7 @@ const SECTIONS = [
     ['konto', 'Mein Konto'],
     ['katalog', 'Katalog'],
     ['bestellen', 'Bestellen'],
+    ['freigeben', 'Freigeben'],
     ['einkauf', 'Einkauf'],
     ['budgets', 'Budgets'],
     ['verloren', 'Gerät verloren'],
@@ -32,7 +33,7 @@ export default function HelpPage() {
     return (
         <InfoLayout
             title="Hilfe"
-            lead="So arbeiten Sie mit EduKSX-Shop. Freigeben geht noch nicht. Die Bilder zeigen erfundene Personen."
+            lead="So arbeiten Sie mit EduKSX-Shop. Die Bilder zeigen erfundene Personen."
         >
             <nav aria-label="Inhalt dieser Seite">
                 <ul className="flex flex-wrap gap-x-5 gap-y-2 underline underline-offset-4">
@@ -154,6 +155,43 @@ export default function HelpPage() {
                     Sie den Stand. «Rückfrage» heisst: Passen Sie die Bestellung
                     an und reichen Sie sie nochmals ein. Sie können eine
                     Bestellung auch zurückziehen oder nochmals bestellen.
+                    Freigegebene Bestellungen lassen sich nicht mehr
+                    zurückziehen.
+                </p>
+            </InfoSection>
+            <InfoSection id="freigeben" title="Freigeben">
+                <p>
+                    Dieser Teil ist für Personen, die für ein Budget zuständig
+                    sind.
+                </p>
+                <ol>
+                    <li>
+                        Öffnen Sie <a href="/freigaben">Freigaben</a>. «Wartet
+                        auf Sie» heisst: Sie sind an der Reihe.
+                    </li>
+                    <li>
+                        Öffnen Sie eine Bestellung. Sie sehen Artikel,
+                        Begründung und wie viel im Budget noch verfügbar ist.
+                    </li>
+                    <li>
+                        Klicken Sie auf «Freigeben», «Rückfrage stellen» oder
+                        «Ablehnen». Ihren Grund liest auch, wer bestellt hat.
+                    </li>
+                </ol>
+                <p>
+                    Ab einem Betrag, den die Schule festlegt, entscheiden zwei
+                    Personen. Das gilt auch, wenn das Budget nicht reicht. Dann
+                    braucht jede Freigabe einen Grund. Ihre eigene Bestellung
+                    gibt immer jemand anderes frei.
+                </p>
+                <p>
+                    Manchmal müssen Sie nochmals mit dem Passkey bestätigen.
+                    Danach geben Sie Ihren Entscheid nochmals ein.
+                </p>
+                <p>
+                    Steht in einem Text etwas über ein Kind oder über die
+                    Gesundheit? Klicken Sie unter «Freigaben» auf «Text
+                    entfernen» und geben Sie die Bestellnummer ein.
                 </p>
             </InfoSection>
             <InfoSection id="einkauf" title="Einkauf">
@@ -215,6 +253,10 @@ export default function HelpPage() {
                     </li>
                 </ol>
                 <p>
+                    «Beantragt» wartet noch auf eine Freigabe. «Reserviert» ist
+                    freigegeben. «Verfügbar» ist der Rest.
+                </p>
+                <p>
                     Sich selbst können Sie nicht zuordnen. Sind Sie für ein
                     Budget zuständig, ändert jemand anderes dessen Kredit.
                 </p>
@@ -249,8 +291,9 @@ export default function HelpPage() {
                         wenn jemand die eigenen Daten sehen will.
                     </li>
                     <li>
-                        <a href="/admin/system">System</a>: Version ansehen und
-                        das Impressum ausfüllen.
+                        <a href="/admin/system">System</a>: Version ansehen, das
+                        Impressum ausfüllen und festlegen, ab welchem Betrag
+                        zwei Personen freigeben.
                     </li>
                 </ul>
                 <p>

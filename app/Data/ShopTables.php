@@ -120,6 +120,8 @@ final class ShopTables
                 'reason' => [self::P, 'Begründung', 'Freitext; mit Hinweis, keine Namen von Kindern einzutragen'],
                 'status' => [self::I, 'Zustand', '', OrderStatus::class],
                 'submitted_at' => [self::I, 'Eingereicht am'],
+                'round' => [self::I, 'Runde', 'steigt mit jedem Einreichen nach einer Rückfrage'],
+                'awaiting_since' => [self::I, 'Wartet auf Freigabe seit'],
             ]],
             'order_items' => ['kind' => TableKind::Organization, 'table' => ['Position', 'Positionen einer Bestellung', 'Name, Preis und Satz sind ein Abbild vom Einreichen'], 'columns' => [
                 'order_id' => [self::I, 'Bestellung'],
@@ -132,13 +134,14 @@ final class ShopTables
                 'vat_rate_basis_points' => [self::I, 'MWST-Satz', 'in Basispunkten; leer: freier Wunsch noch nicht ergänzt'],
                 'is_free_request' => [self::I, 'Freier Wunsch'],
             ]],
-            'order_decisions' => ['kind' => TableKind::Organization, 'table' => ['Entscheid', 'Rückfragen und Entscheide zu Bestellungen', 'wird nie geändert'], 'columns' => [
+            'order_decisions' => ['kind' => TableKind::Organization, 'table' => ['Entscheid', 'Rückfragen und Entscheide zu Bestellungen', 'wird nie geändert, höchstens der Grund geleert'], 'columns' => [
                 'order_id' => [self::I, 'Bestellung'],
                 'level' => [self::I, 'Stufe', '', DecisionLevel::class],
                 'decision' => [self::I, 'Entscheid', '', Decision::class],
                 'decided_by_id' => [self::P, 'Entschieden von', 'Verweis auf das Konto'],
                 'reason' => [self::P, 'Grund', 'Freitext; mit Hinweis, keine Namen von Kindern einzutragen'],
                 'amount_cents' => [self::I, 'Betrag', 'in Rappen, zum Zeitpunkt des Entscheids'],
+                'round' => [self::I, 'Runde', 'Freigaben gelten nur in der Runde der Bestellung'],
             ]],
         ];
     }

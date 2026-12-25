@@ -27,6 +27,7 @@ const INFO = [
 const ACCOUNT = [
     '/konto',
     '/bestaetigen',
+    '/freigaben',
     '/katalog',
     '/warenkorb',
     '/bestellungen',
@@ -42,6 +43,7 @@ const ACCOUNT = [
 ];
 /** Seite → Taste, die ihren Dialog öffnet */
 const DIALOGS = {
+    '/freigaben': 'Text entfernen',
     '/einkauf/artikel': 'Artikel anlegen',
     '/einkauf/kategorien': 'Kategorie anlegen',
     '/einkauf/lieferanten': 'Lieferant anlegen',
@@ -199,6 +201,32 @@ async function createOrder(page) {
     return [pathname, request];
 }
 
+/** Die Finanzen bestellen, die Administration ist zuständig und an der Reihe; gibt die Adresse der Freigabe zurück. */
+async function createApproval(finance, admin) {
+    await finance.goto(`${base}/katalog?suche=notebook`);
+    await finance
+        .getByRole('button', { name: 'Notebook 14 Zoll in den Warenkorb' })
+        .click();
+    await finance.getByRole('button', { name: 'Hinzufügen' }).click();
+    await finance.getByText('In den Warenkorb gelegt.').waitFor();
+    await finance.goto(`${base}/warenkorb`);
+    await finance
+        .getByLabel('Budget')
+        .selectOption('ICT-Geräte (Schulhaus Dorf)');
+    await finance.getByLabel('Begründung').fill('Für den Unterricht');
+    await finance.getByRole('button', { name: 'Einreichen' }).click();
+    await finance.getByText('Wartet auf Freigabe').waitFor();
+    const path = new URL(finance.url()).pathname.replace(
+        '/bestellungen/',
+        '/freigaben/',
+    );
+    await admin.goto(base + path);
+    await admin.getByRole('button', { name: 'Freigeben', exact: true }).click();
+    await analyse(admin, '/freigaben/… (Dialog)');
+
+    return path;
+}
+
 /** Alle Seiten in allen Ansichten; hell und dunkel laufen gleichzeitig in zwei Tabs. */
 async function check(context, who, paths) {
     await Promise.all(
@@ -229,12 +257,14 @@ try {
     await signIn(finance.page, financeLink());
     const budget = await createBudget(finance.page);
     const orders = await createOrder(admin.page);
+    const approval = await createApproval(finance.page, admin.page);
     await Promise.all([
         check(guest.context, 'ohne Anmeldung', [...INFO, '/anmelden']),
         check(admin.context, 'Administration', [
             ...INFO,
             ...ACCOUNT,
             ...orders,
+            approval,
         ]),
         check(finance.context, 'Finanzen', [
             '/budgets',

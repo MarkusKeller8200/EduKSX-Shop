@@ -32,9 +32,9 @@ export default function PrivacyPage({
                 <p>
                     Über EduKSX-Shop bestellen Mitarbeitende Hard- und Software.
                     Im Moment gibt es Konten, die Anmeldung, den Katalog, die
-                    Budgets und Bestellungen bis zum Einreichen. Die Daten
-                    dienen dazu, dass nur berechtigte Personen hineinkommen, und
-                    nicht dazu, Verhalten zu überwachen.
+                    Budgets und Bestellungen bis zur Freigabe. Die Daten dienen
+                    dazu, dass nur berechtigte Personen hineinkommen, und nicht
+                    dazu, Verhalten zu überwachen.
                 </p>
             </InfoSection>
             <InfoSection id="daten" title="Welche Daten?">
@@ -63,16 +63,19 @@ export default function PrivacyPage({
                         abgelaufene Sitzungen, Bestätigungen, Einrichtungslinks
                         und Änderungen an Passkeys, Codes und Passwort; dazu,
                         wer ein Konto angelegt, gesperrt oder freigegeben hat,
-                        wer eine Auskunft erstellt hat, wer zu einer Bestellung
-                        zurückgefragt hat, wer ein Budget angelegt oder geändert
-                        hat und wer Personen zugeordnet oder eine Zuständigkeit
-                        beendet hat.
+                        wer eine Auskunft erstellt hat, wer eine Bestellung
+                        freigegeben, abgelehnt oder zurückgegeben hat, wer einen
+                        Text daraus entfernt hat, wer den Betrag für die zweite
+                        Freigabe geändert hat, wer ein Budget angelegt oder
+                        geändert hat und wer Personen zugeordnet oder eine
+                        Zuständigkeit beendet hat.
                     </li>
                     <li>
                         Bestellungen: was Sie bestellen, für welches Budget,
-                        wohin und warum, dazu Rückfragen. Von Kindern nur die
-                        Klasse und die Anzahl. Der Shop wertet nicht aus, wer
-                        wie viel bestellt.
+                        wohin und warum. Dazu, wer wann freigegeben, abgelehnt
+                        oder zurückgefragt hat und mit welchem Grund. Von
+                        Kindern nur die Klasse und die Anzahl. Der Shop wertet
+                        nicht aus, wer wie viel bestellt.
                     </li>
                     <li>
                         Budgets: ob und wie lange Sie für ein Budget zuständig
@@ -99,7 +102,22 @@ export default function PrivacyPage({
                         Nutzung Ihrer Passkeys sieht sie nicht.
                     </li>
                     <li>
-                        Ihre Bestellungen und den Warenkorb sehen nur Sie.
+                        Den Warenkorb sehen nur Sie. Eine eingereichte
+                        Bestellung sehen auch die Personen, die für das Budget
+                        zuständig sind: Ihren Namen, die Artikel, die Klasse und
+                        die Begründung. Fragt der Einkauf zurück, sehen sie sie
+                        erst wieder nach dem Einreichen. Ziehen Sie sie zurück
+                        oder wird sie abgelehnt, sieht sie nur noch, wer etwas
+                        dazu entschieden hat.
+                    </li>
+                    <li>
+                        Wer freigibt, sieht auch, wer sonst dazu entschieden
+                        hat. Sie selbst sehen den Entscheid und den Grund, nicht
+                        den Namen. Die Finanzen sehen nur Beträge je Budget.
+                        Bestellt für ein Budget nur eine Person, lässt sich
+                        daraus auf sie schliessen.
+                    </li>
+                    <li>
                         Enthält eine Bestellung einen freien Wunsch, sieht der
                         Einkauf die Artikel, die Mengen und den Lieferort, bis
                         er den Wunsch ergänzt hat. Ihren Namen, die Klasse und
@@ -157,8 +175,9 @@ export default function PrivacyPage({
                     </li>
                     <li>
                         Protokoll der An- und Abmeldungen, Bestätigungen und
-                        Änderungen an Passkeys, Codes, Passwort, Budgets und
-                        Rückfragen zu Bestellungen: {securityLogDays} Tage.
+                        Änderungen an Passkeys, Codes, Passwort und Budgets, der
+                        Entscheide zu Bestellungen, der entfernten Texte und der
+                        Grenze für die zweite Freigabe: {securityLogDays} Tage.
                         Einträge zu Änderungen an Konten, zu Einrichtungslinks,
                         zu Zuständigkeiten und zu Auskünften: {accountLogYears}{' '}
                         Jahre.
@@ -169,11 +188,12 @@ export default function PrivacyPage({
                     </li>
                     <li>
                         Bestellungen: Warenkorb und Rückfragen 90 Tage ohne
-                        Änderung, zurückgezogene 1 Jahr. Ohne Entscheid gelten
-                        sie nach 1 Jahr als zurückgezogen. Bei abgeschlossenen
-                        fällt Ihr Name nach 2 Jahren weg, der Rest nach 10
-                        Jahren. Das automatische Löschen folgt vor dem
-                        Echtbetrieb. Den Warenkorb leeren Sie jederzeit selbst.
+                        Änderung, zurückgezogene und abgelehnte 1 Jahr. Ohne
+                        Entscheid gelten sie nach 1 Jahr als zurückgezogen. Bei
+                        abgeschlossenen fällt Ihr Name nach 2 Jahren weg, der
+                        Rest nach 10 Jahren. Das automatische Löschen folgt vor
+                        dem Echtbetrieb. Den Warenkorb leeren Sie jederzeit
+                        selbst.
                     </li>
                     <li>
                         Zuständigkeit für ein Budget: 2 Jahre nach ihrem Ende.

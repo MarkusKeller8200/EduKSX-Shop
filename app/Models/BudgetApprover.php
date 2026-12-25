@@ -46,6 +46,14 @@ class BudgetApprover extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** Wie `current()`, für schon geladene Zuständigkeiten samt Konto. */
+    public function isCurrent(): bool
+    {
+        $today = LocalDate::today();
+
+        return $this->valid_from <= $today && $this->valid_until >= $today && $this->user->isActive();
+    }
+
     /**
      * Heute gültig; Konten, die gesperrt sind, zählen nicht.
      *

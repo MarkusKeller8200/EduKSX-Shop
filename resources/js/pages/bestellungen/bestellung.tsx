@@ -24,7 +24,12 @@ import FormDialog from '@/components/form-dialog';
 import Options, { type Option } from '@/components/options';
 import AppLayout from '@/layouts/app-layout';
 import { chf, day, percent } from '@/lib/format';
-import { type OrderStatus, STATUS_VARIANT } from '@/lib/order-status';
+import {
+    type Decision,
+    DECISION_VARIANT,
+    type OrderStatus,
+    STATUS_VARIANT,
+} from '@/lib/order-status';
 
 type Order = {
     id: string;
@@ -62,7 +67,8 @@ type Item = {
 type Question = {
     id: string;
     from: string;
-    decision: string;
+    decision: Decision;
+    decision_label: string;
     reason: string | null;
     decided_on: string;
 };
@@ -73,7 +79,7 @@ type Props = {
     items: Item[];
     questions: Question[];
     isEditable: boolean;
-    budgets: (Option & { approvers: string[] })[];
+    budgets: (Option & { approvers: string[]; is_short: boolean })[];
     houses: Option[];
     classes: Option[];
 };
@@ -122,9 +128,9 @@ export default function OrderPage(props: Props) {
                         order?.status === 'returned' &&
                         index === questions.length - 1
                             ? 'warning'
-                            : 'info'
+                            : DECISION_VARIANT[question.decision]
                     }
-                    title={`${question.decision}, ${question.from}, ${day(question.decided_on)}`}
+                    title={`${question.decision_label}, ${question.from}, ${day(question.decided_on)}`}
                 >
                     {question.reason}
                 </Alert>
@@ -526,6 +532,13 @@ function DetailsForm({
                             ? `Es gibt frei: ${budget.approvers.join(' oder ')}.`
                             : 'Für dieses Budget ist ausser Ihnen noch niemand zuständig. Sie können einreichen, die Finanzen ordnen jemanden zu.'}
                     </p>
+                ) : null}
+                {budget?.is_short ? (
+                    <Alert variant="warning" announce>
+                        Der Betrag ist höher als der verfügbare Rest in diesem
+                        Budget. Sie können einreichen, freigeben müssen dann
+                        zwei Personen.
+                    </Alert>
                 ) : null}
                 <Field
                     label="Lieferort"

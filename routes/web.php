@@ -11,6 +11,7 @@ use App\Http\Controllers\Budget\BudgetApproversController;
 use App\Http\Controllers\Budget\BudgetsController;
 use App\Http\Controllers\Budget\OrganizationUnitsController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\Orders\ApprovalsController;
 use App\Http\Controllers\Orders\OrderItemsController;
 use App\Http\Controllers\Orders\OrdersController;
 use App\Http\Controllers\Pages\InfoPages;
@@ -100,6 +101,15 @@ Route::middleware('auth')->group(function (): void {
             Route::delete('/{item}', 'destroy')->whereUuid('item');
         });
     });
+    // Freigaben: nur für Budgets, für die jemand heute zuständig ist; entscheiden nur mit frischer Bestätigung
+    Route::controller(ApprovalsController::class)->prefix('freigaben')->group(function (): void {
+        Route::middleware('can:budget_orders.read')->group(function (): void {
+            Route::get('/', 'index')->name('approvals');
+            Route::get('/{id}', 'show')->whereUuid('id');
+        });
+        Route::post('/{id}/entscheid', 'decide')->whereUuid('id')->middleware(['can:budget_orders.decide', 'eduksx.step-up']);
+        Route::post('/text-entfernen', 'eraseText')->middleware(['can:order_texts.erase', 'eduksx.step-up']);
+    });
     Route::middleware('can:free_requests.write')->controller(FreeRequestsController::class)->prefix('einkauf/wuensche')->group(function (): void {
         Route::get('/', 'index')->name('purchasing.requests');
         Route::get('/{id}', 'show')->whereUuid('id');
@@ -161,6 +171,7 @@ Route::middleware('auth')->group(function (): void {
 
         Route::controller(SystemController::class)->prefix('system')->group(function (): void {
             Route::get('/', 'show')->name('admin.system');
+            Route::put('/freigabe', 'updateApprovalLimit')->middleware(['can:system.write', 'eduksx.step-up'])->name('admin.approval-limit');
             Route::put('/impressum', 'updateImprint')->middleware('can:system.write')->name('admin.imprint');
         });
     });

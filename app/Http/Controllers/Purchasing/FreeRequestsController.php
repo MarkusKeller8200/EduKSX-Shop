@@ -84,7 +84,7 @@ class FreeRequestsController extends Controller
             if ($order->hasOpenRequests()) {
                 throw ValidationException::withMessages(['items' => 'Bitte zuerst jeden freien Wunsch ergänzen.']);
             }
-            $order->update(['status' => OrderStatus::Submitted]);
+            $order->update(['status' => OrderStatus::Submitted, 'awaiting_since' => now()]);
         });
 
         return redirect()->route('purchasing.requests')->with('status', 'Weitergegeben. Die Bestellung wartet jetzt auf die Freigabe.');

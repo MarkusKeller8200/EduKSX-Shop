@@ -16,7 +16,9 @@ return [
         'own_orders.write' => ['scope_action' => 'write', 'label' => 'Eigene Bestellungen erfassen, einreichen und zurückziehen'],
         'free_requests.write' => ['scope_action' => 'write', 'label' => 'Freie Wünsche beim Einkauf lesen und ergänzen, ohne Begründung'],
         // «read» gäbe das Recht nach RO1 auch reader; Budgets liest nur, wer zuständig ist, und die Finanzen (wie accounts.read)
-        'budget_orders.read' => ['scope_action' => 'admin', 'label' => 'Stand der eigenen Budgets lesen', 'class' => 'normal'],
+        'budget_orders.read' => ['scope_action' => 'admin', 'label' => 'Bestellungen und Stand der eigenen Budgets lesen', 'class' => 'normal'],
+        'budget_orders.decide' => ['scope_action' => 'write', 'label' => 'Bestellungen der eigenen Budgets freigeben, zurückgeben oder ablehnen', 'class' => 'privileged'],
+        'order_texts.erase' => ['scope_action' => 'write', 'label' => 'Freitext einer Bestellung der eigenen Budgets entfernen', 'class' => 'privileged'],
         'budgets.read' => ['scope_action' => 'admin', 'label' => 'Alle Budgets lesen', 'class' => 'normal'],
         'budgets.write' => ['scope_action' => 'write', 'label' => 'Budgets, Schulhäuser, Fachschaften, Klassen und Zuständigkeiten pflegen', 'class' => 'privileged'],
         'administration.access' => ['scope_action' => 'admin', 'label' => 'Administration der eigenen Organisation öffnen'],
@@ -27,7 +29,7 @@ return [
     ],
     'roles' => [
         'reader' => ['own_account.read', 'own_account.write', 'products.read', 'own_orders.read', 'own_orders.write'],
-        'approver' => ['budget_orders.read'],
+        'approver' => ['budget_orders.read', 'budget_orders.decide', 'order_texts.erase'],
         'finance' => ['reader', 'budgets.read', 'budgets.write'],
         'editor' => ['reader', 'products.write', 'free_requests.write'],
         'admin' => ['editor', 'administration.access', 'accounts.read', 'accounts.lock', 'accounts.export', 'system.write'],

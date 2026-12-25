@@ -14,6 +14,7 @@ import {
     ShoppingBasket,
     ShoppingCart,
     Sparkles,
+    Stamp,
     Tags,
     Truck,
     Users,
@@ -95,6 +96,13 @@ export function navGroups(can: Can, counts?: Counts | null): NavGroup[] {
             label: 'Finanzen',
             icon: <Coins />,
             items: [
+                can['budget_orders.read'] &&
+                    link(
+                        'freigaben',
+                        counted('Freigaben', counts?.approvals),
+                        '/freigaben',
+                        <Stamp />,
+                    ),
                 (can['budgets.read'] || can['budget_orders.read']) &&
                     link('budgets', 'Budgets', '/budgets', <Wallet />),
                 can['budgets.write'] &&
