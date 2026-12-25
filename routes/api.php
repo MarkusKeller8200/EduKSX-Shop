@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\DataExportController;
 use App\Http\Controllers\Api\MyOrdersController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +14,9 @@ Route::middleware(['auth', 'throttle:api-account'])->group(function (): void {
         });
         Route::post('/', 'store')->middleware(['can:own_orders.write', 'throttle:api-orders']);
     });
+
+    // wie «Meine Daten» in der Oberfläche nur mit frischer Bestätigung (Passkey), sonst 423
+    Route::get('me/data-export', [DataExportController::class, 'show'])->middleware(['can:own_account.read', 'throttle:api-export', 'eduksx.step-up']);
 
     // Auswahl zum Bestellen, mit denselben Rechten wie Katalog und Warenkorb in der Oberfläche
     Route::controller(CatalogController::class)->group(function (): void {

@@ -85,6 +85,40 @@ final class PrivacyTest extends ShopTestCase
         $this->assertLogged('export.personal_data', ['user_id' => $user->id]);
     }
 
+    /** #36: derselbe Inhalt wie in der Oberfläche, mit denselben Hürden. */
+    public function test_auskunft_ueber_die_api(): void
+    {
+        $path = '/api/v1/me/data-export';
+        $this->getJson($path)->assertUnauthorized();
+        $user = $this->signedIn();
+        $this->fillEveryTable($user, 'Mein Telefon', '192.0.2.7', withPasskey: false);
+        $this->freezeTime();
+        $page = $this->postJson('/konto/daten')->assertOk()->json();
+        DB::table('security_events')->where('action', 'export.personal_data')->delete();
+        $response = $this->getJson($path)->assertOk();
+        $this->assertSame($page, $response->json());
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        $this->assertNoSecrets($user, (string) $response->getContent());
+        $this->assertLogged('export.personal_data', ['user_id' => $user->id]);
+        $schemas = json_decode((string) file_get_contents(base_path('openapi/shop-v1.json')), true, flags: JSON_THROW_ON_ERROR)['components']['schemas'];
+        $this->assertSame(array_keys($schemas['DataExport']['properties']), array_keys((array) $response->json()));
+        $this->assertSame(array_keys($schemas['DataExportTable']['properties']), array_keys((array) $response->json('data.users')));
+
+        $this->getJson("{$path}?user_id={$user->id}")->assertUnprocessable();
+        foreach (['cross-site', 'same-site'] as $site) {
+            $this->getJson($path, ['Sec-Fetch-Site' => $site])->assertForbidden();
+        }
+        $this->travel(11)->minutes();
+        $this->getJson($path)->assertStatus(423)->assertHeader('Content-Type', 'application/problem+json')->assertJsonPath('code', 'step_up_required')
+            ->assertJsonPath('detail', 'Bitte zuerst mit dem Passkey bestätigen und danach wiederholen.');
+        $this->get($path)->assertStatus(423);
+        $this->assertSame(1, DB::table('security_events')->where('action', 'export.personal_data')->count());
+        for ($i = 0; $i < 3; $i++) {
+            $this->getJson($path)->assertStatus(423);
+        }
+        $this->getJson($path)->assertTooManyRequests();
+    }
+
     public function test_auskunft_der_administration_zeigt_kein_verhalten(): void
     {
         $user = $this->account();

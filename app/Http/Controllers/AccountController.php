@@ -64,13 +64,10 @@ class AccountController extends Controller
         return $this->json(['codes' => $codes]);
     }
 
-    /** «Meine Daten» (DB B8): vor der Ausgabe im Sicherheitsprotokoll, auf dem Server bleibt nichts liegen. */
+    /** «Meine Daten» (DB B8) */
     public function export(): JsonResponse
     {
-        $user = $this->me();
-        LocalLogin::log('export.personal_data', $user->organization_id, new Actor('user', $user->id), ['user_id' => $user->id]);
-
-        return $this->json(PersonalExport::forSelf($user));
+        return $this->json(PersonalExport::handOver($this->me()));
     }
 
     public function password(Request $request): RedirectResponse

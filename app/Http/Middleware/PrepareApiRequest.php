@@ -22,6 +22,10 @@ final class PrepareApiRequest
     {
         $request->headers->set('Accept', 'application/json');
         try {
+            // auch lesend: Ein Link auf einer fremden Seite soll keine Auskunft auslösen
+            if (in_array($request->headers->get('Sec-Fetch-Site'), ['cross-site', 'same-site'], true)) {
+                throw ProblemException::common(403, 'forbidden', 'Die Anfrage kommt von einer fremden Seite.');
+            }
             if (! $request->isMethodSafe()) {
                 $this->check($request);
             }

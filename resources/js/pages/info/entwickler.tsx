@@ -49,6 +49,12 @@ export default function DevelopersPage() {
                     <code>/api/v1/me/budgets</code>.
                 </p>
                 <p>
+                    Ihre Daten laden Sie unter{' '}
+                    <code>/api/v1/me/data-export</code> herunter, sofern Sie
+                    sich in den letzten 10 Minuten mit dem Passkey bestätigt
+                    haben. Sonst kommt <code>423</code>.
+                </p>
+                <p>
                     Eine neue Bestellung verlangt die Kopfzeile{' '}
                     <code>Idempotency-Key</code>: Kommt dieselbe Anfrage
                     innerhalb von 24 Stunden zweimal, entsteht nur eine

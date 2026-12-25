@@ -174,7 +174,7 @@ Keine. Der Shop sendet nichts an Dritte. Wer den Server betreibt, wird mit dem e
 | Recht | Umsetzung | Status |
 | --- | --- | --- |
 | Auskunft | «Meine Daten» unter «Mein Konto»; auf Gesuch per Brief «Auskunft» unter Administration › Benutzer | Im Test |
-| Auskunft über die API (`GET /api/v1/me/data-export`, API-Standard C9) | folgt mit #36, nötig vor dem ersten produktiven Release | Offen |
+| Auskunft über die API (`GET /api/v1/me/data-export`, API-Standard C9) | gleich wie «Meine Daten», nur mit frischer Bestätigung (#36) | Im Test |
 | Berichtigung | Name und E-Mail ändert vorerst die Person, die den Server betreut | Offen |
 | Löschung | Konto löschen mit Frist nach dem Austritt | Offen |
 | Einschränkung (`is_processing_restricted`, DB B13) | – | Offen |

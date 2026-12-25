@@ -4,7 +4,9 @@ namespace App\Data;
 
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Auth\Passkeys;
+use EduKSX\Core\Data\Actor;
 use EduKSX\Core\Data\DataChanges;
 use EduKSX\Core\Data\Descriptions;
 use EduKSX\Core\Security\SecurityLog;
@@ -92,6 +94,19 @@ final class PersonalExport
 
     /** Framework-Tabelle ohne Beschreibung im Datenkatalog. */
     private const SESSION_TERMS = ['ip_address' => 'IP-Adresse', 'user_agent' => 'Browser und Gerät', 'last_activity' => 'Letzte Aktivität'];
+
+    /**
+     * Herausgabe an die Person selbst, Oberfläche und API: vorher im Sicherheitsprotokoll, auf dem Server bleibt nichts
+     * liegen.
+     *
+     * @return array<string, mixed>
+     */
+    public static function handOver(User $user): array
+    {
+        LocalLogin::log('export.personal_data', $user->organization_id, new Actor('user', $user->id), ['user_id' => $user->id]);
+
+        return self::forSelf($user);
+    }
 
     /** @return array<string, mixed> */
     public static function forSelf(User $user): array
