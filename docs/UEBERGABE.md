@@ -21,14 +21,15 @@ danach wird er geschlossen.
 | ---------------------------------------------------------------------------------------------------------------- | --------- |
 | #1 Abgleich mit EduKSX-Architektur 0.4.0: Grundgerüst nach Modulvorlage planen                                   | Offen     |
 | Steckbrief `docs/PROJEKTSTART.md` mit Grundgerüst bestätigt (24.12.2026)                                         | Erledigt  |
-| #7 Konzept shop `docs/KONZEPT-SHOP.md`: SH1–SH5 entschieden, zwei Punkte in EduKSX-Architektur offen (Kapitel 9) | In Arbeit |
+| #7 Konzept shop `docs/KONZEPT-SHOP.md`: SH1–SH5 entschieden, drei Punkte in EduKSX-Architektur offen (Kapitel 9) | In Arbeit |
 | #21 Katalog mit Import: gemergt (#29), Testliste offen                                                           | Im Test   |
 | #23 Budgets, Schulhäuser, Zuständigkeiten: gemergt (#31), Testliste offen | Im Test |
 | #24 Warenkorb und Klassenbestellung: gemergt (#33), Testliste offen | Im Test |
 | #25 Freigabe mit Budgetstand: gemergt (#34), Testliste offen | Im Test |
-| #26 Einkauf, Lieferung, Rechnungsbetrag, Bestellbeleg: umgesetzt, Pull Request | Im Test |
+| #26 Einkauf, Lieferung, Rechnungsbetrag, Bestellbeleg: gemergt (#35), Testliste offen | Im Test |
 | #22, #27 Umsetzung des Konzepts shop, je Schritt ein Issue mit `triage`                                      | Offen     |
-| #32 API für eigene Bestellungen (Konzept Kapitel 7), mit `triage` | Offen |
+| #32 API für eigene Bestellungen: umgesetzt, Pull Request | Im Test |
+| #36 API: Auskunft, #37 API: Katalog und Auswahllisten, beide mit `triage` | Offen |
 | #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Abnahme offen                                | In Arbeit |
 | Ruleset: Pflichtprüfung «pruefungen» durch «ci» ersetzt, alten Workflow gelöscht (24.12.2026)                    | Erledigt  |
 | Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)                        | Erledigt  |
@@ -41,7 +42,8 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 
 **Aufgaben für die nächste Version** (aus Chats; je ein Issue mit `triage` im Meilenstein der nächsten Version)
 
-- keine
+- #36 API: Auskunft über die eigenen Daten
+- #37 API: Katalog und Auswahllisten lesen
 
 **Abgelegte Dateien aus Chats:** `docs/plan/PLAN-8-GRUNDGERUEST.md`
 
@@ -54,6 +56,7 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 - Bestellungen ändern nur über `App\Orders\Ordering`. Positionen einer Bestellung gibt es im Einkauf ohne Name, Klasse und Begründung.
 - Freigaben nur über `App\Orders\Approvals`: Wer an der Reihe ist, sagt `nextApprovers`; Freigaben zählen nur in der Runde (`orders.round`) der Bestellung. Zuerst das Budget sperren, dann die Bestellung. 
 - Einkauf nur über `App\Orders\Purchasing`: Der Zustand folgt aus den Positionen (`refreshStatus`), nie von Hand setzen. Jede Position wird höchstens einmal bestellt; Storno gilt für alles noch nicht Gelieferte. Reserviert ist der Preis des Lieferanten, verbraucht der Rechnungsbetrag.
+- API: Beschreibung zuerst in `openapi/shop-v1.json`, dann `routes/api.php`; Felder nur über einen Presenter in `App\Api`, was etwas anlegt läuft über `App\Api\Idempotency`. Rahmen und Schutz vor fremden Seiten: `PrepareApiRequest`. Auswahl und Regeln teilen Oberfläche und API in `App\Orders\OrderRules`.
 - PDF: `App\Support\PdfDocument` (Text und Tabellen, ohne Bibliothek), Inhalte in `App\Orders\PurchasingPdf`; nie Namen im PDF für den Lieferanten.
 - Formulare: `components/form-dialog.tsx` schickt `lock_version` mit; Meldungen der Regeln stehen in `lang/de/validation.php` (neue Regel: Text ergänzen).
 - Image bauen und starten: `docs/DEPLOY.md`. Die Container führen kein Zugriffsprotokoll, weil Einrichtungslinks in der Adresse stehen.

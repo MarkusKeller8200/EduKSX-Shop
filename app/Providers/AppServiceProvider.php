@@ -55,5 +55,8 @@ class AppServiceProvider extends ServiceProvider
 
         // je Adresse und grosszügig, weil sich eine Schule oft eine Adresse teilt
         RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(120)->by('login:'.PseudonymousKey::of('shop-login', (string) $request->ip())));
+        // je Konto: Hinter einer Adresse steht oft eine ganze Schule (API-Standard C5)
+        RateLimiter::for('api-account', fn (Request $request): Limit => Limit::perMinute((int) config('eduksx.rate_limit.api'))->by('api:'.CurrentUser::id()));
+        RateLimiter::for('api-orders', fn (Request $request): Limit => Limit::perMinute(10)->by('api-orders:'.CurrentUser::id()));
     }
 }

@@ -102,8 +102,8 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 | Geltungsbereich | Organisation |
 | Betroffene | Mitarbeitende, die bestellen, entscheiden, einkaufen oder eine Lieferung bestätigen; von Lernenden nur Klasse und Anzahl |
 | Empfänger | eigene Person: eigene Bestellungen ohne Namen der Entscheidenden; Zuständige: eingereichte, zurückgegebene und freigegebene Bestellungen ihrer Budgets mit Namen, abgelehnte und zurückgezogene nur, wer entschieden hat; Finanzen: Summen je Budget und ab dem Abschluss den Bestellbeleg mit den Namen der Freigebenden, jeder Abruf protokolliert; Einkauf: Bestellungen mit einem freien Wunsch, bis er ergänzt ist, und freigegebene Positionen, ohne Begründung und Klasse; wer bestellt hat, nur zur Übergabe bis zum Rechnungsbetrag; Lieferant: Name und Adresse der Schule, Lieferort, Nummer und Positionen, keine Namen; Administration wie der Einkauf, alles Weitere nur in einer Auskunft auf Gesuch, ohne Entwürfe und Freitexte |
-| Löschfrist | Entwürfe und Rückfragen 90 Tage ohne Änderung; zurückgezogene, abgelehnte und stornierte Bestellungen 1 Jahr; ohne Entscheid 1 Jahr, dann gelten sie als zurückgezogen; abgeschlossene mit Personenbezug 2 Jahre, danach ohne Namen bis 10 Jahre nach dem Rechnungsjahr (SH5, ZU PRÜFEN); Löschen folgt mit #27 |
-| Vorgänge | anzeigen, in den Warenkorb legen, einreichen, zurückziehen, nochmals bestellen, freien Wunsch ergänzen, freigeben, ablehnen, Rückfrage stellen, Text entfernen, beim Lieferanten bestellen, neue Freigabe verlangen, stornieren, Lieferung bestätigen, Rechnungsbetrag erfassen, Bestellbeleg abrufen, Warenkorb leeren, Auskunft erstellen |
+| Löschfrist | Entwürfe und Rückfragen 90 Tage ohne Änderung; zurückgezogene, abgelehnte und stornierte Bestellungen 1 Jahr; ohne Entscheid 1 Jahr, dann gelten sie als zurückgezogen; abgeschlossene mit Personenbezug 2 Jahre, danach ohne Namen bis 10 Jahre nach dem Rechnungsjahr (SH5, ZU PRÜFEN); Löschen folgt mit #27; Schlüssel der API mit der Antwort 24 Stunden |
+| Vorgänge | anzeigen, in den Warenkorb legen, einreichen, über die API lesen und einreichen, zurückziehen, nochmals bestellen, freien Wunsch ergänzen, freigeben, ablehnen, Rückfrage stellen, Text entfernen, beim Lieferanten bestellen, neue Freigabe verlangen, stornieren, Lieferung bestätigen, Rechnungsbetrag erfassen, Bestellbeleg abrufen, Warenkorb leeren, Auskunft erstellen |
 
 | Tabelle | Inhalt | Höchste Datenklasse | Stufe Kanton Zürich |
 | --- | --- | --- | --- |
@@ -114,6 +114,7 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 | `purchase_order_items` | Bestellte Position | personenbezogen | intern |
 | `goods_receipts` | Lieferung | personenbezogen | intern |
 | `supplier_invoices` | Rechnungsbetrag | personenbezogen | intern |
+| `idempotency_keys` | Schlüssel der API | geheim | vertraulich |
 
 ### Katalog führen, aus dem Mitarbeitende Hard- und Software für die Schule wählen (`catalog`)
 
@@ -173,7 +174,7 @@ Keine. Der Shop sendet nichts an Dritte. Wer den Server betreibt, wird mit dem e
 | Recht | Umsetzung | Status |
 | --- | --- | --- |
 | Auskunft | «Meine Daten» unter «Mein Konto»; auf Gesuch per Brief «Auskunft» unter Administration › Benutzer | Im Test |
-| Auskunft über die API (`GET /api/v1/me/data-export`, API-Standard C9) | mit der ersten API des Moduls | Offen |
+| Auskunft über die API (`GET /api/v1/me/data-export`, API-Standard C9) | folgt mit #36, nötig vor dem ersten produktiven Release | Offen |
 | Berichtigung | Name und E-Mail ändert vorerst die Person, die den Server betreut | Offen |
 | Löschung | Konto löschen mit Frist nach dem Austritt | Offen |
 | Einschränkung (`is_processing_restricted`, DB B13) | – | Offen |

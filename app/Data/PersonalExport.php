@@ -51,6 +51,7 @@ final class PersonalExport
         'order_decisions' => ['order_id', 'level', 'decision', 'reason', 'amount_cents', 'round', 'created_at'],
         'purchase_orders' => ['number', 'supplier_id', 'ordered_on', 'created_at'],
         'goods_receipts' => ['purchase_order_item_id', 'quantity', 'received_on', 'created_at'],
+        'idempotency_keys' => ['operation', 'order_id', 'created_at'],
         'account_setups' => ['purpose', 'expires_at', 'created_at'],
         'auth_passkeys' => ['label', 'transports', 'backup_eligible', 'created_on', 'last_used_on'],
         'sessions' => ['ip_address', 'user_agent', 'last_activity'],
@@ -74,6 +75,7 @@ final class PersonalExport
         'users' => ['last_login_on', 'updated_at'],
         'orders' => ['reason', 'cancel_reason'],
         'order_decisions' => ['reason'],
+        'idempotency_keys' => true,
         'auth_passkeys' => true,
         'sessions' => true,
         'security_holds' => true,
@@ -182,6 +184,8 @@ final class PersonalExport
             // welche Bestellung, nicht welcher Artikel: Beim freien Wunsch wäre er der Text einer anderen Person
             'goods_receipts' => DB::table('goods_receipts as r')->join('purchase_order_items as l', 'l.id', '=', 'r.purchase_order_item_id')->join('order_items as i', 'i.id', '=', 'l.order_item_id')->join('orders as o', 'o.id', '=', 'i.order_id')
                 ->where('r.received_by_id', $id)->orderBy('r.created_at')->orderBy('r.id')->select(['o.number as purchase_order_item_id', 'r.quantity', 'r.received_on', 'r.created_at']),
+            'idempotency_keys' => DB::table('idempotency_keys as k')->join('orders as o', 'o.id', '=', 'k.order_id')->where('k.user_id', $id)
+                ->orderBy('k.created_at')->orderBy('k.id')->select(['k.operation', 'o.number as order_id', 'k.created_at']),
             'auth_passkeys' => DB::table(Passkeys::TABLE)->where('account_id', $id)->orderBy('created_on'),
             'sessions' => DB::table((string) config('session.table', 'sessions'))->where('user_id', $id)->orderByDesc('last_activity'),
             'data_changes' => self::changes($id, $isSelf),

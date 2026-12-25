@@ -173,6 +173,14 @@ final class ShopTables
                 'amount_cents' => [self::I, 'Betrag', 'in Rappen, zum Zeitpunkt des Entscheids'],
                 'round' => [self::I, 'Runde', 'Freigaben gelten nur in der Runde der Bestellung'],
             ]],
+            'idempotency_keys' => ['kind' => TableKind::Personal, 'table' => ['Schlüssel der API', 'verhindert doppelte Bestellungen bei wiederholten Anfragen', 'wird nach 24 Stunden gelöscht'], 'columns' => [
+                'user_id' => [self::I, 'Person', 'Verweis auf das Konto'],
+                'operation' => [self::I, 'Vorgang', 'Methode und Pfad der API'],
+                'key' => [self::I, 'Schlüssel', 'vom aufrufenden Programm gewählt'],
+                'fingerprint' => [self::X, 'Prüfwert der Anfrage', 'nur als Hash'],
+                'order_id' => [self::I, 'Bestellung'],
+                'response' => [self::P, 'Antwort', 'Inhalt der Bestellung; leer, sobald jemand einen Text daraus entfernt'],
+            ]],
         ];
     }
 

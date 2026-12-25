@@ -6,7 +6,7 @@
         "x-eduksx-api-standard": "1.4",
         "version": "1.0.0",
         "summary": "Bestellungen von Hard- und Software für Schulen",
-        "description": "Schnittstelle von EduKSX-Shop. Im Aufbau: Es gibt noch keine Endpunkte.\n\n**Fehler** kommen als `application/problem+json` nach RFC 9457.\n\n**Zeitangaben** in UTC nach ISO 8601.\n\n**Lizenz der Daten:** Die Daten sind Personendaten und nicht zur Weiternutzung freigegeben.",
+        "description": "Schnittstelle von EduKSX-Shop. **Vorschau:** Bis zum ersten produktiven Betrieb kann sie sich ändern; Änderungen stehen im Changelog.\n\n**Anmeldung:** vorerst nur mit der Sitzung aus der Oberfläche. Der Zugang für andere Programme folgt mit EduKSX-Ident.\n\n**Wiederholen:** Eine neue Bestellung verlangt die Kopfzeile `Idempotency-Key` mit einer UUID v4. Dieselbe Anfrage mit demselben Schlüssel ergibt innerhalb von 24 Stunden keine zweite Bestellung, sondern nochmals dieselbe Antwort mit `Idempotent-Replayed: true`. Wird eine Anfrage abgelehnt, ist der Schlüssel wieder frei.\n\n**Grenzen:** 120 Anfragen je Minute und Konto, davon höchstens 10 neue Bestellungen. Darüber kommt `429` mit `Retry-After`. Eine Anfrage ist höchstens 1 MB gross.\n\n**Fehler** kommen als `application/problem+json` nach RFC 9457. `code` bleibt gleich, `title` und `detail` sind für Menschen. Unbekannte Felder und Parameter werden mit `422` abgelehnt; neue Felder in Antworten bitte übergehen.\n\n**Beträge** in Rappen, inkl. MWST. **Zeitangaben** in UTC nach ISO 8601.\n\n**Lizenz der Daten:** Die Daten sind Personendaten und nicht zur Weiternutzung freigegeben.",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -22,13 +22,401 @@
             "description": "Diese Instanz"
         }
     ],
-    "tags": [],
+    "tags": [
+        {
+            "name": "orders",
+            "description": "Eigene Bestellungen"
+        }
+    ],
     "security": [
         {
             "session": []
         }
     ],
-    "paths": {},
+    "paths": {
+        "/api/v1/me/orders": {
+            "get": {
+                "operationId": "listMyOrders",
+                "summary": "Eigene Bestellungen auflisten",
+                "description": "Alle eigenen eingereichten Bestellungen, neueste zuerst. Der Warenkorb gehört nicht dazu.",
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "session": []
+                    }
+                ],
+                "x-eduksx-ability": "own_orders.read",
+                "x-eduksx-data-classes": [
+                    "internal",
+                    "personal"
+                ],
+                "x-eduksx-purpose": "Eigene Bestellungen und deren Stand nachsehen",
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "description": "undurchsichtiger Wert aus `meta.next_cursor`",
+                        "schema": {
+                            "title": "Cursor",
+                            "type": "string"
+                        },
+                        "example": "eyJjIjp7fX0"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "1 bis 200",
+                        "schema": {
+                            "title": "Einträge je Seite",
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "example": 50
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "description": "`submitted_at` oder `id`, mit Minus absteigend",
+                        "schema": {
+                            "title": "Sortierung",
+                            "type": "string",
+                            "default": "-submitted_at,-id"
+                        },
+                        "example": "submitted_at"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Eine Seite der Liste",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderPage"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Nicht angemeldet oder Sitzung abgelaufen",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Kein Recht",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Ungültiger oder unbekannter Parameter",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Zu viele Anfragen, siehe Kopfzeile Retry-After",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "createMyOrder",
+                "summary": "Bestellung erfassen und einreichen",
+                "description": "Erfasst eine Bestellung und reicht sie gleich ein, mit denselben Regeln wie in der Oberfläche. Der Warenkorb bleibt, wie er ist. Mit einem freien Wunsch geht sie zuerst zum Einkauf, sonst zur Freigabe.",
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "session": []
+                    }
+                ],
+                "x-eduksx-ability": "own_orders.write",
+                "x-eduksx-data-classes": [
+                    "internal",
+                    "personal"
+                ],
+                "x-eduksx-purpose": "Material für die Schule bestellen",
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "UUID v4, je Bestellung neu; bei einer Wiederholung derselbe",
+                        "schema": {
+                            "title": "Schlüssel gegen Doppel",
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "example": "3f0c8a52-6d1e-4b7a-9c44-1f2e3d4c5b6a"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewOrder"
+                            },
+                            "example": {
+                                "budget_id": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e",
+                                "delivery_unit_id": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2f",
+                                "reason": "Ersatz für den Unterricht",
+                                "total_cents": 4900,
+                                "items": [
+                                    {
+                                        "product_id": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d30",
+                                        "quantity": 2
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Eingereicht, oder die Antwort auf dieselbe Anfrage von vorher",
+                        "headers": {
+                            "Location": {
+                                "description": "Pfad der Bestellung",
+                                "schema": {
+                                    "type": "string"
+                                },
+                                "example": "/api/v1/me/orders/0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                            },
+                            "Idempotent-Replayed": {
+                                "description": "`true`, wenn die Anfrage schon einmal kam",
+                                "schema": {
+                                    "type": "string"
+                                },
+                                "example": "true"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Kein lesbares JSON (`bad_request`) oder Schlüssel fehlt (`idempotency_key_required`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Nicht angemeldet oder Sitzung abgelaufen",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Kein Recht",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Eine Anfrage mit demselben Schlüssel läuft noch (`idempotency_key_in_use`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Mehr als 1 MB",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Nicht als JSON gesendet",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Angaben ungültig (`validation_failed`) oder Schlüssel mit anderem Inhalt wiederverwendet (`idempotency_key_reused`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Zu viele Anfragen, siehe Kopfzeile Retry-After",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/me/orders/{id}": {
+            "get": {
+                "operationId": "getMyOrder",
+                "summary": "Eigene Bestellung lesen",
+                "description": "Eine eigene Bestellung mit Positionen und Entscheiden. Fremde Bestellungen und den Warenkorb gibt es hier nicht.",
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "session": []
+                    }
+                ],
+                "x-eduksx-ability": "own_orders.read",
+                "x-eduksx-data-classes": [
+                    "internal",
+                    "personal"
+                ],
+                "x-eduksx-purpose": "Eigene Bestellung und deren Stand nachsehen",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Kennung der Bestellung",
+                        "schema": {
+                            "title": "ID",
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Die Bestellung",
+                        "headers": {
+                            "ETag": {
+                                "description": "Stand der Bestellung",
+                                "schema": {
+                                    "type": "string"
+                                },
+                                "example": "\"0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e.1\""
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Nicht angemeldet oder Sitzung abgelaufen",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Kein Recht",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Gibt es nicht oder gehört jemand anderem",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unbekannter Parameter",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Zu viele Anfragen, siehe Kopfzeile Retry-After",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
     "components": {
         "securitySchemes": {
             "session": {
@@ -43,26 +431,38 @@
                 "type": "object",
                 "properties": {
                     "type": {
+                        "title": "Fehlertyp",
                         "type": "string",
                         "description": "Adresse des Fehlertyps"
                     },
                     "title": {
-                        "type": "string"
+                        "title": "Titel",
+                        "type": "string",
+                        "description": "kurzer Text zum Fehler"
                     },
                     "status": {
-                        "type": "integer"
+                        "title": "Statuscode",
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "wie in der Antwort"
                     },
                     "detail": {
-                        "type": "string"
+                        "title": "Erklärung",
+                        "type": "string",
+                        "description": "genauere Angabe"
                     },
                     "code": {
+                        "title": "Fehlerschlüssel",
                         "type": "string",
                         "description": "fester Fehlerschlüssel"
                     },
                     "request_id": {
-                        "type": "string"
+                        "title": "Kennung der Anfrage",
+                        "type": "string",
+                        "description": "für Rückfragen; steht auch in der Kopfzeile X-Request-Id"
                     },
                     "errors": {
+                        "title": "Meldungen je Feld",
                         "type": "object",
                         "additionalProperties": {
                             "type": "array",
@@ -71,15 +471,752 @@
                             }
                         },
                         "description": "Meldungen je Feld"
+                    },
+                    "instance": {
+                        "title": "Pfad",
+                        "type": "string",
+                        "description": "Pfad der Anfrage"
                     }
                 },
                 "required": [
                     "type",
                     "title",
                     "status",
-                    "code"
+                    "code",
+                    "request_id"
                 ],
-                "description": "Fehler nach RFC 9457"
+                "description": "Fehler nach RFC 9457",
+                "title": "Fehler"
+            },
+            "OrderSummary": {
+                "title": "Bestellung, Übersicht",
+                "description": "Eigene Bestellung in der Liste, wie unter «Meine Bestellungen»",
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "title": "ID",
+                        "description": "Kennung der Bestellung",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "number": {
+                        "title": "Bestellnummer",
+                        "description": "vergeben beim ersten Einreichen",
+                        "type": "string",
+                        "example": "2027-0042"
+                    },
+                    "status": {
+                        "title": "Zustand",
+                        "description": "Stand im Ablauf",
+                        "type": "string",
+                        "x-extensible-enum": [
+                            "completing",
+                            "submitted",
+                            "returned",
+                            "withdrawn",
+                            "rejected",
+                            "approved",
+                            "ordered",
+                            "partially_received",
+                            "received",
+                            "closed",
+                            "cancelled"
+                        ],
+                        "x-eduksx-labels": {
+                            "completing": "Beim Einkauf",
+                            "submitted": "Wartet auf Freigabe",
+                            "returned": "Rückfrage",
+                            "withdrawn": "Zurückgezogen",
+                            "rejected": "Abgelehnt",
+                            "approved": "Freigegeben",
+                            "ordered": "Bestellt",
+                            "partially_received": "Teilweise geliefert",
+                            "received": "Geliefert",
+                            "closed": "Abgeschlossen",
+                            "cancelled": "Storniert"
+                        },
+                        "example": "submitted"
+                    },
+                    "status_label": {
+                        "title": "Zustand, Text",
+                        "description": "deutscher Text zum Zustand",
+                        "type": "string",
+                        "example": "Wartet auf Freigabe"
+                    },
+                    "submitted_at": {
+                        "title": "Eingereicht am",
+                        "description": "Zeitpunkt des letzten Einreichens",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2027-03-01T08:15:00Z"
+                    },
+                    "budget_id": {
+                        "title": "Budget",
+                        "description": "Kennung des Budgets",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "delivery_unit_id": {
+                        "title": "Lieferort",
+                        "description": "Kennung des Schulhauses",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "class_unit_id": {
+                        "title": "Klasse",
+                        "description": "Kennung der Klasse; leer ohne Klassenbestellung",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "item_count": {
+                        "title": "Anzahl Positionen",
+                        "description": "gezählt aus den Positionen",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 1
+                    },
+                    "total_cents": {
+                        "title": "Betrag",
+                        "description": "Summe der Positionen ohne Storniertes, in Rappen, inkl. MWST",
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 4900
+                    },
+                    "currency": {
+                        "title": "Währung",
+                        "description": "immer Schweizer Franken",
+                        "type": "string",
+                        "example": "CHF"
+                    },
+                    "lock_version": {
+                        "title": "Version",
+                        "description": "steigt mit jeder Änderung; steht auch im ETag",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 1
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "status_label",
+                    "submitted_at",
+                    "budget_id",
+                    "delivery_unit_id",
+                    "class_unit_id",
+                    "item_count",
+                    "total_cents",
+                    "currency",
+                    "lock_version"
+                ]
+            },
+            "Order": {
+                "title": "Bestellung",
+                "description": "Eigene Bestellung mit Positionen und Entscheiden",
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "title": "ID",
+                        "description": "Kennung der Bestellung",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "number": {
+                        "title": "Bestellnummer",
+                        "description": "vergeben beim ersten Einreichen",
+                        "type": "string",
+                        "example": "2027-0042"
+                    },
+                    "status": {
+                        "title": "Zustand",
+                        "description": "Stand im Ablauf",
+                        "type": "string",
+                        "x-extensible-enum": [
+                            "completing",
+                            "submitted",
+                            "returned",
+                            "withdrawn",
+                            "rejected",
+                            "approved",
+                            "ordered",
+                            "partially_received",
+                            "received",
+                            "closed",
+                            "cancelled"
+                        ],
+                        "x-eduksx-labels": {
+                            "completing": "Beim Einkauf",
+                            "submitted": "Wartet auf Freigabe",
+                            "returned": "Rückfrage",
+                            "withdrawn": "Zurückgezogen",
+                            "rejected": "Abgelehnt",
+                            "approved": "Freigegeben",
+                            "ordered": "Bestellt",
+                            "partially_received": "Teilweise geliefert",
+                            "received": "Geliefert",
+                            "closed": "Abgeschlossen",
+                            "cancelled": "Storniert"
+                        },
+                        "example": "submitted"
+                    },
+                    "status_label": {
+                        "title": "Zustand, Text",
+                        "description": "deutscher Text zum Zustand",
+                        "type": "string",
+                        "example": "Wartet auf Freigabe"
+                    },
+                    "submitted_at": {
+                        "title": "Eingereicht am",
+                        "description": "Zeitpunkt des letzten Einreichens",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2027-03-01T08:15:00Z"
+                    },
+                    "budget_id": {
+                        "title": "Budget",
+                        "description": "Kennung des Budgets",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "delivery_unit_id": {
+                        "title": "Lieferort",
+                        "description": "Kennung des Schulhauses",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "class_unit_id": {
+                        "title": "Klasse",
+                        "description": "Kennung der Klasse; leer ohne Klassenbestellung",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "item_count": {
+                        "title": "Anzahl Positionen",
+                        "description": "gezählt aus den Positionen",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 1
+                    },
+                    "total_cents": {
+                        "title": "Betrag",
+                        "description": "Summe der Positionen ohne Storniertes, in Rappen, inkl. MWST",
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 4900
+                    },
+                    "currency": {
+                        "title": "Währung",
+                        "description": "immer Schweizer Franken",
+                        "type": "string",
+                        "example": "CHF"
+                    },
+                    "lock_version": {
+                        "title": "Version",
+                        "description": "steigt mit jeder Änderung; steht auch im ETag",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 1
+                    },
+                    "pupil_count": {
+                        "title": "Anzahl Kinder",
+                        "description": "nur zum Rechnen der Mengen; leer ohne Klassenbestellung",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "reason": {
+                        "title": "Begründung",
+                        "description": "Freitext; leer, wenn der Text entfernt wurde",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "Ersatz für den Unterricht"
+                    },
+                    "cancel_reason": {
+                        "title": "Grund des Stornos",
+                        "description": "Freitext; leer ohne Storno",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "items": {
+                        "title": "Positionen",
+                        "description": "Artikel und freie Wünsche",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderItem"
+                        }
+                    },
+                    "decisions": {
+                        "title": "Entscheide",
+                        "description": "Rückfragen und Entscheide ohne Namen, älteste zuerst",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderDecision"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "status_label",
+                    "submitted_at",
+                    "budget_id",
+                    "delivery_unit_id",
+                    "class_unit_id",
+                    "item_count",
+                    "total_cents",
+                    "currency",
+                    "lock_version",
+                    "pupil_count",
+                    "reason",
+                    "cancel_reason",
+                    "items",
+                    "decisions"
+                ]
+            },
+            "OrderItem": {
+                "title": "Position",
+                "description": "Position einer Bestellung; Name, Preis und Satz sind ein Abbild vom Einreichen",
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "title": "ID",
+                        "description": "Kennung der Position",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "product_id": {
+                        "title": "Artikel",
+                        "description": "Kennung des Artikels; leer beim freien Wunsch",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "name": {
+                        "title": "Bezeichnung",
+                        "description": "Name des Artikels vom Einreichen oder Text des Wunschs",
+                        "type": "string",
+                        "example": "Kopfhörer"
+                    },
+                    "quantity": {
+                        "title": "Menge",
+                        "description": "Stück",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 2
+                    },
+                    "per_pupil": {
+                        "title": "Stück je Kind",
+                        "description": "nur bei Klassenbestellungen",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "spare_quantity": {
+                        "title": "Reserve",
+                        "description": "nur bei Klassenbestellungen",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32"
+                    },
+                    "unit_price_cents": {
+                        "title": "Preis je Stück",
+                        "description": "in Rappen, inkl. MWST, vom Einreichen",
+                        "type": "integer",
+                        "format": "int64",
+                        "example": 2450
+                    },
+                    "vat_rate_basis_points": {
+                        "title": "MWST-Satz",
+                        "description": "in Basispunkten, 810 sind 8,1 Prozent; leer: freier Wunsch noch nicht ergänzt",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "example": 810
+                    },
+                    "is_free_request": {
+                        "title": "Freier Wunsch",
+                        "description": "nicht aus dem Katalog",
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "cancelled_quantity": {
+                        "title": "Storniert",
+                        "description": "Stück, die nicht mehr geliefert werden",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 0
+                    },
+                    "received_quantity": {
+                        "title": "Geliefert",
+                        "description": "bestätigte Stück, gerechnet aus den Lieferungen",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 0
+                    }
+                },
+                "required": [
+                    "id",
+                    "product_id",
+                    "name",
+                    "quantity",
+                    "per_pupil",
+                    "spare_quantity",
+                    "unit_price_cents",
+                    "vat_rate_basis_points",
+                    "is_free_request",
+                    "cancelled_quantity",
+                    "received_quantity"
+                ]
+            },
+            "OrderDecision": {
+                "title": "Entscheid",
+                "description": "Rückfrage oder Entscheid zu einer Bestellung, ohne Namen",
+                "type": "object",
+                "properties": {
+                    "level": {
+                        "title": "Stufe",
+                        "description": "wer entschieden hat",
+                        "type": "string",
+                        "x-extensible-enum": [
+                            "completing",
+                            "first",
+                            "second"
+                        ],
+                        "x-eduksx-labels": {
+                            "completing": "Einkauf",
+                            "first": "Erste Freigabe",
+                            "second": "Zweite Freigabe"
+                        },
+                        "example": "first"
+                    },
+                    "level_label": {
+                        "title": "Stufe, Text",
+                        "description": "deutscher Text zur Stufe",
+                        "type": "string",
+                        "example": "Erste Freigabe"
+                    },
+                    "decision": {
+                        "title": "Entscheid",
+                        "description": "Ergebnis",
+                        "type": "string",
+                        "x-extensible-enum": [
+                            "approved",
+                            "returned",
+                            "rejected"
+                        ],
+                        "x-eduksx-labels": {
+                            "approved": "Freigegeben",
+                            "returned": "Rückfrage",
+                            "rejected": "Abgelehnt"
+                        },
+                        "example": "approved"
+                    },
+                    "decision_label": {
+                        "title": "Entscheid, Text",
+                        "description": "deutscher Text zum Entscheid",
+                        "type": "string",
+                        "example": "Freigegeben"
+                    },
+                    "reason": {
+                        "title": "Grund",
+                        "description": "Freitext; leer ohne Grund oder wenn der Text entfernt wurde",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "decided_on": {
+                        "title": "Entschieden am",
+                        "description": "Tag des Entscheids",
+                        "type": "string",
+                        "format": "date",
+                        "example": "2027-03-02"
+                    }
+                },
+                "required": [
+                    "level",
+                    "level_label",
+                    "decision",
+                    "decision_label",
+                    "reason",
+                    "decided_on"
+                ]
+            },
+            "NewOrder": {
+                "title": "Neue Bestellung",
+                "description": "Angaben zum Erfassen und Einreichen",
+                "type": "object",
+                "properties": {
+                    "budget_id": {
+                        "title": "Budget",
+                        "description": "ein Budget, das heute gilt",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "delivery_unit_id": {
+                        "title": "Lieferort",
+                        "description": "ein Schulhaus",
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "class_unit_id": {
+                        "title": "Klasse",
+                        "description": "für eine Klassenbestellung, zusammen mit `pupil_count`",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "pupil_count": {
+                        "title": "Anzahl Kinder",
+                        "description": "zusammen mit `class_unit_id`",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "minimum": 1,
+                        "maximum": 500,
+                        "example": 20
+                    },
+                    "reason": {
+                        "title": "Begründung",
+                        "description": "Freitext für die Freigabe; keine Namen von Kindern",
+                        "type": "string",
+                        "maxLength": 500,
+                        "example": "Ersatz für den Unterricht"
+                    },
+                    "total_cents": {
+                        "title": "Betrag",
+                        "description": "erwartete Summe in Rappen; stimmt sie nicht mit den heutigen Preisen überein, wird nichts bestellt",
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 0,
+                        "example": 4900
+                    },
+                    "items": {
+                        "title": "Positionen",
+                        "description": "Artikel und freie Wünsche",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewOrderItem"
+                        },
+                        "minItems": 1,
+                        "maxItems": 100
+                    }
+                },
+                "required": [
+                    "budget_id",
+                    "delivery_unit_id",
+                    "reason",
+                    "total_cents",
+                    "items"
+                ],
+                "additionalProperties": false
+            },
+            "NewOrderItem": {
+                "title": "Neue Position",
+                "description": "Artikel aus dem Katalog oder freier Wunsch",
+                "type": "object",
+                "properties": {
+                    "product_id": {
+                        "title": "Artikel",
+                        "description": "aus dem Katalog; entweder `product_id` oder `name`",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid",
+                        "example": "0193a5c0-7b1e-7c3a-9d52-4f6a8b0c1d2e"
+                    },
+                    "name": {
+                        "title": "Freier Wunsch",
+                        "description": "was es braucht, wenn der Katalog es nicht hat; keine Namen von Kindern",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200,
+                        "example": "Lupe"
+                    },
+                    "unit_price_cents": {
+                        "title": "Geschätzter Preis",
+                        "description": "je Stück in Rappen; Pflicht beim freien Wunsch, sonst nicht erlaubt",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "minimum": 0,
+                        "maximum": 100000000,
+                        "example": 500
+                    },
+                    "quantity": {
+                        "title": "Menge",
+                        "description": "feste Menge; entweder `quantity` oder `per_pupil`",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "minimum": 1,
+                        "maximum": 10000,
+                        "example": 2
+                    },
+                    "per_pupil": {
+                        "title": "Stück je Kind",
+                        "description": "nur mit `class_unit_id` und `pupil_count`",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "minimum": 1,
+                        "maximum": 100,
+                        "example": 1
+                    },
+                    "spare_quantity": {
+                        "title": "Reserve",
+                        "description": "zusätzliche Stück, nur mit `per_pupil`; Vorgabe 0",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "int32",
+                        "minimum": 0,
+                        "maximum": 1000,
+                        "example": 2
+                    }
+                },
+                "required": [],
+                "additionalProperties": false
+            },
+            "OrderResponse": {
+                "title": "Antwort mit Bestellung",
+                "description": "Hülle um eine Bestellung",
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/Order"
+                    }
+                },
+                "required": [
+                    "data"
+                ]
+            },
+            "OrderPage": {
+                "title": "Seite mit Bestellungen",
+                "description": "Hülle um eine Seite der Liste",
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "title": "Bestellungen",
+                        "description": "neueste zuerst",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderSummary"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/CursorMeta"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/CursorLinks"
+                    }
+                },
+                "required": [
+                    "data",
+                    "meta",
+                    "links"
+                ]
+            },
+            "CursorMeta": {
+                "title": "Angaben zur Seite",
+                "description": "Blättern mit Cursor",
+                "type": "object",
+                "properties": {
+                    "limit": {
+                        "title": "Einträge je Seite",
+                        "description": "angewendete Grenze",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 50
+                    },
+                    "next_cursor": {
+                        "title": "Nächster Cursor",
+                        "description": "leer auf der letzten Seite",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "has_more": {
+                        "title": "Weitere Einträge",
+                        "description": "ob eine nächste Seite folgt",
+                        "type": "boolean",
+                        "example": false
+                    }
+                },
+                "required": [
+                    "limit",
+                    "next_cursor",
+                    "has_more"
+                ]
+            },
+            "CursorLinks": {
+                "title": "Verweise",
+                "description": "Blättern mit Cursor",
+                "type": "object",
+                "properties": {
+                    "next": {
+                        "title": "Nächste Seite",
+                        "description": "leer auf der letzten Seite",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uri"
+                    }
+                },
+                "required": [
+                    "next"
+                ]
             }
         }
     }

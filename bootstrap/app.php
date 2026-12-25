@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\PrepareApiRequest;
 use App\Http\Middleware\SetOrganization;
 use App\Http\Pages\ErrorPage;
 use EduKSX\Core\Auth\PasskeyFailed;
 use EduKSX\Core\Eloquent\StaleModel;
 use EduKSX\Core\Http\Middleware\SessionTimeout;
 use EduKSX\Core\Http\Problem;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,6 +22,8 @@ use Illuminate\Session\Middleware\StartSession;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        apiPrefix: 'api/v1',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -31,6 +36,15 @@ return Application::configure(basePath: dirname(__DIR__))
             SetOrganization::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+        ]);
+        // die API teilt die Sitzung der Oberfläche, bis die Anmeldung über EduKSX-Ident steht
+        $middleware->api(prepend: [
+            PrepareApiRequest::class,
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            SessionTimeout::class,
+            SetOrganization::class,
         ]);
         // Mandant und Fehlerseiten stehen bereit, bevor Anmeldung, Rechte und Modelle geprüft werden
         $middleware->appendToPriorityList(StartSession::class, SessionTimeout::class);
