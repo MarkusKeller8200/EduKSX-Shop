@@ -4,6 +4,14 @@ import type { FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import type { Imprint, SharedProps } from '@/types/shared';
 
+type Limits = Record<
+    | 'second_approval_cents'
+    | 'price_rise_percent'
+    | 'price_rise_cents'
+    | 'tender_hint_cents',
+    string
+>;
+
 type Props = {
     version: { version: string; stage: string; build: string | null };
     core: string;
@@ -13,7 +21,7 @@ type Props = {
     imprint: Imprint;
     labels: Imprint;
     maxLength: number;
-    approvalLimit: string;
+    limits: Limits;
 };
 
 /** Steckbrief der Instanz und Impressum; nie Rohprotokolle (MV3). */
@@ -48,14 +56,13 @@ export default function SystemPage(props: Props) {
                 </dl>
             </section>
             <section className="flex max-w-2xl flex-col gap-3">
-                <h2 className="text-lg font-semibold">Freigabe</h2>
+                <h2 className="text-lg font-semibold">Freigabe und Einkauf</h2>
                 <p>
-                    Ab diesem Betrag geben zwei Personen eine Bestellung frei.
                     Eine Änderung gilt sofort, auch für Bestellungen, die noch
-                    niemand freigegeben hat.
+                    niemand freigegeben oder bestellt hat.
                 </p>
-                <ApprovalLimitForm
-                    limit={props.approvalLimit}
+                <LimitsForm
+                    limits={props.limits}
                     canWrite={user?.can['system.write'] ?? false}
                 />
             </section>
@@ -74,42 +81,67 @@ export default function SystemPage(props: Props) {
     );
 }
 
-function ApprovalLimitForm({
-    limit,
+const LIMIT_FIELDS: [keyof Limits, string, string][] = [
+    [
+        'second_approval_cents',
+        'Zweite Freigabe ab, in CHF inkl. MWST',
+        'Ab diesem Betrag geben zwei Personen eine Bestellung frei.',
+    ],
+    [
+        'price_rise_percent',
+        'Neue Freigabe bei höherem Preis, in Prozent',
+        'Sie ist nötig, wenn eine Bestellung um mehr als beide Werte teurer wird als freigegeben.',
+    ],
+    [
+        'price_rise_cents',
+        'Neue Freigabe bei höherem Preis, in CHF',
+        'Gilt zusammen mit dem Wert in Prozent.',
+    ],
+    [
+        'tender_hint_cents',
+        'Hinweis zum Vergaberecht ab, in CHF',
+        'Der Einkauf sieht einen Hinweis, wenn die Bestellungen eines Jahres bei einem Lieferanten diesen Betrag erreichen.',
+    ],
+];
+
+function LimitsForm({
+    limits,
     canWrite,
 }: {
-    limit: string;
+    limits: Limits;
     canWrite: boolean;
 }) {
-    const form = useForm({ approval_limit: limit });
+    const form = useForm(limits);
     const submit = (event: FormEvent): void => {
         event.preventDefault();
-        form.put('/admin/system/freigabe', { preserveScroll: true });
+        form.put('/admin/system/grenzen', { preserveScroll: true });
     };
 
     return (
         <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-            <Field
-                label="Zweite Freigabe ab, in CHF inkl. MWST"
-                error={form.errors.approval_limit}
-                required
-            >
-                <Input
-                    inputMode="decimal"
-                    readOnly={!canWrite}
-                    value={form.data.approval_limit}
-                    onChange={(e) =>
-                        form.setData('approval_limit', e.target.value)
-                    }
-                />
-            </Field>
+            {LIMIT_FIELDS.map(([field, label, hint]) => (
+                <Field
+                    key={field}
+                    label={label}
+                    hint={hint}
+                    error={form.errors[field]}
+                    required
+                >
+                    <Input
+                        inputMode="decimal"
+                        readOnly={!canWrite}
+                        value={form.data[field]}
+                        onChange={(e) => form.setData(field, e.target.value)}
+                    />
+                </Field>
+            ))}
             {canWrite ? (
                 <Button
                     type="submit"
                     className="self-start"
                     loading={form.processing}
                 >
-                    Grenze speichern
+                    Grenzen speichern
                 </Button>
             ) : null}
         </form>

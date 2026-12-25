@@ -7,7 +7,12 @@ export type OrderStatus =
     | 'returned'
     | 'withdrawn'
     | 'rejected'
-    | 'approved';
+    | 'approved'
+    | 'ordered'
+    | 'partially_received'
+    | 'received'
+    | 'closed'
+    | 'cancelled';
 
 export type Decision = 'approved' | 'returned' | 'rejected';
 
@@ -30,6 +35,11 @@ export const STATUS_VARIANT: Record<OrderStatus, BadgeVariant> = {
     withdrawn: 'outline',
     rejected: 'destructive',
     approved: 'success',
+    ordered: 'info',
+    partially_received: 'info',
+    received: 'success',
+    closed: 'outline',
+    cancelled: 'outline',
 };
 
 export const DECISION_VARIANT: Record<Decision, AlertVariant> = {

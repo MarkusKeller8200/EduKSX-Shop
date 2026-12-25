@@ -11,6 +11,8 @@ use App\Models\Budget;
 use App\Models\BudgetApprover;
 use App\Models\Order;
 use App\Models\OrganizationUnit;
+use App\Models\PurchaseOrder;
+use App\Models\Supplier;
 use App\Models\User;
 use App\Support\ExpiredRows;
 use EduKSX\Core\Auth\LocalLogin;
@@ -96,7 +98,7 @@ final class PrivacyTest extends ShopTestCase
         AccountSetups::issue($user->refresh(), SetupPurpose::Recovery);
         $response = $this->postJson("/admin/benutzer/{$user->id}/daten")->assertOk();
         $this->assertSame([PersonalExport::REVIEW, PersonalExport::NOTICE], [$response->json('review'), $response->json('notice')]);
-        $this->assertSame(['users', 'budget_approvers', 'orders', 'order_items', 'order_decisions', 'account_setups', 'data_changes', 'security_events'], array_keys((array) $response->json('data')));
+        $this->assertSame(['users', 'budget_approvers', 'orders', 'order_items', 'order_decisions', 'purchase_orders', 'goods_receipts', 'account_setups', 'data_changes', 'security_events'], array_keys((array) $response->json('data')));
         $this->assertSame(['target'], array_values(array_unique(array_column((array) $response->json('data.security_events.rows'), 'person_role'))));
         $this->assertContains('account.locked', array_column((array) $response->json('data.security_events.rows'), 'action'));
         $this->assertEqualsCanonicalizing(['users', 'orders', 'order_items', 'order_decisions', 'auth_passkeys', 'sessions', 'security_holds', 'security_hold_requests', 'settings', 'data_changes', 'security_events'], array_keys((array) $response->json('withheld')));
@@ -173,6 +175,10 @@ final class PrivacyTest extends ShopTestCase
         $order = Order::query()->create(['requested_by_id' => $user->id, 'number' => "2026-{$user->name}", 'budget_id' => $budget->id, 'delivery_unit_id' => $unit->id, 'reason' => "Grund {$label}", 'status' => 'returned', 'submitted_at' => now()]);
         $order->items()->create(['name' => 'Freier Wunsch Lupe', 'quantity' => 1, 'unit_price_cents' => 100, 'is_free_request' => true]);
         $order->decisions()->create(['level' => 'completing', 'decision' => 'returned', 'reason' => "Rückfrage {$label}", 'amount_cents' => 100]);
+        $purchase = PurchaseOrder::query()->create(['supplier_id' => Supplier::query()->create(['name' => "Lieferant {$user->name}"])->id, 'number' => "EK-{$user->name}", 'ordered_on' => '2026-02-01', 'ordered_by_id' => $user->id]);
+        $line = $purchase->items()->create(['order_item_id' => $order->items()->firstOrFail()->id, 'quantity' => 1, 'unit_price_cents' => 100]);
+        $line->receipts()->create(['quantity' => 1, 'received_on' => '2026-02-02', 'received_by_id' => $user->id]);
+        $purchase->invoices()->create(['budget_id' => $budget->id, 'invoice_number' => 'R-1', 'invoiced_on' => '2026-02-03', 'amount_cents' => 100]);
         Order::query()->create(['requested_by_id' => $user->id, 'reason' => "Entwurf {$label}"]);
         DB::table('sessions')->insert(['id' => 'sitzung-'.$user->id, 'user_id' => $user->id, 'ip_address' => $ip, 'user_agent' => 'Testbrowser', 'payload' => 'geheimer-inhalt', 'last_activity' => time()]);
         DB::table('security_holds')->insert(['id' => (string) str()->uuid7(), 'organization_id' => $user->organization_id, 'kind' => 'incident', 'case_ref' => 'V-1', 'responsible_id' => $user->id, 'review_on' => '2027-01-01', 'created_at' => now(), 'updated_at' => now()]);

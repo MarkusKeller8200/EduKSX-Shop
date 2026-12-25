@@ -1,3 +1,4 @@
+import type { FormDataType } from '@inertiajs/core';
 import { useForm } from '@inertiajs/react';
 import { Alert, Button, Dialog } from '@eduksx/ui';
 import type { FormEvent, ReactNode } from 'react';
@@ -24,6 +25,7 @@ export default function FormDialog<T extends Values>({
     initial,
     onClose,
     saveLabel = 'Speichern',
+    transform,
     children,
 }: {
     title: string;
@@ -33,6 +35,8 @@ export default function FormDialog<T extends Values>({
     initial: T;
     onClose: () => void;
     saveLabel?: string;
+    /** Form der gesendeten Daten, wenn sie von den Feldern abweicht */
+    transform?: (data: T) => FormDataType<object>;
     children: (form: DialogForm<T>) => ReactNode;
 }) {
     const formId = useId();
@@ -40,6 +44,9 @@ export default function FormDialog<T extends Values>({
     const errors: Partial<Record<string, string>> = form.errors;
     const submit = (event: FormEvent): void => {
         event.preventDefault();
+        if (transform) {
+            form.transform((data) => transform(data as T));
+        }
         form.submit(id ? 'put' : 'post', id ? `${url}/${id}` : url, {
             preserveScroll: true,
             onSuccess: onClose,

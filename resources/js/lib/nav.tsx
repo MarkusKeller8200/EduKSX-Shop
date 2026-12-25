@@ -2,11 +2,13 @@ import type { NavGroup, NavLink } from '@eduksx/ui';
 import {
     ClipboardList,
     Coins,
+    FileCheck,
     FileUp,
     Gauge,
     House,
     KeyRound,
     Package,
+    PackageCheck,
     Percent,
     ReceiptText,
     School,
@@ -61,6 +63,13 @@ export function navGroups(can: Can, counts?: Counts | null): NavGroup[] {
             icon: <ClipboardList />,
             items: can['products.write']
                 ? [
+                      can['purchasing.read'] &&
+                          link(
+                              'einkauf-bestellungen',
+                              counted('Bestellen', counts?.purchasing),
+                              '/einkauf/bestellungen',
+                              <PackageCheck />,
+                          ),
                       can['free_requests.write'] &&
                           link(
                               'wuensche',
@@ -105,6 +114,13 @@ export function navGroups(can: Can, counts?: Counts | null): NavGroup[] {
                     ),
                 (can['budgets.read'] || can['budget_orders.read']) &&
                     link('budgets', 'Budgets', '/budgets', <Wallet />),
+                can['budgets.export'] &&
+                    link(
+                        'belege',
+                        'Bestellbelege',
+                        '/budgets/belege',
+                        <FileCheck />,
+                    ),
                 can['budgets.write'] &&
                     link(
                         'einheiten',

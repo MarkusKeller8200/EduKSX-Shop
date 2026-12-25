@@ -4,7 +4,7 @@ import type { AppFooterProps } from '@eduksx/ui';
 export type Can = Record<string, boolean>;
 
 export type Counts = Record<
-    'cart' | 'returned' | 'requests' | 'approvals',
+    'cart' | 'returned' | 'requests' | 'purchasing' | 'approvals',
     number
 >;
 

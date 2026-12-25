@@ -4,7 +4,7 @@ namespace App\Support;
 
 use EduKSX\Core\Settings\Settings;
 
-/** Impressum (KONZEPT-MODULVORLAGE W8) und Grenze der zweiten Freigabe, gepflegt unter Administration › System. */
+/** Impressum (KONZEPT-MODULVORLAGE W8) und Grenzen zu Freigabe und Einkauf, gepflegt unter Administration › System. */
 final class InstanceSettings
 {
     /** Schlüssel im Formular und auf den Seiten → Bezeichnung */
@@ -12,25 +12,34 @@ final class InstanceSettings
 
     public const int MAX_LENGTH = 300;
 
-    /** Ab diesem Betrag gibt eine zweite Person frei (SH2). */
-    private const string APPROVAL_LIMIT = 'orders.second_approval_cents';
+    /** Grenzen zu Freigabe und Einkauf (SH2, SH12, SH15), in Rappen oder Prozent: Feld → Bezeichnung, Vorgabe, Höchstwert */
+    public const array LIMITS = [
+        'second_approval_cents' => ['Zweite Freigabe ab', 100_000, 100_000_000],
+        'price_rise_percent' => ['Neue Freigabe: teurer um mehr als (Prozent)', 10, 100],
+        'price_rise_cents' => ['Neue Freigabe: und um mehr als', 5_000, 100_000_000],
+        'tender_hint_cents' => ['Hinweis zum Vergaberecht ab', 10_000_000, 100_000_000],
+    ];
 
     public static function define(Settings $settings): void
     {
         foreach (self::IMPRINT as $field => $label) {
             $settings->define("imprint.{$field}", ['type' => 'text', 'label' => $label, 'default' => '', 'group' => 'Impressum', 'max' => self::MAX_LENGTH]);
         }
-        $settings->define(self::APPROVAL_LIMIT, ['type' => 'int', 'label' => 'Zweite Freigabe ab (Rappen)', 'default' => 100_000, 'group' => 'Bestellungen', 'min' => 0, 'max' => 100_000_000]);
+        foreach (self::LIMITS as $field => [$label, $default, $max]) {
+            $settings->define("orders.{$field}", ['type' => 'int', 'label' => $label, 'default' => $default, 'group' => 'Bestellungen', 'min' => 0, 'max' => $max]);
+        }
     }
 
-    public static function approvalLimit(): int
+    /** @param  key-of<self::LIMITS>  $field */
+    public static function limit(string $field): int
     {
-        return app(Settings::class)->int(self::APPROVAL_LIMIT);
+        return app(Settings::class)->int("orders.{$field}");
     }
 
-    public static function setApprovalLimit(int $cents, string $actorId): void
+    /** @param  array<key-of<self::LIMITS>, int>  $limits */
+    public static function setLimits(array $limits, string $actorId): void
     {
-        app(Settings::class)->set([self::APPROVAL_LIMIT => $cents], $actorId);
+        app(Settings::class)->set(array_combine(array_map(fn (string $field): string => "orders.{$field}", array_keys($limits)), array_values($limits)), $actorId);
     }
 
     /** @return array{operator: string, address: string, contact: string, privacy_contact: string} */

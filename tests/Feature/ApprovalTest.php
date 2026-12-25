@@ -182,7 +182,7 @@ final class ApprovalTest extends ShopTestCase
         $me = $this->signedInApprover($budget);
         $this->get("/freigaben/{$foreign->id}")->assertNotFound();
         $this->decide($foreign)->assertNotFound();
-        foreach (['submitted' => 200, 'approved' => 200, 'returned' => 404, 'draft' => 404, 'completing' => 404, 'withdrawn' => 404, 'rejected' => 404] as $status => $code) {
+        foreach (['submitted' => 200, 'approved' => 200, 'ordered' => 200, 'partially_received' => 200, 'received' => 200, 'cancelled' => 200, 'returned' => 404, 'draft' => 404, 'completing' => 404, 'withdrawn' => 404, 'rejected' => 404] as $status => $code) {
             $this->assertSame($code, $visible($status), $status);
         }
         $order->decisions()->create(['level' => 'first', 'decision' => 'returned', 'decided_by_id' => $me->id, 'reason' => 'Wozu?', 'amount_cents' => 5_000]);
@@ -226,7 +226,7 @@ final class ApprovalTest extends ShopTestCase
         $order->update(['reason' => 'Heikel A']);
         $order->items()->create(['name' => 'Heikel B', 'quantity' => 1, 'unit_price_cents' => 100, 'is_free_request' => true]);
         $order->decisions()->create(['level' => 'completing', 'decision' => 'returned', 'reason' => 'Heikel C', 'amount_cents' => 5_100]);
-        $order->update(['status' => 'withdrawn']);
+        $order->update(['status' => 'withdrawn', 'cancel_reason' => 'Heikel D']);
         $other = $this->order($this->budget(name: 'Anderes Budget'), 5_000);
         $me = $this->signedInApprover($budget);
         $url = '/freigaben/text-entfernen';
@@ -271,16 +271,17 @@ final class ApprovalTest extends ShopTestCase
         $budget = $this->budget();
         $order = $this->order($budget, 5_000);
         $this->signedIn(Role::Editor);
-        $this->put('/admin/system/freigabe', ['approval_limit' => '1'])->assertForbidden();
+        $limits = ['second_approval_cents' => '1000.00', 'price_rise_percent' => '10', 'price_rise_cents' => '50.00', 'tender_hint_cents' => '100000.00'];
+        $this->put('/admin/system/grenzen', $limits)->assertForbidden();
         $this->post('/abmelden');
         $this->signedIn(Role::Admin);
-        $this->get('/admin/system')->assertInertia(fn (Page $page) => $page->where('approvalLimit', '1000.00'));
-        $this->put('/admin/system/freigabe', ['approval_limit' => '-5'])->assertSessionHasErrors('approval_limit');
-        $this->put('/admin/system/freigabe', ['approval_limit' => ['1']])->assertSessionHasErrors('approval_limit');
-        $this->put('/admin/system/freigabe', ['approval_limit' => '50'])->assertSessionHasNoErrors();
-        $this->assertLogged('order.approval_limit_changed', ['old_cents' => 100_000, 'new_cents' => 5_000]);
+        $this->get('/admin/system')->assertInertia(fn (Page $page) => $page->where('limits', $limits));
+        $this->put('/admin/system/grenzen', ['second_approval_cents' => '-5', 'price_rise_percent' => '101'] + $limits)->assertSessionHasErrors(['second_approval_cents', 'price_rise_percent']);
+        $this->put('/admin/system/grenzen', ['second_approval_cents' => ['1'], 'price_rise_percent' => ['1']] + $limits)->assertSessionHasErrors(['second_approval_cents', 'price_rise_percent']);
+        $this->put('/admin/system/grenzen', ['second_approval_cents' => '50'] + $limits)->assertSessionHasNoErrors();
+        $this->assertLogged('order.limit_changed', ['limit' => 'second_approval_cents', 'old' => 100_000, 'new' => 5_000]);
         $this->travel(11)->minutes();
-        $this->put('/admin/system/freigabe', ['approval_limit' => '9999'])->assertRedirect('/bestaetigen');
+        $this->put('/admin/system/grenzen', ['second_approval_cents' => '9999'] + $limits)->assertRedirect('/bestaetigen');
         $this->post('/abmelden');
 
         $this->signedInApprover($budget);

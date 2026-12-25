@@ -56,8 +56,9 @@ class ApprovalsController extends Controller
                 'delivery' => $order->deliveryUnit?->name,
                 'class' => $order->classUnit?->name,
                 'total_cents' => $order->totalCents(),
+                'cancel_reason' => $order->cancel_reason,
             ],
-            'items' => $order->items->map(fn (OrderItem $item): array => $item->only(['id', 'name', 'quantity', 'unit_price_cents', 'vat_rate_basis_points', 'is_free_request']))->all(),
+            'items' => $order->items->map(fn (OrderItem $item): array => $item->only(['id', 'name', 'quantity', 'unit_price_cents', 'vat_rate_basis_points', 'is_free_request', 'cancelled_quantity']))->all(),
             'decisions' => $order->decisions->map(fn (OrderDecision $decision): array => [
                 'id' => $decision->id,
                 'from' => $decision->level->label(),

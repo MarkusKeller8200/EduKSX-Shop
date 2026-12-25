@@ -29,6 +29,7 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P12 | 2026-12-24 | Nachprüfung der Korrekturen zu P11 | unbedenklich mit Auflagen | 38 |
 | P13 | 2026-12-24 | Umsetzung zu #24 (Warenkorb, Klassenbestellung, freie Wünsche) | unbedenklich mit Auflagen | 39–42 |
 | P14 | 2026-12-24 | Umsetzung zu #25 (Freigabe, Budgetstand, Text entfernen); Nachprüfung der Auflagen 38, 39, 40 und 42 | unbedenklich mit Auflagen | 43–48 |
+| P15 | 2026-12-25 | Umsetzung zu #26 (Einkauf, Lieferung, Rechnungsbetrag, Bestellbeleg); Nachprüfung der Auflagen 43, 44, 45, 47 und 48 | unbedenklich mit Auflagen | 49–55 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -82,11 +83,18 @@ Code; den Netzverkehr der API-Beschreibung (Scalar) hat keine geprüft.
 | 40 | P13 | vor dem Echtbetrieb | Freitext einer Bestellung lässt sich noch nicht leeren (`order_texts.erase`) | `Ordering::eraseText`, `ApprovalTest` | 🟢 Erledigt |
 | 41 | P13 | vor dem Echtbetrieb | Fristen für Bestellungen unvollständig; Löschen und Entfernen des Personenbezugs bauen, auch `actor_id` der Historie | Fristen in [DATENSCHUTZ.md](DATENSCHUTZ.md) §2 ergänzt; Löschen folgt mit #27 | Offen |
 | 42 | P13 | Hinweis | Texte: Empfänger der Namen der Freigebenden, Hinweis am Feld «Artikel», Zeitpunkt des Löschens | `Purposes`, `einkauf/wunsch.tsx`, `pages/info/datenschutz.tsx` | 🟢 Erledigt |
-| 43 | P14 | vor dem Echtbetrieb | Zuständige sahen Bestellungen, zu denen erst der Einkauf zurückgefragt hatte oder deren Budget eben gewechselt wurde | `Approvals::visibleTo`, `ApprovalTest` | Im Test |
-| 44 | P14 | Hinweis | «Text entfernen» erreicht Kopien aus «Nochmals bestellen» nicht | Hinweis im Dialog `freigaben/liste.tsx` | Im Test |
-| 45 | P14 | Hinweis | Zuständige konnten Gründe zur eigenen Bestellung entfernen | `Ordering::eraseText`, `ApprovalTest` | Im Test |
+| 43 | P14 | vor dem Echtbetrieb | Zuständige sahen Bestellungen, zu denen erst der Einkauf zurückgefragt hatte oder deren Budget eben gewechselt wurde | `Approvals::visibleTo`, `ApprovalTest` | 🟢 Erledigt |
+| 44 | P14 | Hinweis | «Text entfernen» erreicht Kopien aus «Nochmals bestellen» nicht | Hinweis im Dialog `freigaben/liste.tsx` | 🟢 Erledigt |
+| 45 | P14 | Hinweis | Zuständige konnten Gründe zur eigenen Bestellung entfernen | `Ordering::eraseText`, `ApprovalTest` | 🟢 Erledigt |
 | 46 | P14 | Hinweis | Verfügbarer Betrag eines Budgets lässt sich beim Bestellen herausfinden | Restrisiko im [Konzept](KONZEPT-SHOP.md) Kapitel 4 | Offen |
-| 47 | P14 | Hinweis | Liste statt Betrag bei der Grenze führte zu einem Fehler 500 | `SystemController`, `ApprovalTest` | Im Test |
-| 48 | P14 | Hinweis | Auskunft ohne Runde und Wartezeit; Fristen für entfernte Texte und Grenze fehlten im Text | `PersonalExport`, `pages/info/datenschutz.tsx` | Im Test |
+| 47 | P14 | Hinweis | Liste statt Betrag bei der Grenze führte zu einem Fehler 500 | `SystemController`, `ApprovalTest` | 🟢 Erledigt |
+| 48 | P14 | Hinweis | Auskunft ohne Runde und Wartezeit; Fristen für entfernte Texte und Grenze fehlten im Text | `PersonalExport`, `pages/info/datenschutz.tsx` | 🟢 Erledigt |
+| 49 | P15 | vor dem Echtbetrieb | Einkauf sah den Namen der bestellenden Person nach dem Rechnungsbetrag weiter unter «Lieferungen» und bei ganz stornierten Positionen | `PurchaseOrdersController::show`, `PurchasingTest` | Im Test |
+| 50 | P15 | vor dem Echtbetrieb | Frist für stornierte Bestellungen wich vom Konzept ab oder fehlte | `Purposes`, [DATENSCHUTZ.md](DATENSCHUTZ.md) §2, `pages/info/datenschutz.tsx` | Im Test |
+| 51 | P15 | Hinweis | Texte: Inhalt der Auskunft, Administration mit Rechten des Einkaufs | `Purposes`, `pages/info/datenschutz.tsx` | Im Test |
+| 52 | P15 | Hinweis | Dialoge nannten nicht, wer den Grund eines Stornos liest und dass er sich entfernen lässt | `cancel-dialog.tsx`, `freigaben/liste.tsx` | Im Test |
+| 53 | P15 | Hinweis | Gross geschriebene oder unbekannte Kennungen führten im Einkauf zu einem Fehler 500 | `Purchasing`, `PurchasingTest` | Im Test |
+| 54 | P15 | Hinweis | Wer beim Lieferanten bestellt und eine Rechnung berichtigt hat, darf nach der nächsten Berichtigung durch jemand anderen wieder eine Lieferung erfassen | Restrisiko, `Purchasing::receive` | Offen |
+| 55 | P15 | Hinweis | Nach einem Wechsel des Budgets sehen dessen Zuständige eine zurückgegebene Bestellung vor dem Einreichen, wenn die rückfragende Person auch diesem Budget zugeordnet ist oder war (Restfall zu 43) | Restrisiko, `Approvals::visibleTo` | Offen |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

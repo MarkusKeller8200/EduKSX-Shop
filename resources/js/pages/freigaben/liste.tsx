@@ -143,7 +143,8 @@ export default function ApprovalsPage({
                                         Texte der freien Wünsche
                                     </option>
                                     <option value="decisions">
-                                        Gründe der Rückfragen und Entscheide
+                                        Gründe von Rückfragen, Entscheiden und
+                                        Storno
                                     </option>
                                 </NativeSelect>
                             </Field>

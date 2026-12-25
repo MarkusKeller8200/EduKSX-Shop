@@ -36,6 +36,8 @@ final class PersonalExport
         'product_categories' => 'Ordnung des Katalogs; wer sie geändert hat, steht in data_changes',
         'vat_rates' => 'MWST-Sätze; wer sie geändert hat, steht in data_changes',
         'products' => 'Angaben zu Artikeln; wer sie geändert hat, steht in data_changes',
+        'purchase_order_items' => 'Angaben zu Mengen und Preisen; die eigenen Positionen stehen in order_items',
+        'supplier_invoices' => 'Angaben zur Rechnung; wer sie erfasst hat, steht in data_changes',
         'security_hold_entries' => 'nur Verweise auf Einträge des Protokolls; ob ein Halt bekannt wird, entscheidet die zuständige Stelle',
         'security_target_ends' => 'Ende von Zuweisungen; das Modul führt keine',
     ];
@@ -44,9 +46,11 @@ final class PersonalExport
     public const COLUMNS = [
         'users' => ['id', 'platform_id', 'name', 'email', 'role', 'last_login_on', 'disabled_at', 'created_at', 'updated_at'],
         'budget_approvers' => ['budget_id', 'level', 'valid_from', 'valid_until', 'created_at'],
-        'orders' => ['number', 'status', 'budget_id', 'delivery_unit_id', 'class_unit_id', 'pupil_count', 'reason', 'submitted_at', 'round', 'awaiting_since', 'created_at'],
-        'order_items' => ['order_id', 'name', 'quantity', 'per_pupil', 'spare_quantity', 'unit_price_cents', 'is_free_request'],
+        'orders' => ['number', 'status', 'budget_id', 'delivery_unit_id', 'class_unit_id', 'pupil_count', 'reason', 'submitted_at', 'round', 'awaiting_since', 'cancel_reason', 'closed_at', 'created_at'],
+        'order_items' => ['order_id', 'name', 'quantity', 'per_pupil', 'spare_quantity', 'unit_price_cents', 'is_free_request', 'cancelled_quantity'],
         'order_decisions' => ['order_id', 'level', 'decision', 'reason', 'amount_cents', 'round', 'created_at'],
+        'purchase_orders' => ['number', 'supplier_id', 'ordered_on', 'created_at'],
+        'goods_receipts' => ['purchase_order_item_id', 'quantity', 'received_on', 'created_at'],
         'account_setups' => ['purpose', 'expires_at', 'created_at'],
         'auth_passkeys' => ['label', 'transports', 'backup_eligible', 'created_on', 'last_used_on'],
         'sessions' => ['ip_address', 'user_agent', 'last_activity'],
@@ -68,7 +72,7 @@ final class PersonalExport
     /** Felder, die nur die Person selbst erhält; `true` = die ganze Tabelle. */
     private const SELF_ONLY = [
         'users' => ['last_login_on', 'updated_at'],
-        'orders' => ['reason'],
+        'orders' => ['reason', 'cancel_reason'],
         'order_decisions' => ['reason'],
         'auth_passkeys' => true,
         'sessions' => true,
@@ -77,7 +81,7 @@ final class PersonalExport
         'settings' => true,
     ];
 
-    private const TIMES = ['disabled_at', 'created_at', 'updated_at', 'expires_at', 'submitted_at', 'awaiting_since', 'occurred_at', 'released_at', 'decided_at'];
+    private const TIMES = ['disabled_at', 'created_at', 'updated_at', 'expires_at', 'submitted_at', 'awaiting_since', 'closed_at', 'occurred_at', 'released_at', 'decided_at'];
 
     /** Was nur die Person selbst tut; auch ohne Angabe, wer gehandelt hat, nichts für die Administration. */
     private const OWN_ACTIONS = '/^(login\.|passkey\.|password\.|mfa\.(?!reset$))/';
@@ -166,13 +170,18 @@ final class PersonalExport
                 ->orderBy('a.valid_from')->orderBy('a.id')->select(['b.name as budget_id', 'a.level', 'a.valid_from', 'a.valid_until', 'a.created_at']),
             'orders' => self::orders($id, $isSelf)->leftJoin('budgets as b', 'b.id', '=', 'o.budget_id')
                 ->leftJoin('organization_units as d', 'd.id', '=', 'o.delivery_unit_id')->leftJoin('organization_units as c', 'c.id', '=', 'o.class_unit_id')
-                ->select(['o.number', 'o.status', 'b.name as budget_id', 'd.name as delivery_unit_id', 'c.name as class_unit_id', 'o.pupil_count', 'o.reason', 'o.submitted_at', 'o.round', 'o.awaiting_since', 'o.created_at']),
+                ->select(['o.number', 'o.status', 'b.name as budget_id', 'd.name as delivery_unit_id', 'c.name as class_unit_id', 'o.pupil_count', 'o.reason', 'o.submitted_at', 'o.round', 'o.awaiting_since', 'o.cancel_reason', 'o.closed_at', 'o.created_at']),
             'order_items' => self::orders($id, $isSelf)->join('order_items as i', 'i.order_id', '=', 'o.id')->orderBy('i.id')
-                ->select(['o.number as order_id', 'i.quantity', 'i.per_pupil', 'i.spare_quantity', 'i.unit_price_cents', 'i.is_free_request'])
+                ->select(['o.number as order_id', 'i.quantity', 'i.per_pupil', 'i.spare_quantity', 'i.unit_price_cents', 'i.is_free_request', 'i.cancelled_quantity'])
                 ->selectRaw($isSelf ? 'i.name' : "case when i.is_free_request then 'Freier Wunsch' else i.name end as name"),
             'order_decisions' => DB::table('order_decisions as e')->join('orders as o', 'o.id', '=', 'e.order_id')
                 ->where(fn (Builder $q): Builder => $q->where('o.requested_by_id', $id)->orWhere('e.decided_by_id', $id))->orderBy('e.created_at')->orderBy('e.id')
                 ->select(['o.number as order_id', 'e.level', 'e.decision', 'e.reason', 'e.amount_cents', 'e.round', 'e.created_at'])->selectRaw("case when e.decided_by_id = ? then 'actor' else 'target' end as person_role", [$id]),
+            'purchase_orders' => DB::table('purchase_orders as p')->join('suppliers as s', 's.id', '=', 'p.supplier_id')->where('p.ordered_by_id', $id)
+                ->orderBy('p.created_at')->orderBy('p.id')->select(['p.number', 's.name as supplier_id', 'p.ordered_on', 'p.created_at']),
+            // welche Bestellung, nicht welcher Artikel: Beim freien Wunsch wäre er der Text einer anderen Person
+            'goods_receipts' => DB::table('goods_receipts as r')->join('purchase_order_items as l', 'l.id', '=', 'r.purchase_order_item_id')->join('order_items as i', 'i.id', '=', 'l.order_item_id')->join('orders as o', 'o.id', '=', 'i.order_id')
+                ->where('r.received_by_id', $id)->orderBy('r.created_at')->orderBy('r.id')->select(['o.number as purchase_order_item_id', 'r.quantity', 'r.received_on', 'r.created_at']),
             'auth_passkeys' => DB::table(Passkeys::TABLE)->where('account_id', $id)->orderBy('created_on'),
             'sessions' => DB::table((string) config('session.table', 'sessions'))->where('user_id', $id)->orderByDesc('last_activity'),
             'data_changes' => self::changes($id, $isSelf),

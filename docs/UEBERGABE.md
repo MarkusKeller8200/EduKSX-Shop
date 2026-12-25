@@ -11,7 +11,7 @@ danach wird er geschlossen.
 
 **Stand Code und CI**
 
-- `main`: Blueprint 0.16.0 und Laravel-Grundgerüst Schritte 1 bis 6 (#8), Konzept shop (#7), Katalog mit Import (#21), Budgets (#23), Warenkorb (#24).
+- `main`: Blueprint 0.16.0 und Laravel-Grundgerüst Schritte 1 bis 6 (#8), Konzept shop (#7), Katalog mit Import (#21), Budgets (#23), Warenkorb (#24), Freigabe (#25).
 - Noch kein Release; das nächste nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check`; in der CI der Workflow `ci` (Pflichtprüfung im Ruleset).
 
@@ -25,8 +25,9 @@ danach wird er geschlossen.
 | #21 Katalog mit Import: gemergt (#29), Testliste offen                                                           | Im Test   |
 | #23 Budgets, Schulhäuser, Zuständigkeiten: gemergt (#31), Testliste offen | Im Test |
 | #24 Warenkorb und Klassenbestellung: gemergt (#33), Testliste offen | Im Test |
-| #25 Freigabe mit Budgetstand: freigegeben und umgesetzt, Pull Request | Im Test |
-| #22, #26, #27 Umsetzung des Konzepts shop, je Schritt ein Issue mit `triage`                                      | Offen     |
+| #25 Freigabe mit Budgetstand: gemergt (#34), Testliste offen | Im Test |
+| #26 Einkauf, Lieferung, Rechnungsbetrag, Bestellbeleg: umgesetzt, Pull Request | Im Test |
+| #22, #27 Umsetzung des Konzepts shop, je Schritt ein Issue mit `triage`                                      | Offen     |
 | #32 API für eigene Bestellungen (Konzept Kapitel 7), mit `triage` | Offen |
 | #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Abnahme offen                                | In Arbeit |
 | Ruleset: Pflichtprüfung «pruefungen» durch «ci» ersetzt, alten Workflow gelöscht (24.12.2026)                    | Erledigt  |
@@ -51,7 +52,9 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 - Neue Seite: Eintrag in `resources/js/lib/nav.tsx` (Menü, `INFO_PAGES` oder `HIDDEN_PAGES`), sonst scheitert `SitemapTest`. Ändert eine Funktion die Bearbeitung von Personendaten, im selben Pull Request `pages/info/datenschutz.tsx` anpassen; bei jedem Release `lib/release-notes.ts` ergänzen.
 - Rolle `finance`: Konto vorerst mit `shop:konto-anlegen … --rolle=finance`; `approver` wird nie vergeben. Rechte, die `reader` nicht hat, brauchen `scope_action` `admin` (Konformitätstest, RO1).
 - Bestellungen ändern nur über `App\Orders\Ordering`. Positionen einer Bestellung gibt es im Einkauf ohne Name, Klasse und Begründung.
-- Freigaben nur über `App\Orders\Approvals`: Wer an der Reihe ist, sagt `nextApprovers`; Freigaben zählen nur in der Runde (`orders.round`) der Bestellung. Zuerst das Budget sperren, dann die Bestellung. Mit #26 in `BudgetState` den verbrauchten Betrag ergänzen.
+- Freigaben nur über `App\Orders\Approvals`: Wer an der Reihe ist, sagt `nextApprovers`; Freigaben zählen nur in der Runde (`orders.round`) der Bestellung. Zuerst das Budget sperren, dann die Bestellung. 
+- Einkauf nur über `App\Orders\Purchasing`: Der Zustand folgt aus den Positionen (`refreshStatus`), nie von Hand setzen. Jede Position wird höchstens einmal bestellt; Storno gilt für alles noch nicht Gelieferte. Reserviert ist der Preis des Lieferanten, verbraucht der Rechnungsbetrag.
+- PDF: `App\Support\PdfDocument` (Text und Tabellen, ohne Bibliothek), Inhalte in `App\Orders\PurchasingPdf`; nie Namen im PDF für den Lieferanten.
 - Formulare: `components/form-dialog.tsx` schickt `lock_version` mit; Meldungen der Regeln stehen in `lang/de/validation.php` (neue Regel: Text ergänzen).
 - Image bauen und starten: `docs/DEPLOY.md`. Die Container führen kein Zugriffsprotokoll, weil Einrichtungslinks in der Adresse stehen.
 - Bilder der Hilfe: `scripts/hilfe-bilder.mjs`, nur mit erfundenen Konten.
@@ -76,6 +79,7 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 - Entwurf `docs/KONZEPT-SHOP.md` (#7): Ablauf, Freigaben, Budget, Rollen, Datenmodell, Fristen, Schritte der Umsetzung.
 - SH1 bis SH5 entschieden, Issues #21 bis #27 angelegt.
 - #21 und #23 freigegeben (Kachel, 24.12.2026); #21 Katalog mit Import und #23 Budgets umgesetzt.
+- #24 Warenkorb, #25 Freigabe und #26 Einkauf umgesetzt (25.12.2026).
 - Offen: Entscheide in EduKSX-Architektur zu Lehrmitteln (#22) und Historie (#27).
 
 ### Sitzung 2026-12-24 (13:52–) – Blueprint anwenden
