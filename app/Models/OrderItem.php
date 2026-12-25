@@ -10,6 +10,7 @@ use EduKSX\Core\Eloquent\OptimisticLocking;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Position einer Bestellung. Name, Preis und MWST-Satz sind ein Abbild vom Einreichen. Bei einer Klassenbestellung folgt
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $product_id
  * @property string $name
  * @property int $quantity
+ * @property int $cancelled_quantity
  * @property int|null $per_pupil
  * @property int|null $spare_quantity
  * @property int $unit_price_cents
@@ -29,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $lock_version
  * @property-read Order $order
  * @property-read Product|null $product
+ * @property-read PurchaseOrderItem|null $purchase
  */
 class OrderItem extends Model
 {
@@ -38,7 +41,7 @@ class OrderItem extends Model
 
     protected $guarded = [];
 
-    protected $attributes = ['is_free_request' => false, 'lock_version' => 1];
+    protected $attributes = ['is_free_request' => false, 'cancelled_quantity' => 0, 'lock_version' => 1];
 
     protected function isDraftOnly(): bool
     {
@@ -60,6 +63,17 @@ class OrderItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    /** @return HasOne<PurchaseOrderItem, $this> */
+    public function purchase(): HasOne
+    {
+        return $this->hasOne(PurchaseOrderItem::class);
+    }
+
+    public function activeQuantity(): int
+    {
+        return $this->quantity - $this->cancelled_quantity;
     }
 
     public function isOpenRequest(): bool

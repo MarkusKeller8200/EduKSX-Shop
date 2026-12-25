@@ -36,7 +36,7 @@ final class Approvals
     {
         return Order::query()->where('requested_by_id', '<>', $user->id)
             ->whereIn('budget_id', self::budgetIds($user))
-            ->where(fn (Builder $q): Builder => $q->whereIn('status', [OrderStatus::Submitted, OrderStatus::Approved])
+            ->where(fn (Builder $q): Builder => $q->whereIn('status', [OrderStatus::Submitted, ...OrderStatus::inPurchasing(), OrderStatus::Closed, OrderStatus::Cancelled])
                 // eine Rückfrage des Einkaufs oder ein neu gewähltes Budget ist den Zuständigen noch nicht vorgelegt (SH14)
                 ->orWhere(fn (Builder $r): Builder => $r->where('status', OrderStatus::Returned)
                     ->whereHas('decisions', fn (Builder $d): Builder => $d->where('decision', Decision::Returned)->whereIn('level', [DecisionLevel::First, DecisionLevel::Second])
@@ -85,7 +85,7 @@ final class Approvals
     /** Ab der Grenze oder über das verfügbare Budget hinaus braucht es eine zweite Person (SH2, SH9). */
     public static function needsSecond(Order $order, BudgetState $state): bool
     {
-        return $order->totalCents() >= InstanceSettings::approvalLimit() || self::exceeds($order, $state);
+        return $order->totalCents() >= InstanceSettings::limit('second_approval_cents') || self::exceeds($order, $state);
     }
 
     public static function exceeds(Order $order, BudgetState $state): bool

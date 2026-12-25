@@ -32,9 +32,10 @@ export default function PrivacyPage({
                 <p>
                     Über EduKSX-Shop bestellen Mitarbeitende Hard- und Software.
                     Im Moment gibt es Konten, die Anmeldung, den Katalog, die
-                    Budgets und Bestellungen bis zur Freigabe. Die Daten dienen
-                    dazu, dass nur berechtigte Personen hineinkommen, und nicht
-                    dazu, Verhalten zu überwachen.
+                    Budgets und Bestellungen von der Freigabe bis zum
+                    Rechnungsbetrag. Die Daten dienen dazu, dass nur berechtigte
+                    Personen hineinkommen, und nicht dazu, Verhalten zu
+                    überwachen.
                 </p>
             </InfoSection>
             <InfoSection id="daten" title="Welche Daten?">
@@ -65,17 +66,22 @@ export default function PrivacyPage({
                         wer ein Konto angelegt, gesperrt oder freigegeben hat,
                         wer eine Auskunft erstellt hat, wer eine Bestellung
                         freigegeben, abgelehnt oder zurückgegeben hat, wer einen
-                        Text daraus entfernt hat, wer den Betrag für die zweite
-                        Freigabe geändert hat, wer ein Budget angelegt oder
-                        geändert hat und wer Personen zugeordnet oder eine
-                        Zuständigkeit beendet hat.
+                        Text daraus entfernt hat, wer beim Einkauf eine Position
+                        storniert, eine neue Freigabe verlangt oder einen
+                        Rechnungsbetrag erfasst hat, wer einen Bestellbeleg
+                        abgerufen hat, wer eine Grenze für Freigabe oder Einkauf
+                        geändert hat, wer ein Budget angelegt oder geändert hat
+                        und wer Personen zugeordnet oder eine Zuständigkeit
+                        beendet hat.
                     </li>
                     <li>
                         Bestellungen: was Sie bestellen, für welches Budget,
                         wohin und warum. Dazu, wer wann freigegeben, abgelehnt
-                        oder zurückgefragt hat und mit welchem Grund. Von
-                        Kindern nur die Klasse und die Anzahl. Der Shop wertet
-                        nicht aus, wer wie viel bestellt.
+                        oder zurückgefragt hat und mit welchem Grund, wer beim
+                        Lieferanten bestellt hat und wer eine Lieferung
+                        bestätigt hat. Von Kindern nur die Klasse und die
+                        Anzahl. Der Shop wertet nicht aus, wer wie viel
+                        bestellt.
                     </li>
                     <li>
                         Budgets: ob und wie lange Sie für ein Budget zuständig
@@ -113,7 +119,10 @@ export default function PrivacyPage({
                     <li>
                         Wer freigibt, sieht auch, wer sonst dazu entschieden
                         hat. Sie selbst sehen den Entscheid und den Grund, nicht
-                        den Namen. Die Finanzen sehen nur Beträge je Budget.
+                        den Namen. Die Finanzen sehen Beträge je Budget. Ist
+                        eine Bestellung abgeschlossen, rufen sie dazu einen
+                        Beleg ab. Er nennt die Artikel und wer freigegeben hat,
+                        nicht aber Ihren Namen, die Klasse oder die Begründung.
                         Bestellt für ein Budget nur eine Person, lässt sich
                         daraus auf sie schliessen.
                     </li>
@@ -121,7 +130,16 @@ export default function PrivacyPage({
                         Enthält eine Bestellung einen freien Wunsch, sieht der
                         Einkauf die Artikel, die Mengen und den Lieferort, bis
                         er den Wunsch ergänzt hat. Ihren Namen, die Klasse und
-                        die Begründung sieht er dabei nicht.
+                        die Begründung sieht er dabei nicht.{' '}
+                    </li>{' '}
+                    <li>
+                        {' '}
+                        Nach der Freigabe sieht der Einkauf Artikel, Mengen,
+                        Preise und Lieferort. Ihren Namen sieht er, sobald er
+                        bestellt hat, damit er Ihnen die Ware übergeben kann,
+                        und nur bis der Rechnungsbetrag erfasst ist. Klasse und
+                        Begründung sieht er nie. Die Administration kann auch
+                        den Einkauf übernehmen und sieht dann dasselbe.{' '}
                     </li>
                     <li>
                         Beim Bestellen sehen alle mit einem Konto, wer für ein
@@ -137,11 +155,12 @@ export default function PrivacyPage({
                         Verlangen Sie bei der Schule Auskunft, kann die
                         Administration dafür eine Datei erstellen. Sie enthält
                         Ihr Konto, Ihre Zuständigkeiten für Budgets, Ihre
-                        eingereichten Bestellungen ohne Ihre Texte, offene
-                        Einrichtungslinks und Einträge aus Verlauf und
-                        Protokoll, wenn andere etwas an Ihrem Konto getan haben.
-                        Angaben zu Ihren Passkeys und Anmeldungen stehen nicht
-                        darin.
+                        eingereichten Bestellungen ohne Ihre Texte, Ihre
+                        Bestellungen beim Lieferanten, die von Ihnen bestätigten
+                        Lieferungen, offene Einrichtungslinks und Einträge aus
+                        Verlauf und Protokoll, wenn andere etwas an Ihrem Konto
+                        getan haben. Angaben zu Ihren Passkeys und Anmeldungen
+                        stehen nicht darin.
                     </li>
                     <li>
                         Wer den Server betreibt, hat technisch Zugang zur
@@ -149,8 +168,10 @@ export default function PrivacyPage({
                     </li>
                 </ul>
                 <p>
-                    EduKSX-Shop gibt keine Daten an andere Stellen weiter und
-                    nutzt keine fremden Dienste.
+                    Der Lieferant erhält vom Einkauf den Namen und die Adresse
+                    der Schule, den Lieferort, eine Nummer und die Artikel, aber
+                    keine Namen von Personen. EduKSX-Shop verschickt selbst
+                    nichts und nutzt keine fremden Dienste.
                 </p>
                 <p>
                     Manche Geräte und Passwortmanager gleichen Passkeys über das
@@ -176,8 +197,9 @@ export default function PrivacyPage({
                     <li>
                         Protokoll der An- und Abmeldungen, Bestätigungen und
                         Änderungen an Passkeys, Codes, Passwort und Budgets, der
-                        Entscheide zu Bestellungen, der entfernten Texte und der
-                        Grenze für die zweite Freigabe: {securityLogDays} Tage.
+                        Entscheide zu Bestellungen, der Schritte im Einkauf, der
+                        abgerufenen Belege, der entfernten Texte und der Grenzen
+                        für Freigabe und Einkauf: {securityLogDays} Tage.
                         Einträge zu Änderungen an Konten, zu Einrichtungslinks,
                         zu Zuständigkeiten und zu Auskünften: {accountLogYears}{' '}
                         Jahre.
@@ -188,9 +210,10 @@ export default function PrivacyPage({
                     </li>
                     <li>
                         Bestellungen: Warenkorb und Rückfragen 90 Tage ohne
-                        Änderung, zurückgezogene und abgelehnte 1 Jahr. Ohne
-                        Entscheid gelten sie nach 1 Jahr als zurückgezogen. Bei
-                        abgeschlossenen fällt Ihr Name nach 2 Jahren weg, der
+                        Änderung, zurückgezogene, abgelehnte und stornierte 1
+                        Jahr. Ohne Entscheid gelten sie nach 1 Jahr als
+                        zurückgezogen. Bei abgeschlossenen fallen alle Namen
+                        nach 2 Jahren weg, auch bei Einkauf und Lieferung, der
                         Rest nach 10 Jahren. Das automatische Löschen folgt vor
                         dem Echtbetrieb. Den Warenkorb leeren Sie jederzeit
                         selbst.

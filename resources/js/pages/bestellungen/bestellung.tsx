@@ -20,6 +20,8 @@ import { Plus, ShoppingBasket } from '@eduksx/ui/lucide';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { AmountFields, amountValues } from '@/components/amount-fields';
+import Cancelled from '@/components/cancelled';
+import DeliveryDialog from '@/components/delivery-dialog';
 import FormDialog from '@/components/form-dialog';
 import Options, { type Option } from '@/components/options';
 import AppLayout from '@/layouts/app-layout';
@@ -46,6 +48,7 @@ type Order = {
     delivery: string | null;
     class: string | null;
     total_cents: number;
+    cancel_reason: string | null;
     can_withdraw: boolean;
     lock_version: number;
 };
@@ -61,6 +64,10 @@ type Item = {
     is_free_request: boolean;
     is_open: boolean;
     is_gone: boolean;
+    cancelled_quantity: number;
+    /** Kennung der bestellten Position; null: noch nicht bestellt */
+    purchase_id: string | null;
+    received_quantity: number;
     lock_version: number;
 };
 
@@ -79,6 +86,7 @@ type Props = {
     items: Item[];
     questions: Question[];
     isEditable: boolean;
+    today: string;
     budgets: (Option & { approvers: string[]; is_short: boolean })[];
     houses: Option[];
     classes: Option[];
@@ -164,7 +172,14 @@ export default function OrderPage(props: Props) {
                     )}
                 </>
             )}
-            {order ? <Actions order={order} isCart={isCart} /> : null}
+            {order ? (
+                <Actions
+                    order={order}
+                    isCart={isCart}
+                    items={items}
+                    today={props.today}
+                />
+            ) : null}
             {isWishing ? (
                 <WishDialog
                     orderId={isCart ? '' : (order?.id ?? '')}
@@ -186,6 +201,7 @@ function Items({
     isEditable: boolean;
 }) {
     const [editing, setEditing] = useState<Item | null>(null);
+    const hasDelivery = items.some((item) => item.purchase_id !== null);
 
     return (
         <>
@@ -199,6 +215,7 @@ function Items({
                         </TableHead>
                         <TableHead className="text-right">Betrag</TableHead>
                         {isEditable ? <TableHead>Aktion</TableHead> : null}
+                        {hasDelivery ? <TableHead>Lieferung</TableHead> : null}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -221,6 +238,7 @@ function Items({
                             </TableCell>
                             <TableCell className="text-right tabular-nums">
                                 {item.quantity}
+                                <Cancelled quantity={item.cancelled_quantity} />
                                 {item.per_pupil === null ? null : (
                                     <span className="block text-sm text-muted-foreground">
                                         {item.per_pupil} je Kind
@@ -241,8 +259,14 @@ function Items({
                                 </span>
                             </TableCell>
                             <TableCell className="text-right tabular-nums">
-                                {chf(item.quantity * item.unit_price_cents)}
+                                {chf(
+                                    (item.quantity - item.cancelled_quantity) *
+                                        item.unit_price_cents,
+                                )}
                             </TableCell>
+                            {hasDelivery ? (
+                                <TableCell>{deliveryState(item)}</TableCell>
+                            ) : null}
                             {isEditable ? (
                                 <TableCell>
                                     <span className="flex flex-wrap gap-2">
@@ -602,6 +626,7 @@ function Details({ order }: { order: Order }) {
             order.class ? `${order.class}, ${order.pupil_count} Kinder` : null,
         ],
         ['Begründung', order.reason],
+        ['Grund des Stornos', order.cancel_reason],
     ].filter(([, value]) => value);
 
     return (
@@ -616,12 +641,67 @@ function Details({ order }: { order: Order }) {
     );
 }
 
-function Actions({ order, isCart }: { order: Order; isCart: boolean }) {
+/** Offene Stück einer bestellten Position. */
+const openQuantity = (item: Item): number =>
+    item.quantity - item.cancelled_quantity - item.received_quantity;
+
+function deliveryState(item: Item): string {
+    if (item.quantity === item.cancelled_quantity) {
+        return 'Storniert';
+    }
+    if (item.purchase_id === null) {
+        return 'Noch nicht bestellt';
+    }
+    if (openQuantity(item) === 0) {
+        return 'Geliefert';
+    }
+
+    return item.received_quantity > 0
+        ? `${item.received_quantity} geliefert, ${openQuantity(item)} offen`
+        : 'Bestellt';
+}
+
+function Actions({
+    order,
+    isCart,
+    items,
+    today,
+}: {
+    order: Order;
+    isCart: boolean;
+    items: Item[];
+    today: string;
+}) {
     const [isAsking, setIsAsking] = useState(false);
+    const [isReceiving, setIsReceiving] = useState(false);
+    const open = items.flatMap((item) =>
+        item.purchase_id !== null && openQuantity(item) > 0
+            ? [
+                  {
+                      id: item.purchase_id,
+                      name: item.name,
+                      open: openQuantity(item),
+                  },
+              ]
+            : [],
+    );
     const url = `/bestellungen/${order.id}`;
 
     return (
         <div className="flex flex-wrap gap-2">
+            {open.length > 0 ? (
+                <Button onClick={() => setIsReceiving(true)}>
+                    Lieferung bestätigen
+                </Button>
+            ) : null}
+            {isReceiving ? (
+                <DeliveryDialog
+                    url={`${url}/lieferung`}
+                    lines={open}
+                    today={today}
+                    onClose={() => setIsReceiving(false)}
+                />
+            ) : null}
             {isCart ? null : (
                 <Button
                     variant="outline"

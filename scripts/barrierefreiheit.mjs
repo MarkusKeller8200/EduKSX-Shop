@@ -31,6 +31,7 @@ const ACCOUNT = [
     '/katalog',
     '/warenkorb',
     '/bestellungen',
+    '/einkauf/bestellungen',
     '/einkauf/wuensche',
     '/einkauf/artikel',
     '/einkauf/kategorien',
@@ -203,9 +204,9 @@ async function createOrder(page) {
 
 /** Die Finanzen bestellen, die Administration ist zuständig und an der Reihe; gibt die Adresse der Freigabe zurück. */
 async function createApproval(finance, admin) {
-    await finance.goto(`${base}/katalog?suche=notebook`);
+    await finance.goto(`${base}/katalog?suche=maus`);
     await finance
-        .getByRole('button', { name: 'Notebook 14 Zoll in den Warenkorb' })
+        .getByRole('button', { name: 'Maus ohne Kabel in den Warenkorb' })
         .click();
     await finance.getByRole('button', { name: 'Hinzufügen' }).click();
     await finance.getByText('In den Warenkorb gelegt.').waitFor();
@@ -223,8 +224,33 @@ async function createApproval(finance, admin) {
     await admin.goto(base + path);
     await admin.getByRole('button', { name: 'Freigeben', exact: true }).click();
     await analyse(admin, '/freigaben/… (Dialog)');
+    await admin
+        .getByRole('dialog')
+        .getByRole('button', { name: 'Freigeben' })
+        .click();
+    await admin.getByText('freigegeben.').waitFor();
 
     return path;
+}
+
+/** Vom Bestellen beim Lieferanten bis zur Lieferung; gibt die Adresse der Sammelbestellung zurück. */
+async function createPurchase(page) {
+    await page.goto(`${base}/einkauf/bestellungen`);
+    await analyse(page, '/einkauf/bestellungen (offen)');
+    await page.getByRole('button', { name: 'Positionen wählen' }).click();
+    await page.getByLabel(/^Preis je Stück/).fill('1999');
+    await page.getByText('braucht eine neue Freigabe').waitFor();
+    await analyse(page, '/einkauf/bestellungen/neu');
+    await page.getByLabel(/^Preis je Stück/).fill('26');
+    await page.getByRole('button', { name: 'Bestellung erfassen' }).click();
+    await page.getByText('erfasst. Laden Sie').waitFor();
+    const { pathname } = new URL(page.url());
+    await page.getByRole('button', { name: 'Lieferung erfassen' }).click();
+    await analyse(page, '/einkauf/bestellungen/… (Lieferung)');
+    await page.getByRole('button', { name: 'Bestätigen' }).click();
+    await page.getByText('Lieferung erfasst.').waitFor();
+
+    return pathname;
 }
 
 /** Alle Seiten in allen Ansichten; hell und dunkel laufen gleichzeitig in zwei Tabs. */
@@ -258,6 +284,7 @@ try {
     const budget = await createBudget(finance.page);
     const orders = await createOrder(admin.page);
     const approval = await createApproval(finance.page, admin.page);
+    const purchase = await createPurchase(admin.page);
     await Promise.all([
         check(guest.context, 'ohne Anmeldung', [...INFO, '/anmelden']),
         check(admin.context, 'Administration', [
@@ -265,9 +292,12 @@ try {
             ...ACCOUNT,
             ...orders,
             approval,
+            purchase,
         ]),
         check(finance.context, 'Finanzen', [
             '/budgets',
+            '/budgets/belege',
+
             '/budgets/neu',
             '/budgets/einheiten',
             budget,

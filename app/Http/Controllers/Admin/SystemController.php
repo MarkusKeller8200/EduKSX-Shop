@@ -30,7 +30,7 @@ class SystemController extends Controller
             'failedJobs' => DB::table('failed_jobs')->count(),
             'imprint' => InstanceSettings::imprint(),
             'labels' => InstanceSettings::IMPRINT,
-            'approvalLimit' => Decimal::fromHundredths(InstanceSettings::approvalLimit()),
+            'limits' => $this->limits(),
             'maxLength' => InstanceSettings::MAX_LENGTH,
         ]);
     }
@@ -47,14 +47,35 @@ class SystemController extends Controller
         return redirect()->route('admin.system')->with('status', 'Impressum gespeichert.');
     }
 
-    /** Die Grenze bestimmt, wann es zwei Personen braucht; jede Änderung steht im Sicherheitsprotokoll. */
-    public function updateApprovalLimit(Request $request): RedirectResponse
+    /** Die Grenzen bestimmen, wann es zwei Personen oder eine neue Freigabe braucht; jede Änderung steht im Protokoll. */
+    public function updateLimits(Request $request): RedirectResponse
     {
-        $text = $request->validate(['approval_limit' => ['bail', 'required', 'string', OrderItemsController::price()]], [], ['approval_limit' => 'Zweite Freigabe ab'])['approval_limit'];
-        [$old, $new] = [InstanceSettings::approvalLimit(), (int) Decimal::toHundredths($text)];
-        InstanceSettings::setApprovalLimit($new, $this->me()->id);
-        LocalLogin::log('order.approval_limit_changed', $this->me()->organization_id, new Actor('user', $this->me()->id), ['old_cents' => $old, 'new_cents' => $new]);
+        $labels = array_map(fn (array $limit): string => $limit[0], InstanceSettings::LIMITS);
+        $data = $request->validate([
+            ...array_fill_keys(array_keys($labels), ['bail', 'required', 'string', OrderItemsController::price()]),
+            'price_rise_percent' => ['bail', 'required', 'integer', 'between:0,100'],
+        ], [], $labels);
+        $new = [];
+        foreach ($data as $field => $value) {
+            $new[$field] = $field === 'price_rise_percent' ? (int) $value : (int) Decimal::toHundredths((string) $value);
+        }
+        $old = [];
+        foreach (array_keys(InstanceSettings::LIMITS) as $field) {
+            $old[$field] = InstanceSettings::limit($field);
+        }
+        InstanceSettings::setLimits($new, $this->me()->id);
+        foreach (array_keys(array_diff_assoc($new, $old)) as $field) {
+            LocalLogin::log('order.limit_changed', $this->me()->organization_id, new Actor('user', $this->me()->id), ['limit' => $field, 'old' => $old[$field], 'new' => $new[$field]]);
+        }
 
-        return redirect()->route('admin.system')->with('status', 'Grenze gespeichert.');
+        return redirect()->route('admin.system')->with('status', 'Grenzen gespeichert.');
+    }
+
+    /** @return array<string, string> */
+    private function limits(): array
+    {
+        $fields = array_keys(InstanceSettings::LIMITS);
+
+        return array_combine($fields, array_map(fn (string $field): string => $field === 'price_rise_percent' ? (string) InstanceSettings::limit($field) : Decimal::fromHundredths(InstanceSettings::limit($field)), $fields));
     }
 }

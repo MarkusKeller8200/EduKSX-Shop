@@ -5,10 +5,12 @@ namespace App\Orders;
 use App\Enums\OrderStatus;
 use App\Models\Budget;
 use App\Models\Order;
+use App\Models\SupplierInvoice;
+use Illuminate\Database\Query\JoinClause;
 
 /**
- * Stand eines Budgets, immer aus den Bestellungen berechnet (KONZEPT-SHOP Kapitel 5). Verbraucht ist erst, was mit
- * Rechnungsbetrag abgeschlossen ist; bis der Einkauf (#26) da ist, bleibt der Wert bei null.
+ * Stand eines Budgets, immer aus den Bestellungen berechnet (KONZEPT-SHOP Kapitel 5). Verbraucht sind die
+ * Rechnungsbeträge; alles Freigegebene ohne Rechnung bleibt reserviert.
  */
 final readonly class BudgetState
 {
@@ -26,17 +28,23 @@ final readonly class BudgetState
     public static function all(iterable $budgets): array
     {
         $budgets = collect($budgets);
+        $ids = $budgets->pluck('id');
+        // eine Position zählt zum Preis des Lieferanten, sobald bestellt ist, und nicht mehr, sobald der Rechnungsbetrag da ist
+        $rows = Order::query()->join('order_items as i', 'i.order_id', '=', 'orders.id')
+            ->leftJoin('purchase_order_items as p', 'p.order_item_id', '=', 'i.id')
+            ->leftJoin('supplier_invoices as s', fn (JoinClause $join): JoinClause => $join->on('s.purchase_order_id', '=', 'p.purchase_order_id')->on('s.budget_id', '=', 'orders.budget_id'))
+            ->whereIn('orders.budget_id', $ids)->whereIn('orders.status', [OrderStatus::Submitted, ...OrderStatus::inPurchasing()])->whereNull('s.id')
+            ->groupBy('orders.budget_id')->toBase()
+            ->selectRaw("orders.budget_id, (orders.status = 'submitted') as is_requested, sum((i.quantity - i.cancelled_quantity)::bigint * coalesce(p.unit_price_cents, i.unit_price_cents)) as total")
+            ->groupByRaw("(orders.status = 'submitted')")->get();
         $sums = [];
-        $rows = Order::query()->join('order_items as i', 'i.order_id', '=', 'orders.id')->whereIn('orders.budget_id', $budgets->pluck('id'))
-            ->whereIn('orders.status', [OrderStatus::Submitted, OrderStatus::Approved])
-            ->groupBy('orders.budget_id', 'orders.status')->toBase()
-            ->selectRaw('orders.budget_id, orders.status, sum(i.quantity::bigint * i.unit_price_cents) as total')->get();
         foreach ($rows as $row) {
-            $sums[$row->budget_id][$row->status] = (int) $row->total;
+            $sums[$row->budget_id][$row->is_requested ? 'requested' : 'reserved'] = (int) $row->total;
         }
+        $spent = SupplierInvoice::query()->whereIn('budget_id', $ids)->toBase()->groupBy('budget_id')->selectRaw('budget_id, sum(amount_cents) as total')->pluck('total', 'budget_id');
 
         return $budgets->mapWithKeys(fn (Budget $budget): array => [$budget->id => new self(
-            $budget->amount_cents, $sums[$budget->id][OrderStatus::Submitted->value] ?? 0, $sums[$budget->id][OrderStatus::Approved->value] ?? 0, 0,
+            $budget->amount_cents, $sums[$budget->id]['requested'] ?? 0, $sums[$budget->id]['reserved'] ?? 0, (int) ($spent[$budget->id] ?? 0),
         )])->all();
     }
 

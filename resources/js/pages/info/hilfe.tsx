@@ -156,7 +156,13 @@ export default function HelpPage() {
                     an und reichen Sie sie nochmals ein. Sie können eine
                     Bestellung auch zurückziehen oder nochmals bestellen.
                     Freigegebene Bestellungen lassen sich nicht mehr
-                    zurückziehen.
+                    zurückziehen.{' '}
+                </p>{' '}
+                <p>
+                    {' '}
+                    Ist die Ware da? Öffnen Sie die Bestellung und klicken Sie
+                    auf «Lieferung bestätigen». Fehlt noch etwas, tragen Sie nur
+                    ein, was da ist.{' '}
                 </p>
             </InfoSection>
             <InfoSection id="freigeben" title="Freigeben">
@@ -196,9 +202,50 @@ export default function HelpPage() {
             </InfoSection>
             <InfoSection id="einkauf" title="Einkauf">
                 <p>
-                    Dieser Teil ist für Personen, die den Katalog pflegen. Das
-                    sind die Rollen Bearbeiten und Administration.
+                    Dieser Teil ist für Personen, die beim Lieferanten bestellen
+                    und den Katalog pflegen. Das sind die Rollen Bearbeiten und
+                    Administration.{' '}
                 </p>
+                <p> So bestellen Sie beim Lieferanten: </p>
+                <ol>
+                    <li>
+                        {' '}
+                        Öffnen Sie <a href="/einkauf/bestellungen">Bestellen</a>
+                        . Wählen Sie einen Lieferanten und klicken Sie auf
+                        «Positionen wählen».{' '}
+                    </li>
+                    <li>
+                        {' '}
+                        Prüfen Sie die Preise. Wird eine Bestellung viel teurer
+                        als freigegeben, geben Sie sie mit dem neuen Preis
+                        nochmals zur Freigabe.{' '}
+                    </li>
+                    <li>
+                        {' '}
+                        Klicken Sie auf «Bestellung erfassen». Bestellen Sie im
+                        Webshop des Lieferanten oder schicken Sie ihm das PDF.
+                        Der Shop verschickt nichts selbst.{' '}
+                    </li>
+                    <li>
+                        {' '}
+                        Ist die Ware da, klicken Sie auf «Lieferung erfassen».
+                        Kommt ein Teil nicht mehr, klicken Sie auf
+                        «Stornieren».{' '}
+                    </li>
+                    <li>
+                        {' '}
+                        Tragen Sie zuletzt den Rechnungsbetrag ein. Damit ist
+                        die Bestellung abgeschlossen.{' '}
+                    </li>
+                </ol>
+                <p>
+                    {' '}
+                    Den Rechnungsbetrag erfasst nie, wer die Bestellung
+                    eingereicht oder freigegeben hat. Haben Sie beim Lieferanten
+                    bestellt, erfassen Sie höchstens eines: Lieferung oder
+                    Rechnungsbetrag. Das andere macht eine andere Person.{' '}
+                </p>
+                <p> So pflegen Sie den Katalog: </p>
                 <ul>
                     <li>
                         <a href="/einkauf/wuensche">Freie Wünsche</a>: Artikel
@@ -254,7 +301,15 @@ export default function HelpPage() {
                 </ol>
                 <p>
                     «Beantragt» wartet noch auf eine Freigabe. «Reserviert» ist
-                    freigegeben. «Verfügbar» ist der Rest.
+                    freigegeben. «Verbraucht» sind die Beträge der Rechnungen.
+                    «Verfügbar» ist der Rest.{' '}
+                </p>{' '}
+                <p>
+                    {' '}
+                    Ist eine Bestellung abgeschlossen, finden Sie unter{' '}
+                    <a href="/budgets/belege">Bestellbelege</a> ein PDF. Legen
+                    Sie es zur Rechnung und klicken Sie auf «Ist abgelegt».
+                    Danach ändert niemand mehr den Rechnungsbetrag.{' '}
                 </p>
                 <p>
                     Sich selbst können Sie nicht zuordnen. Sind Sie für ein
@@ -292,8 +347,8 @@ export default function HelpPage() {
                     </li>
                     <li>
                         <a href="/admin/system">System</a>: Version ansehen, das
-                        Impressum ausfüllen und festlegen, ab welchem Betrag
-                        zwei Personen freigeben.
+                        Impressum ausfüllen und die Grenzen für Freigabe und
+                        Einkauf festlegen.
                     </li>
                 </ul>
                 <p>

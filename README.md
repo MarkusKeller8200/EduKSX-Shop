@@ -2,7 +2,7 @@
 
 Fachmodul shop der EduKSX-Plattform: Mitarbeitende und Lehrpersonen von Schulen im Kanton Zürich bestellen Hard- und Software, besonders Klassenbestellungen, mit Freigaben und Budget.
 
-Stand: Bestellungen lassen sich einreichen (#24) und freigeben (#25), der Einkauf beim Lieferanten folgt (#26).
+Stand: Bestellungen laufen vom Warenkorb (#24) über die Freigabe (#25) bis zu Einkauf, Lieferung und Rechnungsbetrag (#26). Lehrmittel (#22) und Löschläufe (#27) folgen.
 
 ## Entwickeln
 

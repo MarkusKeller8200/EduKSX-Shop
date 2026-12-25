@@ -19,7 +19,7 @@ Werte ändern: `[datenschutz]` in `.github/blueprint.toml`.
 
 **Status: OFFEN** (Hosting fehlt)
 
-Heute gibt es Konten, die Anmeldung, den Katalog, die Budgets und Bestellungen bis zur Freigabe. Zwecke, Grundlagen, Tabellen und Fristen stehen im
+Heute gibt es Konten, die Anmeldung, den Katalog, die Budgets und Bestellungen von der Freigabe bis zum Rechnungsbetrag. Zwecke, Grundlagen, Tabellen und Fristen stehen im
 [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md); der Teil «Bearbeitungen» entsteht aus dem Code.
 
 | Quelle             | Daten                                                                      | Ablage                | Empfänger                                                              | Status  |
@@ -30,8 +30,9 @@ Heute gibt es Konten, die Anmeldung, den Katalog, die Budgets und Bestellungen b
 | Anwendung          | Sicherheitsprotokoll, Historie                                             | Datenbank der Schule  | eigene Person über die Auskunft, Betrieb bei einem Vorfall             | Im Test |
 | Einkauf            | Artikel, Kategorien, MWST-Sätze und Lieferanten, von Hand oder aus einer Datei; keine Personen vorgesehen. Die Datei wird nicht gespeichert | Datenbank der Schule  | alle mit einem Konto; Kundennummer und E-Mail des Lieferanten nur der Einkauf | Im Test |
 | Finanzen           | Budgets der Schulhäuser und Fachschaften, Namen der Klassen, wer für ein Budget zuständig ist (Stufe, Beginn, Ende) | Datenbank der Schule  | Finanzen; Zuständige nur ihre Budgets ohne andere Namen; wer bestellt, sieht die Namen der Freigebenden; eigene Person über die Auskunft | Im Test |
-| Bestellungen       | wer bestellt, Artikel, Budget, Lieferort, Klasse und Anzahl, Begründung, Entscheide mit Grund (Freitext mit Hinweis) | Datenbank der Schule  | eigene Person; Zuständige des Budgets ab dem Einreichen; Finanzen nur Summen; Einkauf nur freie Wünsche ohne Name, Klasse und Begründung; Namen der Freigebenden für alle, die bestellen | Im Test |
-| Hosting            | alles oben                                                                 | noch kein Server      | Betreiber des Servers, mit Vertrag                                     | Offen   |
+| Bestellungen       | wer bestellt, Artikel, Budget, Lieferort, Klasse und Anzahl, Begründung, Entscheide mit Grund (Freitext mit Hinweis) | Datenbank der Schule  | eigene Person; Zuständige des Budgets ab dem Einreichen; Finanzen Summen und ab dem Abschluss den Bestellbeleg mit den Namen der Freigebenden; Einkauf ohne Klasse und Begründung, den Namen nur zur Übergabe bis zum Rechnungsbetrag; Namen der Freigebenden für alle, die bestellen | Im Test |
+| Einkauf beim Lieferanten | Nummer, Datum, Mengen, Preise, Rechnungsbetrag; wer bestellt und wer eine Lieferung bestätigt hat, Grund eines Stornos | Datenbank der Schule | Einkauf; bestellende Person ohne Namen des Einkaufs; Lieferant nur Schule, Adresse, Lieferort, Nummer und Artikel, übermittelt durch den Einkauf | Im Test |
+| Hosting | alles oben                                                                 | noch kein Server      | Betreiber des Servers, mit Vertrag                                     | Offen   |
 
 ## 2. Aufbewahrung und Löschung
 
@@ -49,6 +50,8 @@ Heute gibt es Konten, die Anmeldung, den Katalog, die Budgets und Bestellungen b
 | Eingereichte Bestellung ohne Entscheid | 1 Jahr, gilt dann als zurückgezogen; folgt mit #27 | Offen   |
 | Abgeschlossene Bestellung, Personenbezug | 2 Jahre nach Abschluss (SH5); Entfernen folgt mit #27 | Offen   |
 | Abgeschlossene Bestellung ohne Namen | 10 Jahre ab Abschluss des Rechnungsjahres; Löschen folgt mit #27 | Offen   |
+| Einkauf, Lieferung, Rechnungsbetrag, wer sie erfasst hat | wie die letzte Bestellung, die darin steht (Konzept Kapitel 6, OFFEN); Löschen folgt mit #27 | Offen |
+| Stornierte Bestellung | 1 Jahr nach dem letzten Schritt (Konzept Kapitel 6); Löschen folgt mit #27 | Offen |
 | Zuständigkeit für ein Budget | 2 Jahre nach ihrem Ende; Löschen folgt mit #27 | Offen   |
 | Budget ohne Personenbezug | 10 Jahre nach dem Rechnungsjahr; Löschen folgt mit #27 | Offen   |
 | Budget: wer es angelegt oder geändert hat | 2 Jahre nach Ende der Periode; Löschen folgt mit #27 | Offen   |

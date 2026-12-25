@@ -11,6 +11,7 @@
 | `administration.access` | Administration der eigenen Organisation öffnen | `shop:administration.admin` | privileged |  |  | ✓ |  |  | ✓ |
 | `budget_orders.decide` | Bestellungen der eigenen Budgets freigeben, zurückgeben oder ablehnen | `shop:budget_orders.write` | privileged |  |  |  | ✓ |  | ✓ |
 | `budget_orders.read` | Bestellungen und Stand der eigenen Budgets lesen | `shop:budget_orders.admin` | normal |  |  |  | ✓ |  | ✓ |
+| `budgets.export` | Bestellbelege abgeschlossener Bestellungen abrufen | `shop:budgets.admin` | privileged |  |  |  |  | ✓ | ✓ |
 | `budgets.read` | Alle Budgets lesen | `shop:budgets.admin` | normal |  |  |  |  | ✓ | ✓ |
 | `budgets.write` | Budgets, Schulhäuser, Fachschaften, Klassen und Zuständigkeiten pflegen | `shop:budgets.write` | privileged |  |  |  |  | ✓ | ✓ |
 | `free_requests.write` | Freie Wünsche beim Einkauf lesen und ergänzen, ohne Begründung | `shop:free_requests.write` | normal |  | ✓ | ✓ |  |  | ✓ |
@@ -18,9 +19,11 @@
 | `own_account.read` | Eigenes Konto und eigene Passkeys lesen | `shop:own_account.read` | normal | ✓ | ✓ | ✓ |  | ✓ | ✓ |
 | `own_account.write` | Eigene Passkeys, Wiederherstellungscodes und eigenes Passwort ändern | `shop:own_account.write` | normal | ✓ | ✓ | ✓ |  | ✓ | ✓ |
 | `own_orders.read` | Eigene Bestellungen lesen | `shop:own_orders.read` | normal | ✓ | ✓ | ✓ |  | ✓ | ✓ |
-| `own_orders.write` | Eigene Bestellungen erfassen, einreichen und zurückziehen | `shop:own_orders.write` | normal | ✓ | ✓ | ✓ |  | ✓ | ✓ |
+| `own_orders.write` | Eigene Bestellungen erfassen, einreichen, zurückziehen und deren Lieferung bestätigen | `shop:own_orders.write` | normal | ✓ | ✓ | ✓ |  | ✓ | ✓ |
 | `products.read` | Katalog lesen | `shop:products.read` | normal | ✓ | ✓ | ✓ |  | ✓ | ✓ |
 | `products.write` | Katalog, Kategorien, Lieferanten und MWST-Sätze pflegen | `shop:products.write` | normal |  | ✓ | ✓ |  |  | ✓ |
+| `purchasing.read` | Freigegebene Bestellungen im Einkauf lesen, ohne Begründung | `shop:purchasing.admin` | normal |  | ✓ | ✓ |  |  | ✓ |
+| `purchasing.write` | Beim Lieferanten bestellen, Lieferung und Rechnungsbetrag erfassen, stornieren | `shop:purchasing.write` | normal |  | ✓ | ✓ |  |  | ✓ |
 | `system.write` | Angaben der Instanz ändern, z. B. das Impressum | `shop:system.admin` | privileged |  |  | ✓ |  |  | ✓ |
 
 Schutzklassen: `normal`; `privileged` verlangt den zweiten Faktor; `system` nur Super-Admin.

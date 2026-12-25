@@ -12,9 +12,11 @@ use App\Models\Order;
 use App\Models\OrderDecision;
 use App\Models\OrderItem;
 use App\Models\OrganizationUnit;
+use App\Models\PurchaseOrderItem;
 use App\Models\User;
 use App\Orders\BudgetState;
 use App\Orders\Ordering;
+use App\Orders\Purchasing;
 use App\Support\LocalDate;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -110,6 +112,17 @@ class OrdersController extends Controller
         return redirect()->route('orders.show', $id)->with('status', 'Bestellung zurückgezogen.');
     }
 
+    /** Lieferung einer eigenen Bestellung bestätigen, ganz oder in Teilen. */
+    public function receive(Request $request, string $id): RedirectResponse
+    {
+        [$quantities, $receivedOn] = $this->delivery($request);
+        $me = $this->me();
+        $mine = PurchaseOrderItem::query()->whereHas('orderItem', fn (Builder $q): Builder => $q->where('order_id', $id)->whereHas('order', fn (Builder $o): Builder => $o->ownedBy($me)));
+        Purchasing::receive($me, $mine, $quantities, $receivedOn);
+
+        return redirect()->route('orders.show', $id)->with('status', 'Lieferung bestätigt.');
+    }
+
     public function reorder(string $id): RedirectResponse
     {
         $order = Order::query()->ownedBy($this->me())->where('status', '<>', OrderStatus::Draft)->findOrFail($id);
@@ -145,7 +158,7 @@ class OrdersController extends Controller
     {
         $isEditable = $order === null || $order->status->isEditable();
         $gone = $order !== null && $isEditable ? Ordering::refresh($order) : [];
-        $order?->loadMissing(['items', 'budget.unit', 'deliveryUnit', 'classUnit', 'decisions']);
+        $order?->loadMissing(['items', 'items.purchase.receipts', 'items.purchase.orderItem', 'budget.unit', 'deliveryUnit', 'classUnit', 'decisions']);
 
         return Inertia::render('bestellungen/bestellung', [
             'order' => $order === null ? null : [
@@ -157,11 +170,14 @@ class OrdersController extends Controller
                 'delivery' => $order->deliveryUnit?->name,
                 'class' => $order->classUnit === null ? null : "{$order->classUnit->name} ({$order->classUnit->school_year})",
                 'total_cents' => $order->totalCents(),
+                'cancel_reason' => $order->cancel_reason,
                 'can_withdraw' => $order->status->isWithdrawable(),
             ],
             'items' => $order === null ? [] : $order->items->map(fn (OrderItem $item): array => [
-                ...$item->only(['id', 'name', 'quantity', 'per_pupil', 'spare_quantity', 'unit_price_cents', 'vat_rate_basis_points', 'is_free_request', 'lock_version']),
+                ...$item->only(['id', 'name', 'quantity', 'per_pupil', 'spare_quantity', 'unit_price_cents', 'vat_rate_basis_points', 'is_free_request', 'cancelled_quantity', 'lock_version']),
                 'is_open' => $item->isOpenRequest(),
+                'purchase_id' => $item->purchase?->id,
+                'received_quantity' => $item->purchase?->receivedQuantity() ?? 0,
                 'is_gone' => in_array($item->name, $gone, true) && ! $item->is_free_request,
             ])->all(),
             'questions' => $order === null ? [] : $order->decisions->map(fn (OrderDecision $decision): array => [
@@ -173,6 +189,7 @@ class OrdersController extends Controller
                 'decided_on' => $decision->created_at->setTimezone((string) config('shop.timezone'))->toDateString(),
             ])->all(),
             'isEditable' => $isEditable,
+            'today' => LocalDate::today(),
             'budgets' => $isEditable ? $this->budgets($this->me(), $order?->totalCents() ?? 0) : [],
             'houses' => $isEditable ? $this->units(UnitType::SchoolHouse) : [],
             'classes' => $isEditable ? $this->units(UnitType::SchoolClass) : [],

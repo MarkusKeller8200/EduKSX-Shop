@@ -12,6 +12,7 @@ import {
     Textarea,
 } from '@eduksx/ui';
 import { useState } from 'react';
+import Cancelled from '@/components/cancelled';
 import FormDialog from '@/components/form-dialog';
 import AppLayout from '@/layouts/app-layout';
 import { chf, day, percent } from '@/lib/format';
@@ -36,6 +37,7 @@ type Props = {
         pupil_count: number | null;
         reason: string | null;
         total_cents: number;
+        cancel_reason: string | null;
         lock_version: number;
     };
     items: {
@@ -45,6 +47,7 @@ type Props = {
         unit_price_cents: number;
         vat_rate_basis_points: number | null;
         is_free_request: boolean;
+        cancelled_quantity: number;
     }[];
     decisions: {
         id: string;
@@ -73,6 +76,7 @@ export default function ApprovalPage(props: Props) {
             order.class ? `${order.class}, ${order.pupil_count} Kinder` : null,
         ],
         ['Begründung', order.reason],
+        ['Grund des Stornos', order.cancel_reason],
     ].filter(([, value]) => value);
 
     return (
@@ -168,7 +172,10 @@ function Items({ items }: Pick<Props, 'items'>) {
                                 <Badge variant="outline">Freier Wunsch</Badge>
                             ) : null}
                         </TableCell>
-                        <TableCell numeric>{item.quantity}</TableCell>
+                        <TableCell numeric>
+                            {item.quantity}
+                            <Cancelled quantity={item.cancelled_quantity} />
+                        </TableCell>
                         <TableCell numeric>
                             {chf(item.unit_price_cents)}
                             <span className="block text-sm text-muted-foreground">
@@ -178,7 +185,10 @@ function Items({ items }: Pick<Props, 'items'>) {
                             </span>
                         </TableCell>
                         <TableCell numeric>
-                            {chf(item.quantity * item.unit_price_cents)}
+                            {chf(
+                                (item.quantity - item.cancelled_quantity) *
+                                    item.unit_price_cents,
+                            )}
                         </TableCell>
                     </TableRow>
                 ))}

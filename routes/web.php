@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\StepUpController;
 use App\Http\Controllers\Budget\BudgetApproversController;
 use App\Http\Controllers\Budget\BudgetsController;
 use App\Http\Controllers\Budget\OrganizationUnitsController;
+use App\Http\Controllers\Budget\VouchersController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Orders\ApprovalsController;
 use App\Http\Controllers\Orders\OrderItemsController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Purchasing\CategoriesController;
 use App\Http\Controllers\Purchasing\FreeRequestsController;
 use App\Http\Controllers\Purchasing\ProductImportController;
 use App\Http\Controllers\Purchasing\ProductsController;
+use App\Http\Controllers\Purchasing\PurchaseOrdersController;
 use App\Http\Controllers\Purchasing\SuppliersController;
 use App\Http\Controllers\Purchasing\VatRatesController;
 use Illuminate\Support\Facades\Route;
@@ -93,6 +95,7 @@ Route::middleware('auth')->group(function (): void {
             Route::put('/bestellungen/{id}', 'update')->whereUuid('id');
             Route::put('/bestellungen/{id}/klasse', 'updateClass')->whereUuid('id');
             Route::post('/bestellungen/{id}/zurueckziehen', 'withdraw')->whereUuid('id');
+            Route::post('/bestellungen/{id}/lieferung', 'receive')->whereUuid('id');
             Route::post('/bestellungen/{id}/nochmals', 'reorder')->whereUuid('id');
         });
         Route::controller(OrderItemsController::class)->prefix('bestellungen/positionen')->group(function (): void {
@@ -118,6 +121,25 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/{id}/rueckfrage', 'sendBack')->whereUuid('id');
     });
 
+    // Bestellen beim Lieferanten, Lieferung und Rechnungsbetrag (KONZEPT-SHOP Kapitel 2)
+    Route::controller(PurchaseOrdersController::class)->prefix('einkauf/bestellungen')->group(function (): void {
+        Route::middleware('can:purchasing.read')->group(function (): void {
+            Route::get('/', 'index')->name('purchasing.orders');
+            Route::get('/{id}', 'show')->whereUuid('id')->name('purchasing.orders.show');
+            Route::get('/{id}/pdf', 'pdf')->whereUuid('id');
+        });
+        Route::middleware('can:purchasing.write')->group(function (): void {
+            Route::get('/neu', 'create')->name('purchasing.orders.create');
+            Route::post('/', 'store');
+            Route::post('/freigabe', 'reprice');
+            Route::put('/{id}', 'update')->whereUuid('id');
+            Route::post('/{id}/lieferung', 'receive')->whereUuid('id');
+            Route::delete('/lieferungen/{receipt}', 'undoReceipt')->whereUuid('receipt');
+            Route::put('/{id}/rechnungen/{budget}', 'invoice')->whereUuid(['id', 'budget']);
+            Route::post('/positionen/{item}/stornieren', 'cancel')->whereUuid('item');
+        });
+    });
+
     // Einkauf pflegt den Katalog (KONZEPT-SHOP Kapitel 4)
     Route::prefix('einkauf')->middleware('can:products.write')->group(function (): void {
         foreach (['artikel' => ProductsController::class, 'kategorien' => CategoriesController::class, 'lieferanten' => SuppliersController::class, 'mwst' => VatRatesController::class] as $path => $controller) {
@@ -137,6 +159,11 @@ Route::middleware('auth')->group(function (): void {
     // Formularen verlangen sie, damit beim Speichern keine Eingabe verloren geht.
     Route::prefix('budgets')->group(function (): void {
         Route::get('/', [BudgetsController::class, 'index'])->name('budgets');
+        Route::controller(VouchersController::class)->prefix('belege')->middleware(['can:budgets.export', 'eduksx.step-up'])->group(function (): void {
+            Route::get('/', 'index')->name('budgets.vouchers');
+            Route::get('/{id}/pdf', 'pdf')->whereUuid('id');
+            Route::post('/{id}/abgelegt', 'file')->whereUuid('id');
+        });
         Route::middleware(['can:budgets.write', 'eduksx.step-up'])->group(function (): void {
             Route::controller(OrganizationUnitsController::class)->prefix('einheiten')->group(function (): void {
                 Route::get('/', 'index')->name('budgets.units');
@@ -171,7 +198,7 @@ Route::middleware('auth')->group(function (): void {
 
         Route::controller(SystemController::class)->prefix('system')->group(function (): void {
             Route::get('/', 'show')->name('admin.system');
-            Route::put('/freigabe', 'updateApprovalLimit')->middleware(['can:system.write', 'eduksx.step-up'])->name('admin.approval-limit');
+            Route::put('/grenzen', 'updateLimits')->middleware(['can:system.write', 'eduksx.step-up'])->name('admin.limits');
             Route::put('/impressum', 'updateImprint')->middleware('can:system.write')->name('admin.imprint');
         });
     });

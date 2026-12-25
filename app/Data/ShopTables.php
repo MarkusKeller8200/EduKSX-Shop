@@ -122,6 +122,9 @@ final class ShopTables
                 'submitted_at' => [self::I, 'Eingereicht am'],
                 'round' => [self::I, 'Runde', 'steigt mit jedem Einreichen nach einer Rückfrage'],
                 'awaiting_since' => [self::I, 'Wartet auf Freigabe seit'],
+                'cancel_reason' => [self::P, 'Grund des Stornos', 'Freitext; mit Hinweis, keine Namen von Kindern einzutragen'],
+                'closed_at' => [self::I, 'Abgeschlossen am', 'ab hier läuft die Aufbewahrung'],
+                'voucher_filed_at' => [self::I, 'Bestellbeleg abgelegt am', 'bestätigt von den Finanzen; danach bleibt der Rechnungsbetrag'],
             ]],
             'order_items' => ['kind' => TableKind::Organization, 'table' => ['Position', 'Positionen einer Bestellung', 'Name, Preis und Satz sind ein Abbild vom Einreichen'], 'columns' => [
                 'order_id' => [self::I, 'Bestellung'],
@@ -133,6 +136,33 @@ final class ShopTables
                 'unit_price_cents' => [self::I, 'Preis je Stück', 'in Rappen, inkl. MWST'],
                 'vat_rate_basis_points' => [self::I, 'MWST-Satz', 'in Basispunkten; leer: freier Wunsch noch nicht ergänzt'],
                 'is_free_request' => [self::I, 'Freier Wunsch'],
+                'cancelled_quantity' => [self::I, 'Storniert', 'Stück, die nicht mehr geliefert werden'],
+            ]],
+            'purchase_orders' => ['kind' => TableKind::Organization, 'table' => ['Sammelbestellung', 'Bestellungen beim Lieferanten', 'fasst Positionen mehrerer Bestellungen zusammen'], 'columns' => [
+                'supplier_id' => [self::I, 'Lieferant'],
+                'number' => [self::I, 'Nummer', 'EK, Jahr und fortlaufende Zahl'],
+                'supplier_reference' => [self::I, 'Nummer des Lieferanten', 'zum Beispiel aus dem Webshop'],
+                'ordered_on' => [self::I, 'Bestellt am'],
+                'ordered_by_id' => [self::P, 'Bestellt von', 'Verweis auf das Konto im Einkauf'],
+            ]],
+            'purchase_order_items' => ['kind' => TableKind::Organization, 'table' => ['Bestellte Position', 'Positionen einer Sammelbestellung', 'jede Position einer Bestellung höchstens einmal'], 'columns' => [
+                'purchase_order_id' => [self::I, 'Sammelbestellung'],
+                'order_item_id' => [self::I, 'Position der Bestellung'],
+                'quantity' => [self::I, 'Menge', 'zum Zeitpunkt der Bestellung'],
+                'unit_price_cents' => [self::I, 'Preis je Stück', 'des Lieferanten, in Rappen, inkl. MWST'],
+            ]],
+            'goods_receipts' => ['kind' => TableKind::Organization, 'table' => ['Lieferung', 'gelieferte Mengen', 'eine Zeile je Teillieferung'], 'columns' => [
+                'purchase_order_item_id' => [self::I, 'Bestellte Position'],
+                'quantity' => [self::I, 'Menge'],
+                'received_on' => [self::I, 'Geliefert am'],
+                'received_by_id' => [self::P, 'Bestätigt von', 'Verweis auf das Konto'],
+            ]],
+            'supplier_invoices' => ['kind' => TableKind::Organization, 'table' => ['Rechnungsbetrag', 'Betrag der Rechnung je Sammelbestellung und Budget', 'ohne Datei; die Rechnung liegt im Finanzsystem'], 'columns' => [
+                'purchase_order_id' => [self::I, 'Sammelbestellung'],
+                'budget_id' => [self::I, 'Budget'],
+                'invoice_number' => [self::I, 'Rechnungsnummer'],
+                'invoiced_on' => [self::I, 'Rechnungsdatum'],
+                'amount_cents' => [self::I, 'Betrag', 'in Rappen, inkl. MWST'],
             ]],
             'order_decisions' => ['kind' => TableKind::Organization, 'table' => ['Entscheid', 'Rückfragen und Entscheide zu Bestellungen', 'wird nie geändert, höchstens der Grund geleert'], 'columns' => [
                 'order_id' => [self::I, 'Bestellung'],

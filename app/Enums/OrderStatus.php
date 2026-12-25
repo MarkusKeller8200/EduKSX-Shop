@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Zustand einer Bestellung (KONZEPT-SHOP Kapitel 2); der Einkauf ergänzt die weiteren. */
+/** Zustand einer Bestellung (KONZEPT-SHOP Kapitel 2). */
 enum OrderStatus: string
 {
     case Draft = 'draft';
@@ -12,6 +12,11 @@ enum OrderStatus: string
     case Withdrawn = 'withdrawn';
     case Rejected = 'rejected';
     case Approved = 'approved';
+    case Ordered = 'ordered';
+    case PartiallyReceived = 'partially_received';
+    case Received = 'received';
+    case Closed = 'closed';
+    case Cancelled = 'cancelled';
 
     public function label(): string
     {
@@ -23,6 +28,11 @@ enum OrderStatus: string
             self::Withdrawn => 'Zurückgezogen',
             self::Rejected => 'Abgelehnt',
             self::Approved => 'Freigegeben',
+            self::Ordered => 'Bestellt',
+            self::PartiallyReceived => 'Teilweise geliefert',
+            self::Received => 'Geliefert',
+            self::Closed => 'Abgeschlossen',
+            self::Cancelled => 'Storniert',
         };
     }
 
@@ -30,6 +40,16 @@ enum OrderStatus: string
     public function isEditable(): bool
     {
         return $this === self::Draft || $this === self::Returned;
+    }
+
+    /**
+     * Freigegeben und noch nicht abgeschlossen: Der Einkauf arbeitet daran, das Budget ist belastet.
+     *
+     * @return list<self>
+     */
+    public static function inPurchasing(): array
+    {
+        return [self::Approved, self::Ordered, self::PartiallyReceived, self::Received];
     }
 
     public function isWithdrawable(): bool

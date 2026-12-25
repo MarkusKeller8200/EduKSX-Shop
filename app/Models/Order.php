@@ -33,6 +33,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $submitted_at
  * @property int $round
  * @property CarbonImmutable|null $awaiting_since
+ * @property string|null $cancel_reason
+ * @property CarbonImmutable|null $closed_at
+ * @property CarbonImmutable|null $voucher_filed_at
  * @property int $lock_version
  * @property-read User|null $requester
  * @property-read Budget|null $budget
@@ -56,7 +59,7 @@ class Order extends Model
 
     protected function casts(): array
     {
-        return ['status' => OrderStatus::class, 'submitted_at' => 'immutable_datetime', 'awaiting_since' => 'immutable_datetime'];
+        return ['status' => OrderStatus::class, 'submitted_at' => 'immutable_datetime', 'awaiting_since' => 'immutable_datetime', 'closed_at' => 'immutable_datetime', 'voucher_filed_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<User, $this> */
@@ -106,9 +109,10 @@ class Order extends Model
         $query->where('requested_by_id', $user->id);
     }
 
+    /** Betrag ohne Storniertes, zum freigegebenen Preis. */
     public function totalCents(): int
     {
-        return (int) $this->items->sum(fn (OrderItem $item): int => $item->quantity * $item->unit_price_cents);
+        return (int) $this->items->sum(fn (OrderItem $item): int => $item->activeQuantity() * $item->unit_price_cents);
     }
 
     /** Freier Wunsch, zu dem der Einkauf Artikel und Preis noch nicht ergänzt hat. */

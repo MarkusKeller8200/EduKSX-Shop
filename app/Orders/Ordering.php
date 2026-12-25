@@ -28,7 +28,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class Ordering
 {
-    /** Freitexte, die sich leeren lassen: Begründung, freie Wünsche, Gründe der Entscheide. */
+    /** Freitexte, die sich leeren lassen: Begründung, freie Wünsche, Gründe der Entscheide und des Stornos. */
     public const array TEXTS = ['reason', 'wishes', 'decisions'];
 
     /** Warenkorb der Person; `null`, solange nichts darin liegt. */
@@ -182,7 +182,10 @@ final class Ordering
             match ($text) {
                 'reason' => $order->update(['reason' => null]),
                 'wishes' => $order->items()->where('is_free_request', true)->get()->each(fn (OrderItem $item): bool => $item->update(['name' => 'Freier Wunsch (Text entfernt)'])),
-                default => $order->decisions()->whereNotNull('reason')->get()->each(fn (OrderDecision $decision): bool => $decision->update(['reason' => null])),
+                default => [
+                    $order->update(['cancel_reason' => null]),
+                    $order->decisions()->whereNotNull('reason')->get()->each(fn (OrderDecision $decision): bool => $decision->update(['reason' => null])),
+                ],
             };
             LocalLogin::log('order.text_erased', $order->organization_id, new Actor('user', $user->id), ['order_id' => $order->id, 'text' => $text]);
         });
@@ -221,13 +224,13 @@ final class Ordering
         return ['name' => $product->name, 'unit_price_cents' => $product->price_cents, 'vat_rate_basis_points' => $rates[$product->vat_code->value] ?? null];
     }
 
-    /** Fortlaufend je Schule und Jahr, z. B. 2026-0001; die Sperre der Schule verhindert doppelte Nummern. */
-    private static function nextNumber(string $organizationId): string
+    /** Fortlaufend je Schule und Jahr, z. B. 2026-0001 oder EK-2026-0001; die Sperre der Schule verhindert doppelte Nummern. */
+    public static function nextNumber(string $organizationId, string $table = 'orders', string $prefix = ''): string
     {
         Organization::query()->whereKey($organizationId)->lockForUpdate()->firstOrFail();
-        $year = substr(LocalDate::today(), 0, 4);
-        $last = (int) DB::table('orders')->where('organization_id', $organizationId)->whereLike('number', "{$year}-%")->max(DB::raw("cast(split_part(number, '-', 2) as integer)"));
+        $start = $prefix.substr(LocalDate::today(), 0, 4).'-';
+        $last = (int) DB::table($table)->where('organization_id', $organizationId)->whereLike('number', "{$start}%")->max(DB::raw("cast(split_part(number, '-', -1) as integer)"));
 
-        return sprintf('%s-%04d', $year, $last + 1);
+        return sprintf('%s%04d', $start, $last + 1);
     }
 }
