@@ -16,6 +16,7 @@ final class SitemapTest extends TestCase
         'budgets/neu' => 'Taste unter /budgets',
         'budgets/{id}' => 'einzelnes Budget, Taste unter /budgets',
         'bestellungen/{id}' => 'einzelne Bestellung, Taste unter /bestellungen',
+        'freigaben/{id}' => 'einzelne Freigabe, Taste unter /freigaben',
         'einkauf/wuensche/{id}' => 'einzelne Bestellung, Taste unter /einkauf/wuensche',
         'einkauf/import/vorlage' => 'Datei, verlinkt unter /einkauf/import',
         'einrichten/{token}' => 'leitet auf /einrichten um',

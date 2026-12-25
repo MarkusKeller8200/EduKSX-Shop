@@ -28,6 +28,7 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P11 | 2026-12-24 | Umsetzung zu #23 (Budgets, Zuständigkeiten) | nicht freigeben | 33–37 |
 | P12 | 2026-12-24 | Nachprüfung der Korrekturen zu P11 | unbedenklich mit Auflagen | 38 |
 | P13 | 2026-12-24 | Umsetzung zu #24 (Warenkorb, Klassenbestellung, freie Wünsche) | unbedenklich mit Auflagen | 39–42 |
+| P14 | 2026-12-24 | Umsetzung zu #25 (Freigabe, Budgetstand, Text entfernen); Nachprüfung der Auflagen 38, 39, 40 und 42 | unbedenklich mit Auflagen | 43–48 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -76,10 +77,16 @@ Code; den Netzverkehr der API-Beschreibung (Scalar) hat keine geprüft.
 | 35 | P11 | vor dem Echtbetrieb | Zuständigkeiten, Budgets und wer sie geändert hat nach Frist löschen; Frist für Schulhäuser und Klassen bestätigen | folgt mit #27, Fristen in [DATENSCHUTZ.md](DATENSCHUTZ.md) §2 | Offen |
 | 36 | P11 | Hinweis | Zuständigkeit gibt ein Recht, stand aber nur 1 Jahr im Protokoll | `config/eduksx.php`, Kategorie `roles` (5 Jahre), `BudgetTest` | 🟢 Erledigt |
 | 37 | P11 | Hinweis | Zuständigkeit ohne Ende war möglich, SH7 verlangt eines | Ende ist Pflicht, auch in der Datenbank | 🟢 Erledigt |
-| 38 | P12 | Hinweis | Fristen für Budgets und deren Protokolleinträge fehlten in Text und Tabelle; Liste statt Kennung führte zu einem Fehler 500 | [DATENSCHUTZ.md](DATENSCHUTZ.md) §2, `pages/info/datenschutz.tsx`, `BudgetTest` | Im Test |
-| 39 | P13 | vor dem Echtbetrieb | Historie zeigte auch nach dem Leeren, wer was in den Warenkorb gelegt hatte | `RecordsSubmittedChanges`, `OrderTest` | Im Test |
-| 40 | P13 | vor dem Echtbetrieb | Freitext einer Bestellung lässt sich noch nicht leeren (`order_texts.erase`) | folgt mit #25, weil das Recht den Zuständigen gehört | Offen |
+| 38 | P12 | Hinweis | Fristen für Budgets und deren Protokolleinträge fehlten in Text und Tabelle; Liste statt Kennung führte zu einem Fehler 500 | [DATENSCHUTZ.md](DATENSCHUTZ.md) §2, `pages/info/datenschutz.tsx`, `BudgetTest` | 🟢 Erledigt |
+| 39 | P13 | vor dem Echtbetrieb | Historie zeigte auch nach dem Leeren, wer was in den Warenkorb gelegt hatte | `RecordsSubmittedChanges`, `OrderTest` | 🟢 Erledigt |
+| 40 | P13 | vor dem Echtbetrieb | Freitext einer Bestellung lässt sich noch nicht leeren (`order_texts.erase`) | `Ordering::eraseText`, `ApprovalTest` | 🟢 Erledigt |
 | 41 | P13 | vor dem Echtbetrieb | Fristen für Bestellungen unvollständig; Löschen und Entfernen des Personenbezugs bauen, auch `actor_id` der Historie | Fristen in [DATENSCHUTZ.md](DATENSCHUTZ.md) §2 ergänzt; Löschen folgt mit #27 | Offen |
-| 42 | P13 | Hinweis | Texte: Empfänger der Namen der Freigebenden, Hinweis am Feld «Artikel», Zeitpunkt des Löschens | `Purposes`, `einkauf/wunsch.tsx`, `pages/info/datenschutz.tsx` | Im Test |
+| 42 | P13 | Hinweis | Texte: Empfänger der Namen der Freigebenden, Hinweis am Feld «Artikel», Zeitpunkt des Löschens | `Purposes`, `einkauf/wunsch.tsx`, `pages/info/datenschutz.tsx` | 🟢 Erledigt |
+| 43 | P14 | vor dem Echtbetrieb | Zuständige sahen Bestellungen, zu denen erst der Einkauf zurückgefragt hatte oder deren Budget eben gewechselt wurde | `Approvals::visibleTo`, `ApprovalTest` | Im Test |
+| 44 | P14 | Hinweis | «Text entfernen» erreicht Kopien aus «Nochmals bestellen» nicht | Hinweis im Dialog `freigaben/liste.tsx` | Im Test |
+| 45 | P14 | Hinweis | Zuständige konnten Gründe zur eigenen Bestellung entfernen | `Ordering::eraseText`, `ApprovalTest` | Im Test |
+| 46 | P14 | Hinweis | Verfügbarer Betrag eines Budgets lässt sich beim Bestellen herausfinden | Restrisiko im [Konzept](KONZEPT-SHOP.md) Kapitel 4 | Offen |
+| 47 | P14 | Hinweis | Liste statt Betrag bei der Grenze führte zu einem Fehler 500 | `SystemController`, `ApprovalTest` | Im Test |
+| 48 | P14 | Hinweis | Auskunft ohne Runde und Wartezeit; Fristen für entfernte Texte und Grenze fehlten im Text | `PersonalExport`, `pages/info/datenschutz.tsx` | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

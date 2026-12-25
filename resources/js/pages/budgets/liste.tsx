@@ -14,20 +14,28 @@ import { Plus, Wallet } from '@eduksx/ui/lucide';
 import InertiaLinks from '@/components/inertia-links';
 import AppLayout from '@/layouts/app-layout';
 import { chf, day } from '@/lib/format';
+import type { BudgetState } from '@/lib/order-status';
 import type { SharedProps } from '@/types/shared';
 
-type Budget = {
+type Budget = BudgetState & {
     id: string;
     name: string;
     unit: string;
     account_code: string | null;
     valid_from: string;
     valid_until: string;
-    amount_cents: number;
     /** nur für die Finanzen, sonst null */
     approver_count: number | null;
     is_over: boolean;
 };
+
+const AMOUNTS = [
+    'amount_cents',
+    'requested_cents',
+    'reserved_cents',
+    'spent_cents',
+    'available_cents',
+] as const;
 
 export default function BudgetsPage({
     budgets,
@@ -70,70 +78,86 @@ export default function BudgetsPage({
                         }
                     />
                 ) : (
-                    <Table scrollLabel="Budgets">
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Budget</TableHead>
-                                <TableHead>Gehört zu</TableHead>
-                                <TableHead>Periode</TableHead>
-                                <TableHead numeric>Kredit</TableHead>
-                                {seesAll ? (
-                                    <TableHead>Freigebende</TableHead>
-                                ) : null}
-                                {canWrite ? (
-                                    <TableHead>Aktion</TableHead>
-                                ) : null}
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {budgets.map((budget) => (
-                                <TableRow key={budget.id}>
-                                    <TableCell>
-                                        {budget.name}
-                                        {budget.account_code ? (
-                                            <span className="block text-sm text-muted-foreground">
-                                                Konto {budget.account_code}
-                                            </span>
-                                        ) : null}
-                                    </TableCell>
-                                    <TableCell>{budget.unit}</TableCell>
-                                    <TableCell>
-                                        {day(budget.valid_from)} bis{' '}
-                                        {day(budget.valid_until)}
-                                    </TableCell>
-                                    <TableCell numeric>
-                                        {chf(budget.amount_cents)}
-                                    </TableCell>
-                                    {budget.approver_count === null ? null : (
-                                        <TableCell>
-                                            <Approvers
-                                                count={budget.approver_count}
-                                                isEnough={
-                                                    budget.is_over ||
-                                                    budget.approver_count >=
-                                                        minApprovers
-                                                }
-                                            />
-                                        </TableCell>
-                                    )}
+                    <>
+                        <p className="max-w-prose">
+                            «Beantragt» wartet noch auf eine Freigabe.
+                            «Reserviert» ist freigegeben. «Verfügbar» ist der
+                            Kredit ohne Reserviertes und Verbrauchtes.
+                        </p>
+                        <Table scrollLabel="Budgets">
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Budget</TableHead>
+                                    <TableHead>Gehört zu</TableHead>
+                                    <TableHead>Periode</TableHead>
+                                    <TableHead numeric>Kredit</TableHead>
+                                    <TableHead numeric>Beantragt</TableHead>
+                                    <TableHead numeric>Reserviert</TableHead>
+                                    <TableHead numeric>Verbraucht</TableHead>
+                                    <TableHead numeric>Verfügbar</TableHead>
+                                    {seesAll ? (
+                                        <TableHead>Freigebende</TableHead>
+                                    ) : null}
                                     {canWrite ? (
-                                        <TableCell>
-                                            <a
-                                                href={`/budgets/${budget.id}`}
-                                                aria-label={`${budget.name} öffnen`}
-                                                className={buttonClasses({
-                                                    variant: 'outline',
-                                                    size: 'sm',
-                                                })}
-                                            >
-                                                Öffnen
-                                            </a>
-                                        </TableCell>
+                                        <TableHead>Aktion</TableHead>
                                     ) : null}
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                            </TableHeader>
+                            <TableBody>
+                                {budgets.map((budget) => (
+                                    <TableRow key={budget.id}>
+                                        <TableCell>
+                                            {budget.name}
+                                            {budget.account_code ? (
+                                                <span className="block text-sm text-muted-foreground">
+                                                    Konto {budget.account_code}
+                                                </span>
+                                            ) : null}
+                                        </TableCell>
+                                        <TableCell>{budget.unit}</TableCell>
+                                        <TableCell>
+                                            {day(budget.valid_from)} bis{' '}
+                                            {day(budget.valid_until)}
+                                        </TableCell>
+                                        {AMOUNTS.map((key) => (
+                                            <TableCell key={key} numeric>
+                                                {chf(budget[key])}
+                                            </TableCell>
+                                        ))}
+                                        {budget.approver_count ===
+                                        null ? null : (
+                                            <TableCell>
+                                                <Approvers
+                                                    count={
+                                                        budget.approver_count
+                                                    }
+                                                    isEnough={
+                                                        budget.is_over ||
+                                                        budget.approver_count >=
+                                                            minApprovers
+                                                    }
+                                                />
+                                            </TableCell>
+                                        )}
+                                        {canWrite ? (
+                                            <TableCell>
+                                                <a
+                                                    href={`/budgets/${budget.id}`}
+                                                    aria-label={`${budget.name} öffnen`}
+                                                    className={buttonClasses({
+                                                        variant: 'outline',
+                                                        size: 'sm',
+                                                    })}
+                                                >
+                                                    Öffnen
+                                                </a>
+                                            </TableCell>
+                                        ) : null}
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </>
                 )}
             </InertiaLinks>
         </AppLayout>

@@ -31,7 +31,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $reason
  * @property OrderStatus $status
  * @property CarbonImmutable|null $submitted_at
+ * @property int $round
+ * @property CarbonImmutable|null $awaiting_since
  * @property int $lock_version
+ * @property-read User|null $requester
  * @property-read Budget|null $budget
  * @property-read OrganizationUnit|null $deliveryUnit
  * @property-read OrganizationUnit|null $classUnit
@@ -44,7 +47,7 @@ class Order extends Model
 
     protected $guarded = [];
 
-    protected $attributes = ['status' => 'draft', 'lock_version' => 1];
+    protected $attributes = ['status' => 'draft', 'round' => 1, 'lock_version' => 1];
 
     protected function isDraftOnly(): bool
     {
@@ -53,7 +56,13 @@ class Order extends Model
 
     protected function casts(): array
     {
-        return ['status' => OrderStatus::class, 'submitted_at' => 'immutable_datetime'];
+        return ['status' => OrderStatus::class, 'submitted_at' => 'immutable_datetime', 'awaiting_since' => 'immutable_datetime'];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function requester(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'requested_by_id');
     }
 
     /** @return BelongsTo<Budget, $this> */

@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Organization;
 use App\Models\User;
+use App\Orders\Approvals;
 use App\Support\CurrentUser;
 use App\Support\Footer;
 use Closure;
@@ -50,7 +51,7 @@ class HandleInertiaRequests extends Middleware
     /**
      * Zähler der Seitenleiste, bis es Benachrichtigungen gibt (KONZEPT-SHOP Kapitel 7).
      *
-     * @return array{cart: int, returned: int, requests: int}
+     * @return array{cart: int, returned: int, requests: int, approvals: int}
      */
     private function counts(User $user): array
     {
@@ -58,6 +59,7 @@ class HandleInertiaRequests extends Middleware
             'cart' => OrderItem::query()->whereHas('order', fn (Builder $q): Builder => $q->ownedBy($user)->where('status', OrderStatus::Draft))->count(),
             'returned' => Order::query()->ownedBy($user)->where('status', OrderStatus::Returned)->count(),
             'requests' => $user->can('free_requests.write') ? Order::query()->where('status', OrderStatus::Completing)->count() : 0,
+            'approvals' => $user->can('budget_orders.decide') ? Approvals::countFor($user) : 0,
         ];
     }
 

@@ -1,7 +1,7 @@
 # EduKSX-Shop – Projektstand
 
 > Stand 2026-12-24: Der Blueprint 0.16.0 ist angewendet. Vom Laravel-Grundgerüst (#8) stehen alle sechs Schritte: die
-> Anwendung baut, zeigt eine Startseite, liefert Steckbrief und Betriebsstand und wird auf PostgreSQL geprüft; angemeldet wird mit Passkey. Seitenleiste, Pflichtseiten und Administration sind da, und es gibt ein Image für den Betrieb. Der Katalog mit Pflege und Import ist im Test (#21). Budgets (#23) und Bestellungen bis zum Einreichen (#24) ebenso; freigeben kann noch niemand.
+> Anwendung baut, zeigt eine Startseite, liefert Steckbrief und Betriebsstand und wird auf PostgreSQL geprüft; angemeldet wird mit Passkey. Seitenleiste, Pflichtseiten und Administration sind da, und es gibt ein Image für den Betrieb. Der Katalog mit Pflege und Import ist im Test (#21). Budgets (#23), Bestellungen (#24) und Freigabe (#25) ebenso; der Einkauf beim Lieferanten (#26) fehlt noch.
 
 ## Umgesetzt
 
@@ -17,6 +17,7 @@
 | Katalog: Artikel, Kategorien, Lieferanten, MWST-Sätze, Import (#21)              | Im Test  | –            |
 | Budgets, Schulhäuser, Fachschaften, Klassen, Zuständigkeiten (#23)               | Im Test  | –            |
 | Warenkorb, Klassenbestellung, freie Wünsche, «Meine Bestellungen» (#24)          | Im Test  | –            |
+| Freigabe in ein oder zwei Stufen, Budgetstand, Freitext entfernen (#25)          | Im Test  | –            |
 
 ## Offen bzw. geplant
 
@@ -31,6 +32,7 @@
 - Barrierefreiheit: `scripts/barrierefreiheit.mjs` prüft alle Seiten mit axe-core, in der CI als Job «barrierefreiheit».
 - Katalog: `App\Catalog\ProductFields` (Regeln für Formular und Import), `App\Catalog\ProductImport` (Vorschau und Übernahme ohne gespeicherte Datei, ein Prüfwert erkennt Änderungen dazwischen); Beträge in Rappen über `App\Support\Decimal`.
 - Bestellungen: `App\Orders\Ordering` enthält alle Regeln; jede Änderung sperrt die Zeile und prüft den Zustand. Der Entwurf ist der Warenkorb, höchstens einer je Person.
+- Freigabe: `App\Orders\Approvals` (wer was sieht und entscheidet), `App\Orders\BudgetState` (Stand, immer berechnet). Die Zeile des Budgets ist bei jedem Entscheid gesperrt.
 - Budgets: `Budget::involves` sperrt Zuständige vom eigenen Budget aus; `User::roleNames` ergänzt `approver` aus `BudgetApprover::current`. Alle Schreibwege verlangen eine frische Bestätigung.
 - Betrieb: ein Image, die Rolle steht in `ROLLE` (`docker/entrypoint.sh`); Geheimnisse kommen als Dateien über `…_FILE`.
 - Datenschutz: `App\Data\Purposes` (Zweck je Tabelle), `App\Data\PersonalExport` (Auskunft); `PrivacyTest` scheitert bei einer Tabelle ohne Zweck oder ohne Platz in der Auskunft.

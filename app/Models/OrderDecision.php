@@ -11,9 +11,11 @@ use EduKSX\Core\Data\RecordsDataChanges;
 use EduKSX\Core\Eloquent\OptimisticLocking;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Entscheid zu einer Bestellung. Er wird nur angelegt und nie geändert; der Betrag ist der von damals.
+ * Entscheid zu einer Bestellung. Er wird nur angelegt; danach lässt sich höchstens der Grund leeren.
+ * Der Betrag ist der von damals.
  *
  * @property string $id
  * @property string $organization_id
@@ -23,7 +25,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $decided_by_id
  * @property string|null $reason
  * @property int $amount_cents
+ * @property int $round
  * @property CarbonImmutable $created_at
+ * @property-read User|null $decider
  */
 class OrderDecision extends Model
 {
@@ -31,10 +35,16 @@ class OrderDecision extends Model
 
     protected $guarded = [];
 
-    protected $attributes = ['lock_version' => 1];
+    protected $attributes = ['round' => 1, 'lock_version' => 1];
 
     protected function casts(): array
     {
         return ['level' => DecisionLevel::class, 'decision' => Decision::class, 'created_at' => 'immutable_datetime'];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function decider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decided_by_id');
     }
 }

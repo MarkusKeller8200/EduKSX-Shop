@@ -3,7 +3,10 @@ import type { AppFooterProps } from '@eduksx/ui';
 /** Recht → vorhanden; nur für die Anzeige, geprüft wird immer auf dem Server. */
 export type Can = Record<string, boolean>;
 
-export type Counts = Record<'cart' | 'returned' | 'requests', number>;
+export type Counts = Record<
+    'cart' | 'returned' | 'requests' | 'approvals',
+    number
+>;
 
 /** Angaben auf jeder Seite (HandleInertiaRequests). */
 export type SharedProps = {

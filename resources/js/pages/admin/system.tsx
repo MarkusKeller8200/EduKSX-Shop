@@ -1,5 +1,5 @@
 import { useForm, usePage } from '@inertiajs/react';
-import { Button, Field, Textarea } from '@eduksx/ui';
+import { Button, Field, Input, Textarea } from '@eduksx/ui';
 import type { FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import type { Imprint, SharedProps } from '@/types/shared';
@@ -13,6 +13,7 @@ type Props = {
     imprint: Imprint;
     labels: Imprint;
     maxLength: number;
+    approvalLimit: string;
 };
 
 /** Steckbrief der Instanz und Impressum; nie Rohprotokolle (MV3). */
@@ -47,6 +48,18 @@ export default function SystemPage(props: Props) {
                 </dl>
             </section>
             <section className="flex max-w-2xl flex-col gap-3">
+                <h2 className="text-lg font-semibold">Freigabe</h2>
+                <p>
+                    Ab diesem Betrag geben zwei Personen eine Bestellung frei.
+                    Eine Änderung gilt sofort, auch für Bestellungen, die noch
+                    niemand freigegeben hat.
+                </p>
+                <ApprovalLimitForm
+                    limit={props.approvalLimit}
+                    canWrite={user?.can['system.write'] ?? false}
+                />
+            </section>
+            <section className="flex max-w-2xl flex-col gap-3">
                 <h2 className="text-lg font-semibold">Impressum</h2>
                 <p>
                     Diese Angaben sind öffentlich. Bitte nur Adressen der Schule
@@ -58,6 +71,48 @@ export default function SystemPage(props: Props) {
                 />
             </section>
         </AppLayout>
+    );
+}
+
+function ApprovalLimitForm({
+    limit,
+    canWrite,
+}: {
+    limit: string;
+    canWrite: boolean;
+}) {
+    const form = useForm({ approval_limit: limit });
+    const submit = (event: FormEvent): void => {
+        event.preventDefault();
+        form.put('/admin/system/freigabe', { preserveScroll: true });
+    };
+
+    return (
+        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+            <Field
+                label="Zweite Freigabe ab, in CHF inkl. MWST"
+                error={form.errors.approval_limit}
+                required
+            >
+                <Input
+                    inputMode="decimal"
+                    readOnly={!canWrite}
+                    value={form.data.approval_limit}
+                    onChange={(e) =>
+                        form.setData('approval_limit', e.target.value)
+                    }
+                />
+            </Field>
+            {canWrite ? (
+                <Button
+                    type="submit"
+                    className="self-start"
+                    loading={form.processing}
+                >
+                    Grenze speichern
+                </Button>
+            ) : null}
+        </form>
     );
 }
 

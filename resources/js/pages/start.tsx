@@ -4,7 +4,7 @@ export default function StartPage() {
     return (
         <InfoLayout
             title="Shop im Aufbau"
-            lead="Hier bestellen Schulen Hard- und Software. Bestellungen lassen sich schon einreichen, das Freigeben folgt noch."
+            lead="Hier bestellen Schulen Hard- und Software. Bestellungen lassen sich einreichen und freigeben. Der Einkauf beim Lieferanten folgt noch."
         />
     );
 }

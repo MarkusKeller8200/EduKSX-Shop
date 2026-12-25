@@ -13,6 +13,7 @@ use App\Models\OrderDecision;
 use App\Models\OrderItem;
 use App\Models\OrganizationUnit;
 use App\Models\User;
+use App\Orders\BudgetState;
 use App\Orders\Ordering;
 use App\Support\LocalDate;
 use Closure;
@@ -166,12 +167,13 @@ class OrdersController extends Controller
             'questions' => $order === null ? [] : $order->decisions->map(fn (OrderDecision $decision): array => [
                 'id' => $decision->id,
                 'from' => $decision->level->label(),
-                'decision' => $decision->decision->label(),
+                'decision' => $decision->decision->value,
+                'decision_label' => $decision->decision->label(),
                 'reason' => $decision->reason,
                 'decided_on' => $decision->created_at->setTimezone((string) config('shop.timezone'))->toDateString(),
             ])->all(),
             'isEditable' => $isEditable,
-            'budgets' => $isEditable ? $this->budgets($this->me()) : [],
+            'budgets' => $isEditable ? $this->budgets($this->me(), $order?->totalCents() ?? 0) : [],
             'houses' => $isEditable ? $this->units(UnitType::SchoolHouse) : [],
             'classes' => $isEditable ? $this->units(UnitType::SchoolClass) : [],
         ]);
@@ -180,13 +182,18 @@ class OrdersController extends Controller
     /**
      * Budgets, die heute gelten, ohne Kredit; dazu, wer freigibt (KONZEPT-SHOP Kapitel 2), ohne die eigene Person (SH6).
      *
-     * @return list<array{value: string, label: string, approvers: list<string>}>
+     * Ob das Budget reicht, steht nur als Ja oder Nein da (SH9).
+     *
+     * @return list<array{value: string, label: string, approvers: list<string>, is_short: bool}>
      */
-    private function budgets(User $me): array
+    private function budgets(User $me, int $totalCents): array
     {
         $current = BudgetApprover::query()->current()->where('user_id', '<>', $me->id)->with('user:id,organization_id,name')->get()->groupBy('budget_id');
 
-        return array_values($this->openBudgets()->with('unit:id,name,unit_type')->orderBy('name')->get()->map(function (Budget $budget) use ($current): array {
+        $budgets = $this->openBudgets()->with('unit:id,name,unit_type')->orderBy('name')->get();
+        $states = BudgetState::all($budgets);
+
+        return array_values($budgets->map(function (Budget $budget) use ($current, $states, $totalCents): array {
             $approvers = $current->get($budget->id) ?? collect();
             // Fehlt die erste Stufe, entscheidet die zweite (SH7)
             $first = $approvers->filter(fn (BudgetApprover $a): bool => $a->level === ApprovalLevel::First);
@@ -195,6 +202,7 @@ class OrdersController extends Controller
                 'value' => $budget->id,
                 'label' => $this->budgetLabel($budget),
                 'approvers' => array_values(($first->isEmpty() ? $approvers : $first)->map(fn (BudgetApprover $a): string => $a->user->name)->unique()->sort()->all()),
+                'is_short' => $totalCents > $states[$budget->id]->available(),
             ];
         })->all());
     }
