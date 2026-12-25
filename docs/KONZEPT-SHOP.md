@@ -273,7 +273,8 @@ Daten gelten darum nicht als anonym und behalten ihren Schutz.
 | API          | eigene Bestellungen unter `/api/v1/me/orders`, Freigaben, Einkauf und Budgets unter `/api/v1/org/…`; `Idempotency-Key` ist für Bestellungen Pflicht | BESCHLOSSEN (API-Standard) | In Arbeit |
 | API, Schritt 1 | eigene Bestellungen lesen und erfassen (#32); Anmeldung mit der Sitzung aus der Oberfläche, bis EduKSX-Ident steht | EMPFOHLEN | Im Test |
 | API, Schritt 2 | Katalog, Schulhäuser und Klassen unter `/api/v1/org/…`, Budgets zum Bestellen unter `/api/v1/me/budgets` ohne Kredit und Stand (#37), nur lesen | EMPFOHLEN | Im Test |
-| API, weiter | Auskunft (#36), danach Freigaben, Einkauf und Budgetpflege unter `/api/v1/org/…` | EMPFOHLEN | Offen |
+| API, Schritt 3 | Auskunft über die eigenen Daten unter `/api/v1/me/data-export` (#36), sofort statt als Auftrag, nur mit frischer Bestätigung | EMPFOHLEN | Im Test |
+| API, weiter | Freigaben, Einkauf und Budgetpflege unter `/api/v1/org/…` | EMPFOHLEN | Offen |
 | Ereignisse   | `shop.order.approved`, `shop.order.closed`, `shop.order_item.received`; ohne Namen und Freitext                                                     | EMPFOHLEN                  | Offen  |
 | `licence`    | erhält das Ereignis über gelieferte Software mit Artikel und Menge und weist danach selbst zu                                                       | EMPFOHLEN                  | Offen  |
 | `connect`    | liefert später Schulhäuser, Klassen und Anzahl; bis dahin pflegt die Schule sie im Shop                                                             | EMPFOHLEN                  | Offen  |
@@ -309,6 +310,7 @@ Bis zum Entscheid gilt das Architekturkonzept unverändert.
 | Lehrmittel im Shop (SH1)                                                         | die Modulübersicht nennt für `shop` nur Hard- und Software         | Schritt 2       | Offen  |
 | Personenbezug aus Historie und Entscheiden entfernen, solange das Objekt besteht | DB-Standard A7 und DB-E15 löschen die Historie erst mit dem Objekt | Schritt 7 (SH5) | Offen  |
 | API mit der Sitzung der Oberfläche, bis EduKSX-Ident steht (#32) | API-Standard C1 und C6 sehen für die API keine Cookies vor; EduKSX-Time macht es gleich | Echtbetrieb | Offen |
+| Auskunft über die API sofort statt als Auftrag mit `202` und Download während 7 Tagen (#36) | API-Standard C9 verlangt einen Auftrag; eine bereitgelegte Datei wäre eine zweite Kopie aller Personendaten auf dem Server | Echtbetrieb | Offen |
 
 ## 10. Grundlagen
 
@@ -330,3 +332,4 @@ Bis zum Entscheid gilt das Architekturkonzept unverändert.
 - 2026-12-24: SH1 bis SH5 per Kachel entschieden («Übernehmen, aber mit Lehrmitteln»); Issues #21 bis #27 angelegt.
 - 2026-12-25: API für eigene Bestellungen umgesetzt (#32); #36 und #37 mit `triage` angelegt.
 - 2026-12-25: Katalog und Auswahl über die API umgesetzt (#37).
+- 2026-12-25: Auskunft über die API umgesetzt (#36).

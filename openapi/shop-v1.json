@@ -6,7 +6,7 @@
         "x-eduksx-api-standard": "1.4",
         "version": "1.0.0",
         "summary": "Bestellungen von Hard- und Software für Schulen",
-        "description": "Schnittstelle von EduKSX-Shop. **Vorschau:** Bis zum ersten produktiven Betrieb kann sie sich ändern; Änderungen stehen im Changelog.\n\n**Anmeldung:** vorerst nur mit der Sitzung aus der Oberfläche. Der Zugang für andere Programme folgt mit EduKSX-Ident.\n\n**Wiederholen:** Eine neue Bestellung verlangt die Kopfzeile `Idempotency-Key` mit einer UUID v4. Dieselbe Anfrage mit demselben Schlüssel ergibt innerhalb von 24 Stunden keine zweite Bestellung, sondern nochmals dieselbe Antwort mit `Idempotent-Replayed: true`. Wird eine Anfrage abgelehnt, ist der Schlüssel wieder frei.\n\n**Grenzen:** 120 Anfragen je Minute und Konto, davon höchstens 10 neue Bestellungen. Darüber kommt `429` mit `Retry-After`. Eine Anfrage ist höchstens 1 MB gross.\n\n**Fehler** kommen als `application/problem+json` nach RFC 9457. `code` bleibt gleich, `title` und `detail` sind für Menschen. Unbekannte Felder und Parameter werden mit `422` abgelehnt; neue Felder in Antworten bitte übergehen.\n\n**Beträge** in Rappen, inkl. MWST. **Zeitangaben** in UTC nach ISO 8601.\n\n**Lizenz der Daten:** Die Daten sind Personendaten und nicht zur Weiternutzung freigegeben.",
+        "description": "Schnittstelle von EduKSX-Shop. **Vorschau:** Bis zum ersten produktiven Betrieb kann sie sich ändern; Änderungen stehen im Changelog.\n\n**Anmeldung:** vorerst nur mit der Sitzung aus der Oberfläche. Der Zugang für andere Programme folgt mit EduKSX-Ident. Aufrufe von fremden Seiten werden mit `403` abgelehnt.\n\n**Wiederholen:** Eine neue Bestellung verlangt die Kopfzeile `Idempotency-Key` mit einer UUID v4. Dieselbe Anfrage mit demselben Schlüssel ergibt innerhalb von 24 Stunden keine zweite Bestellung, sondern nochmals dieselbe Antwort mit `Idempotent-Replayed: true`. Wird eine Anfrage abgelehnt, ist der Schlüssel wieder frei.\n\n**Grenzen:** 120 Anfragen je Minute und Konto, davon höchstens 10 neue Bestellungen und 5 Auskünfte. Darüber kommt `429` mit `Retry-After`. Eine Anfrage ist höchstens 1 MB gross.\n\n**Fehler** kommen als `application/problem+json` nach RFC 9457. `code` bleibt gleich, `title` und `detail` sind für Menschen. Unbekannte Felder und Parameter werden mit `422` abgelehnt; neue Felder in Antworten bitte übergehen.\n\n**Beträge** in Rappen, inkl. MWST. **Zeitangaben** in UTC nach ISO 8601.\n\n**Lizenz der Daten:** Die Daten sind Personendaten und nicht zur Weiternutzung freigegeben.",
         "license": {
             "name": "AGPL-3.0-or-later",
             "identifier": "AGPL-3.0-or-later"
@@ -30,6 +30,10 @@
         {
             "name": "catalog",
             "description": "Artikel und Auswahl zum Bestellen, nur lesen"
+        },
+        {
+            "name": "account",
+            "description": "Angaben zum eigenen Konto"
         }
     ],
     "security": [
@@ -923,6 +927,89 @@
                     },
                     "422": {
                         "description": "Ungültiger oder unbekannter Parameter",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Zu viele Anfragen, siehe Kopfzeile Retry-After",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/me/data-export": {
+            "get": {
+                "operationId": "exportMyData",
+                "summary": "Eigene Daten herunterladen",
+                "description": "Auskunft über alle Daten der angemeldeten Person, gleich wie «Meine Daten» unter «Mein Konto». Verlangt eine Bestätigung mit dem Passkey, die höchstens 10 Minuten alt ist; sonst kommt `423` mit `step_up_required`, bestätigen lässt sich unter `/bestaetigen`. Jede Auskunft steht im Sicherheitsprotokoll, auf dem Server bleibt keine Kopie.",
+                "tags": [
+                    "account"
+                ],
+                "security": [
+                    {
+                        "session": []
+                    }
+                ],
+                "x-eduksx-ability": "own_account.read",
+                "x-eduksx-data-classes": [
+                    "internal",
+                    "personal"
+                ],
+                "x-eduksx-purpose": "Auskunft an die betroffene Person",
+                "responses": {
+                    "200": {
+                        "description": "Auskunft",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DataExport"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Nicht angemeldet oder Sitzung abgelaufen",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Kein Recht",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unbekannter Parameter",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "423": {
+                        "description": "Frische Bestätigung mit dem Passkey fehlt",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2132,6 +2219,100 @@
                     "data",
                     "meta",
                     "links"
+                ]
+            },
+            "DataExport": {
+                "title": "Auskunft",
+                "description": "alle Daten der angemeldeten Person",
+                "type": "object",
+                "properties": {
+                    "module": {
+                        "title": "Modul",
+                        "description": "Schlüssel des Moduls",
+                        "type": "string",
+                        "example": "shop"
+                    },
+                    "exported_at": {
+                        "title": "Erstellt am",
+                        "description": "Zeitpunkt der Auskunft",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2027-03-01T08:15:00Z"
+                    },
+                    "notice": {
+                        "title": "Hinweis",
+                        "description": "was die Auskunft nicht enthält und wer darüber entscheidet",
+                        "type": "string",
+                        "example": "Diese Auskunft enthält keine Angaben über andere Personen."
+                    },
+                    "complete": {
+                        "title": "Vollständig",
+                        "description": "`false`, wenn das Sicherheitsprotokoll mehr Einträge enthält, als die Auskunft ausgibt",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "data": {
+                        "title": "Daten",
+                        "description": "je Tabelle ein Eintrag, Schlüssel ist der Name der Tabelle; neue Tabellen können dazukommen",
+                        "type": "object",
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/DataExportTable"
+                        }
+                    }
+                },
+                "required": [
+                    "module",
+                    "exported_at",
+                    "notice",
+                    "complete",
+                    "data"
+                ]
+            },
+            "DataExportTable": {
+                "title": "Tabelle der Auskunft",
+                "description": "Einträge aus einer Tabelle",
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "title": "Bezeichnung",
+                        "description": "deutscher Name der Tabelle",
+                        "type": "string",
+                        "example": "Bestellung"
+                    },
+                    "fields": {
+                        "title": "Felder",
+                        "description": "deutsche Bezeichnung je Feld",
+                        "type": "object",
+                        "additionalProperties": {
+                            "title": "Bezeichnung",
+                            "description": "deutscher Name des Felds",
+                            "type": "string"
+                        },
+                        "example": {
+                            "number": "Bestellnummer"
+                        }
+                    },
+                    "rows": {
+                        "title": "Zeilen",
+                        "description": "Einträge zur Person, mit den Feldern aus `fields`",
+                        "type": "array",
+                        "items": {
+                            "title": "Zeile",
+                            "description": "Werte je Feld",
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        "example": [
+                            {
+                                "number": "2027-0042"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "label",
+                    "fields",
+                    "rows"
                 ]
             }
         }

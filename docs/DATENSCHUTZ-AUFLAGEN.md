@@ -32,6 +32,7 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P15 | 2026-12-25 | Umsetzung zu #26 (Einkauf, Lieferung, Rechnungsbetrag, Bestellbeleg); Nachprüfung der Auflagen 43, 44, 45, 47 und 48 | unbedenklich mit Auflagen | 49–55 |
 | P16 | 2026-12-25 | Umsetzung zu #32 (API für eigene Bestellungen); Nachprüfung der Auflagen 49 bis 53 | unbedenklich mit Auflagen | 56–63 |
 | P17 | 2026-12-25 | Umsetzung zu #37 (Katalog und Auswahl über die API); Nachprüfung der Auflagen 56 und 58 bis 61 | unbedenklich mit Auflagen | 64–65 |
+| P18 | 2026-12-25 | Umsetzung zu #36 (Auskunft über die API); Nachprüfung der Auflagen 64 und 65 | unbedenklich mit Auflagen | 66–67 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -105,8 +106,10 @@ Code; den Netzverkehr der API-Beschreibung (Scalar) hat keine geprüft.
 | 60 | P16 | Hinweis | Am Prüfwert der Anfrage liess sich ein vermuteter Text nach dem Entfernen bestätigen | `Idempotency::fingerprint` mit Schlüssel | 🟢 Erledigt |
 | 61 | P16 | Hinweis | Texte: Frist beim `Idempotency-Key`, Kommentar zu CORS | `pages/info/entwickler.tsx`, `PrepareApiRequest` | 🟢 Erledigt |
 | 62 | P16 | Hinweis | Abmeldung über EduKSX-Ident muss auch Sitzungen der API beenden | mit der Anbindung an Ident (`bootstrap/app.php`) | Offen |
-| 63 | P16 | Hinweis | Auskunft über die API vor dem ersten produktiven Release | #36 | Offen |
-| 64 | P17 | Hinweis | Fehler 4xx der API gelangten mit Eingaben aus der Adresse ins Anwendungsprotokoll | `bootstrap/app.php` (`dontReportWhen`), `CatalogApiTest`; Ursache in `eduksx/core` | Im Test |
-| 65 | P17 | Hinweis | Suche mit ungültigem UTF-8 lieferte die ganze Liste statt eines Fehlers | `Api\CatalogController`, `CatalogApiTest` | Im Test |
+| 63 | P16 | Hinweis | Auskunft über die API vor dem ersten produktiven Release | `Api\DataExportController`, `PrivacyTest` (#36) | Im Test |
+| 64 | P17 | Hinweis | Fehler 4xx der API gelangten mit Eingaben aus der Adresse ins Anwendungsprotokoll | `bootstrap/app.php` (`dontReportWhen`), `CatalogApiTest`; Ursache in `eduksx/core` | 🟢 Erledigt |
+| 65 | P17 | Hinweis | Suche mit ungültigem UTF-8 lieferte die ganze Liste statt eines Fehlers | `Api\CatalogController`, `CatalogApiTest` | 🟢 Erledigt |
+| 66 | P18 | Hinweis | Ein Link auf einer fremden Seite löste nach einer frischen Bestätigung eine Auskunft samt Eintrag im Protokoll aus | `PrepareApiRequest` (`Sec-Fetch-Site`), `PrivacyTest` | Im Test |
+| 67 | P18 | Hinweis | Die Antwort ohne frische Bestätigung verlangte einen Code statt des Passkeys | `lang/vendor/eduksx/de/auth.php`, `PrivacyTest` | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

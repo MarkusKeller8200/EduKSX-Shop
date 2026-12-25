@@ -29,8 +29,8 @@ danach wird er geschlossen.
 | #26 Einkauf, Lieferung, Rechnungsbetrag, Bestellbeleg: gemergt (#35), Testliste offen | Im Test |
 | #22, #27 Umsetzung des Konzepts shop, je Schritt ein Issue mit `triage`                                      | Offen     |
 | #32 API für eigene Bestellungen: gemergt (#38), Testliste offen | Im Test |
-| #37 API: Katalog und Auswahllisten: umgesetzt, Pull Request | Im Test |
-| #36 API: Auskunft über die eigenen Daten, mit `triage` | Offen |
+| #37 API: Katalog und Auswahllisten: gemergt (#39), Testliste offen | Im Test |
+| #36 API: Auskunft über die eigenen Daten: umgesetzt, Pull Request | Im Test |
 | #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Abnahme offen                                | In Arbeit |
 | Ruleset: Pflichtprüfung «pruefungen» durch «ci» ersetzt, alten Workflow gelöscht (24.12.2026)                    | Erledigt  |
 | Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)                        | Erledigt  |
@@ -43,7 +43,7 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 
 **Aufgaben für die nächste Version** (aus Chats; je ein Issue mit `triage` im Meilenstein der nächsten Version)
 
-- #36 API: Auskunft über die eigenen Daten
+- keine
 
 **Abgelegte Dateien aus Chats:** `docs/plan/PLAN-8-GRUNDGERUEST.md`
 

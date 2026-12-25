@@ -97,7 +97,7 @@ Die Sicherung ist mit einer Passphrase verschlüsselt. Ort und regelmässige Pro
 
 | Punkt                                                                                                                              | Status  |
 | ---------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| Auskunft an die Person: «Meine Daten» unter «Mein Konto», als JSON; ohne Schlüssel, Prüfwerte, Anfrage-IDs und Sicherungen                                                   | Im Test |
+| Auskunft an die Person: «Meine Daten» unter «Mein Konto» oder über die API (#36), als JSON; ohne Schlüssel, Prüfwerte, Anfrage-IDs und Sicherungen                                                   | Im Test |
 | Auskunft auf Gesuch per Brief: «Auskunft» unter Administration › Benutzer, ohne Anmeldungen und eigene Handlungen der Person         | Im Test |
 | Entscheid über die Herausgabe: wer prüft und entscheidet, und wie der Entscheid ins Protokoll kommt (AS4)                           | Offen   |
 | Gesuch einer Person, die sich nicht mehr anmelden kann: wer liefert die zurückgehaltenen Angaben                                    | Offen   |
