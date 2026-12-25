@@ -19,6 +19,7 @@
 | Warenkorb, Klassenbestellung, freie Wünsche, «Meine Bestellungen» (#24)          | Im Test  | –            |
 | Freigabe in ein oder zwei Stufen, Budgetstand, Freitext entfernen (#25)          | Im Test  | –            |
 | Einkauf: Sammelbestellung, Lieferung, Storno, Rechnungsbetrag, Bestellbeleg (#26) | Im Test  | –            |
+| API für eigene Bestellungen: lesen, erfassen, `Idempotency-Key` (#32)            | Im Test  | –            |
 
 ## Offen bzw. geplant
 
@@ -35,6 +36,7 @@
 - Bestellungen: `App\Orders\Ordering` enthält alle Regeln; jede Änderung sperrt die Zeile und prüft den Zustand. Der Entwurf ist der Warenkorb, höchstens einer je Person.
 - Freigabe: `App\Orders\Approvals` (wer was sieht und entscheidet), `App\Orders\BudgetState` (Stand, immer berechnet). Die Zeile des Budgets ist bei jedem Entscheid gesperrt.
 - Einkauf: `App\Orders\Purchasing` (Regeln, Zustand aus den Positionen), `App\Orders\PurchasingPdf` mit `App\Support\PdfDocument` (PDF ohne Bibliothek, beim Abruf erzeugt, nie gespeichert).
+- API: `routes/api.php` mit der Sitzung der Oberfläche, `App\Api\Idempotency` (Schlüssel, Bestellung und Antwort in einer Transaktion, 24 Stunden), `App\Api\OrderPresenter` (Positivliste der Felder).
 - Budgets: `Budget::involves` sperrt Zuständige vom eigenen Budget aus; `User::roleNames` ergänzt `approver` aus `BudgetApprover::current`. Alle Schreibwege verlangen eine frische Bestätigung.
 - Betrieb: ein Image, die Rolle steht in `ROLLE` (`docker/entrypoint.sh`); Geheimnisse kommen als Dateien über `…_FILE`.
 - Datenschutz: `App\Data\Purposes` (Zweck je Tabelle), `App\Data\PersonalExport` (Auskunft); `PrivacyTest` scheitert bei einer Tabelle ohne Zweck oder ohne Platz in der Auskunft.

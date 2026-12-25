@@ -2,6 +2,7 @@
 
 namespace App\Orders;
 
+use App\Api\Idempotency;
 use App\Enums\Decision;
 use App\Enums\DecisionLevel;
 use App\Enums\OrderStatus;
@@ -123,6 +124,27 @@ final class Ordering
         return $gone;
     }
 
+    /**
+     * Bestellung in einem Zug erfassen und einreichen, ohne den Warenkorb zu berühren; in einer Transaktion aufrufen.
+     *
+     * @param  array{budget_id: string, delivery_unit_id: string, class_unit_id: string|null, pupil_count: int|null, reason: string}  $data
+     * @param  list<array{product: Product|null, name: string|null, unit_price_cents: int|null, quantity: int, per_pupil: int|null, spare_quantity: int|null}>  $items
+     */
+    public static function place(User $user, array $data, array $items, int $seenCents): Order
+    {
+        $order = Order::query()->create([...$data, 'requested_by_id' => $user->id, 'number' => self::nextNumber($user->organization_id), 'status' => OrderStatus::Submitted, 'submitted_at' => now(), 'awaiting_since' => now()]);
+        foreach ($items as ['product' => $product, 'name' => $name, 'unit_price_cents' => $price, 'quantity' => $quantity, 'per_pupil' => $perPupil, 'spare_quantity' => $spare]) {
+            if ($product !== null) {
+                self::addProduct($order, $product, $quantity, $perPupil, $spare);
+            } else {
+                $order->items()->create(['name' => $name, 'unit_price_cents' => $price, 'is_free_request' => true, 'per_pupil' => $perPupil, 'spare_quantity' => $spare, 'quantity' => self::quantity($order, $quantity, $perPupil, $spare)]);
+            }
+        }
+        self::submit($order, $seenCents);
+
+        return $order;
+    }
+
     /** Einreichen: Preise festhalten, Nummer vergeben; mit einem freien Wunsch zuerst zum Einkauf (SH14). */
     public static function submit(Order $order, int $seenCents): void
     {
@@ -187,6 +209,7 @@ final class Ordering
                     $order->decisions()->whereNotNull('reason')->get()->each(fn (OrderDecision $decision): bool => $decision->update(['reason' => null])),
                 ],
             };
+            Idempotency::forgetResponses($order);
             LocalLogin::log('order.text_erased', $order->organization_id, new Actor('user', $user->id), ['order_id' => $order->id, 'text' => $text]);
         });
     }

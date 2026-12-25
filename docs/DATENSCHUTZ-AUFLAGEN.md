@@ -30,6 +30,7 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P13 | 2026-12-24 | Umsetzung zu #24 (Warenkorb, Klassenbestellung, freie Wünsche) | unbedenklich mit Auflagen | 39–42 |
 | P14 | 2026-12-24 | Umsetzung zu #25 (Freigabe, Budgetstand, Text entfernen); Nachprüfung der Auflagen 38, 39, 40 und 42 | unbedenklich mit Auflagen | 43–48 |
 | P15 | 2026-12-25 | Umsetzung zu #26 (Einkauf, Lieferung, Rechnungsbetrag, Bestellbeleg); Nachprüfung der Auflagen 43, 44, 45, 47 und 48 | unbedenklich mit Auflagen | 49–55 |
+| P16 | 2026-12-25 | Umsetzung zu #32 (API für eigene Bestellungen); Nachprüfung der Auflagen 49 bis 53 | unbedenklich mit Auflagen | 56–63 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -89,12 +90,20 @@ Code; den Netzverkehr der API-Beschreibung (Scalar) hat keine geprüft.
 | 46 | P14 | Hinweis | Verfügbarer Betrag eines Budgets lässt sich beim Bestellen herausfinden | Restrisiko im [Konzept](KONZEPT-SHOP.md) Kapitel 4 | Offen |
 | 47 | P14 | Hinweis | Liste statt Betrag bei der Grenze führte zu einem Fehler 500 | `SystemController`, `ApprovalTest` | 🟢 Erledigt |
 | 48 | P14 | Hinweis | Auskunft ohne Runde und Wartezeit; Fristen für entfernte Texte und Grenze fehlten im Text | `PersonalExport`, `pages/info/datenschutz.tsx` | 🟢 Erledigt |
-| 49 | P15 | vor dem Echtbetrieb | Einkauf sah den Namen der bestellenden Person nach dem Rechnungsbetrag weiter unter «Lieferungen» und bei ganz stornierten Positionen | `PurchaseOrdersController::show`, `PurchasingTest` | Im Test |
-| 50 | P15 | vor dem Echtbetrieb | Frist für stornierte Bestellungen wich vom Konzept ab oder fehlte | `Purposes`, [DATENSCHUTZ.md](DATENSCHUTZ.md) §2, `pages/info/datenschutz.tsx` | Im Test |
-| 51 | P15 | Hinweis | Texte: Inhalt der Auskunft, Administration mit Rechten des Einkaufs | `Purposes`, `pages/info/datenschutz.tsx` | Im Test |
-| 52 | P15 | Hinweis | Dialoge nannten nicht, wer den Grund eines Stornos liest und dass er sich entfernen lässt | `cancel-dialog.tsx`, `freigaben/liste.tsx` | Im Test |
-| 53 | P15 | Hinweis | Gross geschriebene oder unbekannte Kennungen führten im Einkauf zu einem Fehler 500 | `Purchasing`, `PurchasingTest` | Im Test |
+| 49 | P15 | vor dem Echtbetrieb | Einkauf sah den Namen der bestellenden Person nach dem Rechnungsbetrag weiter unter «Lieferungen» und bei ganz stornierten Positionen | `PurchaseOrdersController::show`, `PurchasingTest` | 🟢 Erledigt |
+| 50 | P15 | vor dem Echtbetrieb | Frist für stornierte Bestellungen wich vom Konzept ab oder fehlte | `Purposes`, [DATENSCHUTZ.md](DATENSCHUTZ.md) §2, `pages/info/datenschutz.tsx` | 🟢 Erledigt |
+| 51 | P15 | Hinweis | Texte: Inhalt der Auskunft, Administration mit Rechten des Einkaufs | `Purposes`, `pages/info/datenschutz.tsx` | 🟢 Erledigt |
+| 52 | P15 | Hinweis | Dialoge nannten nicht, wer den Grund eines Stornos liest und dass er sich entfernen lässt | `cancel-dialog.tsx`, `freigaben/liste.tsx` | 🟢 Erledigt |
+| 53 | P15 | Hinweis | Gross geschriebene oder unbekannte Kennungen führten im Einkauf zu einem Fehler 500 | `Purchasing`, `PurchasingTest` | 🟢 Erledigt |
 | 54 | P15 | Hinweis | Wer beim Lieferanten bestellt und eine Rechnung berichtigt hat, darf nach der nächsten Berichtigung durch jemand anderen wieder eine Lieferung erfassen | Restrisiko, `Purchasing::receive` | Offen |
 | 55 | P15 | Hinweis | Nach einem Wechsel des Budgets sehen dessen Zuständige eine zurückgegebene Bestellung vor dem Einreichen, wenn die rückfragende Person auch diesem Budget zugeordnet ist oder war (Restfall zu 43) | Restrisiko, `Approvals::visibleTo` | Offen |
+| 56 | P16 | vor dem Echtbetrieb | API nannte den Zeitpunkt eines Entscheids auf die Sekunde, die Oberfläche nur den Tag | `OrderPresenter` (`decided_on`), `OrderApiTest` | Im Test |
+| 57 | P16 | vor dem Echtbetrieb | API nutzt die Sitzung der Oberfläche; der API-Standard sieht Cookies für die API nicht vor | befristet, bis EduKSX-Ident steht; Entscheid in EduKSX-Architektur, [Konzept](KONZEPT-SHOP.md) Kapitel 9 | Offen |
+| 58 | P16 | Hinweis | Fehler 404 der API nannte einen internen Klassennamen | `MyOrdersController::show`, `OrderApiTest` | Im Test |
+| 59 | P16 | Hinweis | Selbst gebauter Cursor führte zu einem Fehler 500, Kennungen gelangten ins Protokoll | `MyOrdersController::index`, `OrderApiTest`; Ursache in `eduksx/core` | Im Test |
+| 60 | P16 | Hinweis | Am Prüfwert der Anfrage liess sich ein vermuteter Text nach dem Entfernen bestätigen | `Idempotency::fingerprint` mit Schlüssel | Im Test |
+| 61 | P16 | Hinweis | Texte: Frist beim `Idempotency-Key`, Kommentar zu CORS | `pages/info/entwickler.tsx`, `PrepareApiRequest` | Im Test |
+| 62 | P16 | Hinweis | Abmeldung über EduKSX-Ident muss auch Sitzungen der API beenden | mit der Anbindung an Ident (`bootstrap/app.php`) | Offen |
+| 63 | P16 | Hinweis | Auskunft über die API vor dem ersten produktiven Release | #36 | Offen |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

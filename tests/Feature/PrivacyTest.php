@@ -9,6 +9,7 @@ use App\Enums\Role;
 use App\Enums\SetupPurpose;
 use App\Models\Budget;
 use App\Models\BudgetApprover;
+use App\Models\IdempotencyKey;
 use App\Models\Order;
 use App\Models\OrganizationUnit;
 use App\Models\PurchaseOrder;
@@ -101,7 +102,7 @@ final class PrivacyTest extends ShopTestCase
         $this->assertSame(['users', 'budget_approvers', 'orders', 'order_items', 'order_decisions', 'purchase_orders', 'goods_receipts', 'account_setups', 'data_changes', 'security_events'], array_keys((array) $response->json('data')));
         $this->assertSame(['target'], array_values(array_unique(array_column((array) $response->json('data.security_events.rows'), 'person_role'))));
         $this->assertContains('account.locked', array_column((array) $response->json('data.security_events.rows'), 'action'));
-        $this->assertEqualsCanonicalizing(['users', 'orders', 'order_items', 'order_decisions', 'auth_passkeys', 'sessions', 'security_holds', 'security_hold_requests', 'settings', 'data_changes', 'security_events'], array_keys((array) $response->json('withheld')));
+        $this->assertEqualsCanonicalizing(['users', 'orders', 'order_items', 'order_decisions', 'idempotency_keys', 'auth_passkeys', 'sessions', 'security_holds', 'security_hold_requests', 'settings', 'data_changes', 'security_events'], array_keys((array) $response->json('withheld')));
 
         $content = (string) $response->getContent();
         // Einrichten geschieht ohne Anmeldung und steht darum ohne Person in der Historie
@@ -179,6 +180,7 @@ final class PrivacyTest extends ShopTestCase
         $line = $purchase->items()->create(['order_item_id' => $order->items()->firstOrFail()->id, 'quantity' => 1, 'unit_price_cents' => 100]);
         $line->receipts()->create(['quantity' => 1, 'received_on' => '2026-02-02', 'received_by_id' => $user->id]);
         $purchase->invoices()->create(['budget_id' => $budget->id, 'invoice_number' => 'R-1', 'invoiced_on' => '2026-02-03', 'amount_cents' => 100]);
+        IdempotencyKey::query()->create(['user_id' => $user->id, 'operation' => 'POST /api/v1/me/orders', 'key' => (string) str()->uuid(), 'fingerprint' => hash('sha256', $label), 'order_id' => $order->id, 'response' => ['data' => ['reason' => "Antwort {$label}"]]]);
         Order::query()->create(['requested_by_id' => $user->id, 'reason' => "Entwurf {$label}"]);
         DB::table('sessions')->insert(['id' => 'sitzung-'.$user->id, 'user_id' => $user->id, 'ip_address' => $ip, 'user_agent' => 'Testbrowser', 'payload' => 'geheimer-inhalt', 'last_activity' => time()]);
         DB::table('security_holds')->insert(['id' => (string) str()->uuid7(), 'organization_id' => $user->organization_id, 'kind' => 'incident', 'case_ref' => 'V-1', 'responsible_id' => $user->id, 'review_on' => '2027-01-01', 'created_at' => now(), 'updated_at' => now()]);

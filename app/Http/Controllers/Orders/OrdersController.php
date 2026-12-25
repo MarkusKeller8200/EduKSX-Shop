@@ -16,9 +16,9 @@ use App\Models\PurchaseOrderItem;
 use App\Models\User;
 use App\Orders\BudgetState;
 use App\Orders\Ordering;
+use App\Orders\OrderRules;
 use App\Orders\Purchasing;
 use App\Support\LocalDate;
-use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,7 +64,7 @@ class OrdersController extends Controller
         DB::transaction(function () use ($request, $id): void {
             $order = $this->editable($id, $request);
             $data = $request->validate([
-                'class_unit_id' => ['nullable', $this->unit(UnitType::SchoolClass, 'Bitte eine Klasse wählen.')],
+                'class_unit_id' => ['nullable', OrderRules::unit(UnitType::SchoolClass)],
                 'pupil_count' => ['nullable', 'required_with:class_unit_id', 'integer', 'between:1,500'],
             ], [], ['class_unit_id' => 'Klasse', 'pupil_count' => 'Anzahl Kinder']);
             Ordering::setClass($order, $data['class_unit_id'] ?? null, isset($data['pupil_count']) ? (int) $data['pupil_count'] : null);
@@ -81,12 +81,8 @@ class OrdersController extends Controller
             $order = $this->editable($id, $request);
             $required = $isSubmit || $order->status !== OrderStatus::Draft ? 'required' : 'nullable';
             $data = $request->validate([
-                'budget_id' => [$required, 'bail', 'uuid', function (string $attribute, mixed $value, Closure $fail): void {
-                    if (! $this->openBudgets()->whereKey($value)->exists()) {
-                        $fail('Dieses Budget gilt heute nicht. Bitte ein anderes wählen.');
-                    }
-                }],
-                'delivery_unit_id' => [$required, 'bail', $this->unit(UnitType::SchoolHouse, 'Bitte ein Schulhaus wählen.')],
+                'budget_id' => [$required, 'bail', OrderRules::budget()],
+                'delivery_unit_id' => [$required, 'bail', OrderRules::unit(UnitType::SchoolHouse)],
                 'reason' => [$required, 'string', 'max:500'],
             ], [], ['budget_id' => 'Budget', 'delivery_unit_id' => 'Lieferort', 'reason' => 'Begründung']);
             $order->update($data);
@@ -207,7 +203,7 @@ class OrdersController extends Controller
     {
         $current = BudgetApprover::query()->current()->where('user_id', '<>', $me->id)->with('user:id,organization_id,name')->get()->groupBy('budget_id');
 
-        $budgets = $this->openBudgets()->with('unit:id,name,unit_type')->orderBy('name')->get();
+        $budgets = OrderRules::openBudgets()->with('unit:id,name,unit_type')->orderBy('name')->get();
         $states = BudgetState::all($budgets);
 
         return array_values($budgets->map(function (Budget $budget) use ($current, $states, $totalCents): array {
@@ -224,14 +220,6 @@ class OrdersController extends Controller
         })->all());
     }
 
-    /** @return Builder<Budget> */
-    private function openBudgets(): Builder
-    {
-        $today = LocalDate::today();
-
-        return Budget::query()->where('valid_from', '<=', $today)->where('valid_until', '>=', $today);
-    }
-
     private function budgetLabel(Budget $budget): string
     {
         return "{$budget->name} ({$budget->unit->unit_type->label()} {$budget->unit->name})";
@@ -242,15 +230,6 @@ class OrdersController extends Controller
     {
         return array_values(OrganizationUnit::query()->where('unit_type', $type)->orderByDesc('school_year')->orderBy('name')->get()
             ->map(fn (OrganizationUnit $unit): array => ['value' => $unit->id, 'label' => $unit->school_year === null ? $unit->name : "{$unit->name} ({$unit->school_year})"])->all());
-    }
-
-    private function unit(UnitType $type, string $message): Closure
-    {
-        return function (string $attribute, mixed $value, Closure $fail) use ($type, $message): void {
-            if (! is_string($value) || ! str($value)->isUuid() || ! OrganizationUnit::query()->whereKey($value)->where('unit_type', $type)->exists()) {
-                $fail($message);
-            }
-        };
     }
 
     private function localDay(Order $order): ?string

@@ -6,8 +6,8 @@ use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Product;
 use App\Orders\Ordering;
+use App\Orders\OrderRules;
 use App\Support\Decimal;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,7 +29,7 @@ class OrderItemsController extends Controller
                 : Ordering::openCart($this->me());
             $amount = $this->amount($request, $order);
             if (isset($target['product_id'])) {
-                $product = Product::query()->where('is_active', true)->whereHas('supplier', fn (Builder $q): Builder => $q->where('is_active', true))->whereKey($target['product_id'])->firstOrFail();
+                $product = OrderRules::availableProducts()->whereKey($target['product_id'])->firstOrFail();
                 Ordering::addProduct($order, $product, ...$amount);
             } else {
                 [$quantity, $perPupil, $spare] = $amount;

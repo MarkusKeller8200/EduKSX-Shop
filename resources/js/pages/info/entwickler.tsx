@@ -27,8 +27,10 @@ export default function DevelopersPage() {
             </InfoSection>
             <InfoSection id="api" title="Schnittstelle">
                 <p>
-                    Es gibt noch keine Endpunkte. Das Gerüst der Beschreibung
-                    steht schon:
+                    Eigene Bestellungen lesen und erfassen Sie unter{' '}
+                    <code>/api/v1/me/orders</code>. Bis EduKSX-Ident steht, gilt
+                    dafür die Sitzung aus der Oberfläche; andere Programme haben
+                    noch keinen Zugang.
                 </p>
                 <ul>
                     <li>
@@ -40,6 +42,12 @@ export default function DevelopersPage() {
                         </a>
                     </li>
                 </ul>
+                <p>
+                    Eine neue Bestellung verlangt die Kopfzeile{' '}
+                    <code>Idempotency-Key</code>: Kommt dieselbe Anfrage
+                    innerhalb von 24 Stunden zweimal, entsteht nur eine
+                    Bestellung.
+                </p>
                 <p>
                     Fehler kommen als <code>application/problem+json</code> nach
                     RFC 9457.

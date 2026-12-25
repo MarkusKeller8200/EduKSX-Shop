@@ -84,6 +84,11 @@ export default function PrivacyPage({
                         bestellt.
                     </li>
                     <li>
+                        Bestellungen über die Schnittstelle: zusätzlich ein
+                        Schlüssel und die Antwort darauf, damit bei einer
+                        Wiederholung nichts doppelt bestellt wird.
+                    </li>
+                    <li>
                         Budgets: ob und wie lange Sie für ein Budget zuständig
                         sind, in welcher Stufe, und wer das festgelegt hat.
                         Dazu, wer Budgets, Schulhäuser, Fachschaften und Klassen
@@ -217,6 +222,10 @@ export default function PrivacyPage({
                         Rest nach 10 Jahren. Das automatische Löschen folgt vor
                         dem Echtbetrieb. Den Warenkorb leeren Sie jederzeit
                         selbst.
+                    </li>
+                    <li>
+                        Schlüssel und Antwort der Schnittstelle: 24 Stunden,
+                        gelöscht wird stündlich.
                     </li>
                     <li>
                         Zuständigkeit für ein Budget: 2 Jahre nach ihrem Ende.

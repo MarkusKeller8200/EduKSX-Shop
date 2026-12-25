@@ -32,6 +32,7 @@ Heute gibt es Konten, die Anmeldung, den Katalog, die Budgets und Bestellungen v
 | Finanzen           | Budgets der Schulhäuser und Fachschaften, Namen der Klassen, wer für ein Budget zuständig ist (Stufe, Beginn, Ende) | Datenbank der Schule  | Finanzen; Zuständige nur ihre Budgets ohne andere Namen; wer bestellt, sieht die Namen der Freigebenden; eigene Person über die Auskunft | Im Test |
 | Bestellungen       | wer bestellt, Artikel, Budget, Lieferort, Klasse und Anzahl, Begründung, Entscheide mit Grund (Freitext mit Hinweis) | Datenbank der Schule  | eigene Person; Zuständige des Budgets ab dem Einreichen; Finanzen Summen und ab dem Abschluss den Bestellbeleg mit den Namen der Freigebenden; Einkauf ohne Klasse und Begründung, den Namen nur zur Übergabe bis zum Rechnungsbetrag; Namen der Freigebenden für alle, die bestellen | Im Test |
 | Einkauf beim Lieferanten | Nummer, Datum, Mengen, Preise, Rechnungsbetrag; wer bestellt und wer eine Lieferung bestätigt hat, Grund eines Stornos | Datenbank der Schule | Einkauf; bestellende Person ohne Namen des Einkaufs; Lieferant nur Schule, Adresse, Lieferort, Nummer und Artikel, übermittelt durch den Einkauf | Im Test |
+| API für eigene Bestellungen | dieselben Angaben wie unter «Meine Bestellungen», ohne Namen; dazu ein Schlüssel und die Antwort gegen doppelte Bestellungen | Datenbank der Schule | nur die eigene Person, mit der Sitzung aus der Oberfläche | Im Test |
 | Hosting | alles oben                                                                 | noch kein Server      | Betreiber des Servers, mit Vertrag                                     | Offen   |
 
 ## 2. Aufbewahrung und Löschung
@@ -52,6 +53,7 @@ Heute gibt es Konten, die Anmeldung, den Katalog, die Budgets und Bestellungen v
 | Abgeschlossene Bestellung ohne Namen | 10 Jahre ab Abschluss des Rechnungsjahres; Löschen folgt mit #27 | Offen   |
 | Einkauf, Lieferung, Rechnungsbetrag, wer sie erfasst hat | wie die letzte Bestellung, die darin steht (Konzept Kapitel 6, OFFEN); Löschen folgt mit #27 | Offen |
 | Stornierte Bestellung | 1 Jahr nach dem letzten Schritt (Konzept Kapitel 6); Löschen folgt mit #27 | Offen |
+| Schlüssel der API mit der gespeicherten Antwort | 24 Stunden, danach stündlich gelöscht; die Antwort sofort, wenn jemand einen Text der Bestellung entfernt | Im Test |
 | Zuständigkeit für ein Budget | 2 Jahre nach ihrem Ende; Löschen folgt mit #27 | Offen   |
 | Budget ohne Personenbezug | 10 Jahre nach dem Rechnungsjahr; Löschen folgt mit #27 | Offen   |
 | Budget: wer es angelegt oder geändert hat | 2 Jahre nach Ende der Periode; Löschen folgt mit #27 | Offen   |

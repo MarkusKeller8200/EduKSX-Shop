@@ -68,7 +68,7 @@ Je Schritt ein eigener Pull Request.
 
 | Punkt                                                                                                        | Status |
 | ------------------------------------------------------------------------------------------------------------ | ------ |
-| Auskunft über die API (`GET /api/v1/me/data-export`, API-Standard C9): mit der ersten API des Moduls         | Offen  |
+| Auskunft über die API (`GET /api/v1/me/data-export`, API-Standard C9): folgt mit #36                         | Offen  |
 | Konto löschen mit Frist, Löschregister und Einschränkung der Bearbeitung (DB B3, B13)                        | Offen  |
 | Entscheid über die Herausgabe einer Auskunft im Protokoll (AS4): Ablauf zuerst mit der Schule festlegen      | Offen  |
 | Folgenabschätzung bzw. Vorabkontrolle: Einschätzung in `docs/DATENSCHUTZ.md` §7, Entscheid in #4             | Offen  |
