@@ -19,6 +19,7 @@ const SECTIONS = [
     ['anmelden', 'Anmelden'],
     ['konto', 'Mein Konto'],
     ['katalog', 'Katalog'],
+    ['bestellen', 'Bestellen'],
     ['einkauf', 'Einkauf'],
     ['budgets', 'Budgets'],
     ['verloren', 'Gerät verloren'],
@@ -31,7 +32,7 @@ export default function HelpPage() {
     return (
         <InfoLayout
             title="Hilfe"
-            lead="So arbeiten Sie mit EduKSX-Shop. Bestellen geht noch nicht. Die Bilder zeigen erfundene Personen."
+            lead="So arbeiten Sie mit EduKSX-Shop. Freigeben geht noch nicht. Die Bilder zeigen erfundene Personen."
         >
             <nav aria-label="Inhalt dieser Seite">
                 <ul className="flex flex-wrap gap-x-5 gap-y-2 underline underline-offset-4">
@@ -122,7 +123,38 @@ export default function HelpPage() {
                         einen Lieferanten.
                     </li>
                 </ol>
-                <p>Bestellen können Sie hier noch nicht.</p>
+            </InfoSection>
+            <InfoSection id="bestellen" title="Bestellen">
+                <ol>
+                    <li>
+                        Klicken Sie im <a href="/katalog">Katalog</a> auf «In
+                        den Warenkorb».
+                    </li>
+                    <li>
+                        Öffnen Sie den <a href="/warenkorb">Warenkorb</a>. Fehlt
+                        ein Artikel, klicken Sie auf «Freier Wunsch».
+                    </li>
+                    <li>
+                        Für eine Klasse: Wählen Sie die Klasse und die Anzahl
+                        Kinder. Klicken Sie auf «Mengen rechnen». Wählen Sie
+                        dann beim Artikel «Ändern» und «Je Kind rechnen».
+                    </li>
+                    <li>
+                        Wählen Sie Budget und Lieferort. Schreiben Sie, wofür
+                        Sie es brauchen.
+                    </li>
+                    <li>Klicken Sie auf «Einreichen».</li>
+                </ol>
+                <p>
+                    Schreiben Sie keine Namen von Kindern und nichts über ihre
+                    Gesundheit oder ihren Förderbedarf.
+                </p>
+                <p>
+                    Unter <a href="/bestellungen">Meine Bestellungen</a> sehen
+                    Sie den Stand. «Rückfrage» heisst: Passen Sie die Bestellung
+                    an und reichen Sie sie nochmals ein. Sie können eine
+                    Bestellung auch zurückziehen oder nochmals bestellen.
+                </p>
             </InfoSection>
             <InfoSection id="einkauf" title="Einkauf">
                 <p>
@@ -130,6 +162,11 @@ export default function HelpPage() {
                     sind die Rollen Bearbeiten und Administration.
                 </p>
                 <ul>
+                    <li>
+                        <a href="/einkauf/wuensche">Freie Wünsche</a>: Artikel
+                        und Preis ergänzen, dann zur Freigabe weitergeben. Ist
+                        etwas unklar, stellen Sie eine Rückfrage.
+                    </li>
                     <li>
                         <a href="/einkauf/artikel">Artikel</a>: anlegen und
                         ändern. Entfernen Sie den Haken bei «Aktiv», dann

@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Enums\ProductType;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Supplier;
 use App\Models\VatRate;
+use App\Orders\Ordering;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -55,7 +58,23 @@ class CatalogController extends Controller
             'categories' => array_map(fn (array $entry): array => ['value' => $entry['id'], 'label' => $entry['path']], ProductCategory::tree()),
             'suppliers' => Supplier::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])->map(fn (Supplier $s): array => ['value' => $s->id, 'label' => $s->name])->all(),
             'types' => $this->choices(ProductType::cases()),
+            'targets' => $this->targets(),
         ]);
+    }
+
+    /**
+     * Wohin ein Artikel kommt: Warenkorb (ohne Kennung) oder eine eigene Bestellung mit Rückfrage.
+     *
+     * @return list<array{value: string, label: string, pupil_count: int|null}>
+     */
+    private function targets(): array
+    {
+        $orders = Order::query()->ownedBy($this->me())->where('status', OrderStatus::Returned)->orderBy('number')->get();
+
+        return [
+            ['value' => '', 'label' => 'Warenkorb', 'pupil_count' => Ordering::cart($this->me())?->pupil_count],
+            ...array_values($orders->map(fn (Order $order): array => ['value' => $order->id, 'label' => "Bestellung {$order->number}", 'pupil_count' => $order->pupil_count])->all()),
+        ];
     }
 
     private function id(Request $request, string $key): ?string

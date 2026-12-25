@@ -8,9 +8,12 @@ import {
     KeyRound,
     Package,
     Percent,
+    ReceiptText,
     School,
     Settings2,
+    ShoppingBasket,
     ShoppingCart,
+    Sparkles,
     Tags,
     Truck,
     Users,
@@ -18,10 +21,10 @@ import {
     Wrench,
 } from '@eduksx/ui/lucide';
 import type { ReactNode } from 'react';
-import type { Can } from '@/types/shared';
+import type { Can, Counts } from '@/types/shared';
 
 /** Menü nach Recht: Wer etwas nicht darf, sieht es nicht. Daraus entsteht auch die Sitemap (S2). */
-export function navGroups(can: Can): NavGroup[] {
+export function navGroups(can: Can, counts?: Counts | null): NavGroup[] {
     const groups: (Omit<NavGroup, 'items'> & {
         items: (NavLink | false | undefined)[];
     })[] = [
@@ -33,6 +36,20 @@ export function navGroups(can: Can): NavGroup[] {
                 link('start', 'Startseite', '/', <House />),
                 can['products.read'] &&
                     link('katalog', 'Katalog', '/katalog', <Package />),
+                can['own_orders.write'] &&
+                    link(
+                        'warenkorb',
+                        counted('Warenkorb', counts?.cart),
+                        '/warenkorb',
+                        <ShoppingBasket />,
+                    ),
+                can['own_orders.read'] &&
+                    link(
+                        'bestellungen',
+                        counted('Meine Bestellungen', counts?.returned),
+                        '/bestellungen',
+                        <ReceiptText />,
+                    ),
                 can['own_account.read'] &&
                     link('konto', 'Mein Konto', '/konto', <KeyRound />),
             ],
@@ -43,6 +60,13 @@ export function navGroups(can: Can): NavGroup[] {
             icon: <ClipboardList />,
             items: can['products.write']
                 ? [
+                      can['free_requests.write'] &&
+                          link(
+                              'wuensche',
+                              counted('Freie Wünsche', counts?.requests),
+                              '/einkauf/wuensche',
+                              <Sparkles />,
+                          ),
                       link(
                           'artikel',
                           'Artikel',
@@ -109,6 +133,14 @@ export function navGroups(can: Can): NavGroup[] {
         }))
         .filter((group) => group.items.length > 0);
 }
+
+/** «Warenkorb (3)»; ohne Zahl, wenn nichts ansteht. */
+const counted = (label: string, count = 0): string =>
+    count > 0 ? `${label} (${count})` : label;
+
+/** Name ohne Zähler, für den Pfad über der Seite. */
+export const withoutCount = (label: string): string =>
+    label.replace(/ \(\d+\)$/, '');
 
 /** Informationsseiten (KONZEPT-MODULVORLAGE W1–W8), für alle lesbar und in der Fusszeile verlinkt. */
 export const INFO_PAGES: readonly (readonly [string, string])[] = [

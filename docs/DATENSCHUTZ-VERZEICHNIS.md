@@ -43,7 +43,7 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 | `auth_passkeys` | Passkey eines Kontos zur Anmeldung und als zweiter Faktor | personenbezogen | intern |
 | `sessions` | Sitzung mit IP-Adresse und Browser | personenbezogen | intern |
 
-### Änderungen an Konten, an der Schule, an Budgets und am Katalog nachvollziehen (`history`)
+### Änderungen an Konten, an der Schule, an Budgets, Bestellungen und am Katalog nachvollziehen (`history`)
 
 | Angabe | Inhalt |
 | --- | --- |
@@ -51,7 +51,7 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 | Geltungsbereich | Organisation |
 | Betroffene | Mitarbeitende mit einem Konto |
 | Empfänger | eigene Person über die Auskunft; Administration nur in einer Auskunft auf Gesuch |
-| Löschfrist | solange das Objekt besteht (DB-E15) |
+| Löschfrist | solange das Objekt besteht (DB-E15); zu Bestellungen erst ab dem Einreichen |
 | Vorgänge | schreiben, Auskunft erstellen |
 
 | Tabelle | Inhalt | Höchste Datenklasse | Stufe Kanton Zürich |
@@ -84,7 +84,7 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 | Grundlage | Finanzhaushalt der Schule; genaue Bestimmung ZU PRÜFEN |
 | Geltungsbereich | Organisation |
 | Betroffene | Mitarbeitende, die für ein Budget zuständig sind oder etwas angelegt oder geändert haben; von Klassen nur Name und Schuljahr |
-| Empfänger | Finanzen: alle Budgets mit den Namen der Zuständigen, zum Zuordnen die Namen der aktiven Konten; Zuständige: eigene Budgets ohne andere Namen; eigene Person und Administration über die Auskunft |
+| Empfänger | Finanzen: alle Budgets mit den Namen der Zuständigen, zum Zuordnen die Namen der aktiven Konten; Zuständige: eigene Budgets ohne andere Namen; alle, die bestellen: wer für ein laufendes Budget freigibt; eigene Person und Administration über die Auskunft |
 | Löschfrist | Zuständigkeiten 2 Jahre nach ihrem Ende; Budgets 10 Jahre nach dem Rechnungsjahr, wer sie angelegt oder geändert hat 2 Jahre nach Ende der Periode; Schulhäuser, Fachschaften und Klassen solange in Gebrauch (alles ZU PRÜFEN); Löschen folgt mit #27 |
 | Vorgänge | anzeigen, anlegen, ändern, Person zuordnen, Zuständigkeit beenden, Auskunft erstellen |
 
@@ -93,6 +93,23 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 | `organization_units` | Einheit | personenbezogen | intern |
 | `budgets` | Budget | personenbezogen | intern |
 | `budget_approvers` | Zuständigkeit | personenbezogen | intern |
+
+### Hard- und Software für die Schule bestellen und nachweisen, wer was entschieden hat (`orders`)
+
+| Angabe | Inhalt |
+| --- | --- |
+| Grundlage | Aufgabe der Schule: Material beschaffen und Ausgaben nachweisen; genaue Bestimmung ZU PRÜFEN |
+| Geltungsbereich | Organisation |
+| Betroffene | Mitarbeitende, die bestellen oder entscheiden; von Lernenden nur Klasse und Anzahl |
+| Empfänger | eigene Person: eigene Bestellungen ohne Namen der Entscheidenden; Einkauf: Bestellungen mit einem freien Wunsch, bis er ergänzt ist, ohne Begründung, Klasse und Namen; Administration nur in einer Auskunft auf Gesuch, ohne Entwürfe und Freitexte |
+| Löschfrist | Entwürfe und Rückfragen 90 Tage ohne Änderung; zurückgezogene Bestellungen 1 Jahr; ohne Entscheid 1 Jahr, dann gelten sie als zurückgezogen; abgeschlossene mit Personenbezug 2 Jahre, danach ohne Namen bis 10 Jahre nach dem Rechnungsjahr (SH5, ZU PRÜFEN); Löschen folgt mit #27 |
+| Vorgänge | anzeigen, in den Warenkorb legen, einreichen, zurückziehen, nochmals bestellen, freien Wunsch ergänzen, Rückfrage stellen, Warenkorb leeren, Auskunft erstellen |
+
+| Tabelle | Inhalt | Höchste Datenklasse | Stufe Kanton Zürich |
+| --- | --- | --- | --- |
+| `orders` | Bestellung | personenbezogen | intern |
+| `order_items` | Position | personenbezogen | intern |
+| `order_decisions` | Entscheid | personenbezogen | intern |
 
 ### Katalog führen, aus dem Mitarbeitende Hard- und Software für die Schule wählen (`catalog`)
 

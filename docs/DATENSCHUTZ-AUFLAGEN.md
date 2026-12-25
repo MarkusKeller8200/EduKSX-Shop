@@ -27,6 +27,7 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P10 | 2026-12-24 | Nachprüfung der Auflagen 22 und 32, Hinweise danach umgesetzt | unbedenklich mit Auflagen | – |
 | P11 | 2026-12-24 | Umsetzung zu #23 (Budgets, Zuständigkeiten) | nicht freigeben | 33–37 |
 | P12 | 2026-12-24 | Nachprüfung der Korrekturen zu P11 | unbedenklich mit Auflagen | 38 |
+| P13 | 2026-12-24 | Umsetzung zu #24 (Warenkorb, Klassenbestellung, freie Wünsche) | unbedenklich mit Auflagen | 39–42 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -76,5 +77,9 @@ Code; den Netzverkehr der API-Beschreibung (Scalar) hat keine geprüft.
 | 36 | P11 | Hinweis | Zuständigkeit gibt ein Recht, stand aber nur 1 Jahr im Protokoll | `config/eduksx.php`, Kategorie `roles` (5 Jahre), `BudgetTest` | 🟢 Erledigt |
 | 37 | P11 | Hinweis | Zuständigkeit ohne Ende war möglich, SH7 verlangt eines | Ende ist Pflicht, auch in der Datenbank | 🟢 Erledigt |
 | 38 | P12 | Hinweis | Fristen für Budgets und deren Protokolleinträge fehlten in Text und Tabelle; Liste statt Kennung führte zu einem Fehler 500 | [DATENSCHUTZ.md](DATENSCHUTZ.md) §2, `pages/info/datenschutz.tsx`, `BudgetTest` | Im Test |
+| 39 | P13 | vor dem Echtbetrieb | Historie zeigte auch nach dem Leeren, wer was in den Warenkorb gelegt hatte | `RecordsSubmittedChanges`, `OrderTest` | Im Test |
+| 40 | P13 | vor dem Echtbetrieb | Freitext einer Bestellung lässt sich noch nicht leeren (`order_texts.erase`) | folgt mit #25, weil das Recht den Zuständigen gehört | Offen |
+| 41 | P13 | vor dem Echtbetrieb | Fristen für Bestellungen unvollständig; Löschen und Entfernen des Personenbezugs bauen, auch `actor_id` der Historie | Fristen in [DATENSCHUTZ.md](DATENSCHUTZ.md) §2 ergänzt; Löschen folgt mit #27 | Offen |
+| 42 | P13 | Hinweis | Texte: Empfänger der Namen der Freigebenden, Hinweis am Feld «Artikel», Zeitpunkt des Löschens | `Purposes`, `einkauf/wunsch.tsx`, `pages/info/datenschutz.tsx` | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

@@ -12,6 +12,9 @@ return [
         'own_account.write' => ['scope_action' => 'write', 'label' => 'Eigene Passkeys, Wiederherstellungscodes und eigenes Passwort ändern'],
         'products.read' => ['scope_action' => 'read', 'label' => 'Katalog lesen'],
         'products.write' => ['scope_action' => 'write', 'label' => 'Katalog, Kategorien, Lieferanten und MWST-Sätze pflegen'],
+        'own_orders.read' => ['scope_action' => 'read', 'label' => 'Eigene Bestellungen lesen'],
+        'own_orders.write' => ['scope_action' => 'write', 'label' => 'Eigene Bestellungen erfassen, einreichen und zurückziehen'],
+        'free_requests.write' => ['scope_action' => 'write', 'label' => 'Freie Wünsche beim Einkauf lesen und ergänzen, ohne Begründung'],
         // «read» gäbe das Recht nach RO1 auch reader; Budgets liest nur, wer zuständig ist, und die Finanzen (wie accounts.read)
         'budget_orders.read' => ['scope_action' => 'admin', 'label' => 'Stand der eigenen Budgets lesen', 'class' => 'normal'],
         'budgets.read' => ['scope_action' => 'admin', 'label' => 'Alle Budgets lesen', 'class' => 'normal'],
@@ -23,10 +26,10 @@ return [
         'system.write' => ['scope_action' => 'admin', 'label' => 'Angaben der Instanz ändern, z. B. das Impressum'],
     ],
     'roles' => [
-        'reader' => ['own_account.read', 'own_account.write', 'products.read'],
+        'reader' => ['own_account.read', 'own_account.write', 'products.read', 'own_orders.read', 'own_orders.write'],
         'approver' => ['budget_orders.read'],
         'finance' => ['reader', 'budgets.read', 'budgets.write'],
-        'editor' => ['reader', 'products.write'],
+        'editor' => ['reader', 'products.write', 'free_requests.write'],
         'admin' => ['editor', 'administration.access', 'accounts.read', 'accounts.lock', 'accounts.export', 'system.write'],
     ],
 ];
