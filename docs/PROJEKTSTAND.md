@@ -20,6 +20,7 @@
 | Freigabe in ein oder zwei Stufen, Budgetstand, Freitext entfernen (#25)          | Im Test  | –            |
 | Einkauf: Sammelbestellung, Lieferung, Storno, Rechnungsbetrag, Bestellbeleg (#26) | Im Test  | –            |
 | API für eigene Bestellungen: lesen, erfassen, `Idempotency-Key` (#32)            | Im Test  | –            |
+| API: Katalog, Kategorien, Schulhäuser, Klassen und Budgets lesen (#37)          | Im Test  | –            |
 
 ## Offen bzw. geplant
 

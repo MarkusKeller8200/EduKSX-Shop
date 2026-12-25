@@ -33,6 +33,7 @@ Heute gibt es Konten, die Anmeldung, den Katalog, die Budgets und Bestellungen v
 | Bestellungen       | wer bestellt, Artikel, Budget, Lieferort, Klasse und Anzahl, Begründung, Entscheide mit Grund (Freitext mit Hinweis) | Datenbank der Schule  | eigene Person; Zuständige des Budgets ab dem Einreichen; Finanzen Summen und ab dem Abschluss den Bestellbeleg mit den Namen der Freigebenden; Einkauf ohne Klasse und Begründung, den Namen nur zur Übergabe bis zum Rechnungsbetrag; Namen der Freigebenden für alle, die bestellen | Im Test |
 | Einkauf beim Lieferanten | Nummer, Datum, Mengen, Preise, Rechnungsbetrag; wer bestellt und wer eine Lieferung bestätigt hat, Grund eines Stornos | Datenbank der Schule | Einkauf; bestellende Person ohne Namen des Einkaufs; Lieferant nur Schule, Adresse, Lieferort, Nummer und Artikel, übermittelt durch den Einkauf | Im Test |
 | API für eigene Bestellungen | dieselben Angaben wie unter «Meine Bestellungen», ohne Namen; dazu ein Schlüssel und die Antwort gegen doppelte Bestellungen | Datenbank der Schule | nur die eigene Person, mit der Sitzung aus der Oberfläche | Im Test |
+| API: Katalog und Auswahl | Artikel, Kategorien, Schulhäuser, Klassen und laufende Budgets, ohne Kredit, Stand und Namen; nur lesen | Datenbank der Schule | alle mit einem Konto, wie in der Oberfläche | Im Test |
 | Hosting | alles oben                                                                 | noch kein Server      | Betreiber des Servers, mit Vertrag                                     | Offen   |
 
 ## 2. Aufbewahrung und Löschung

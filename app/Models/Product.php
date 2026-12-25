@@ -59,6 +59,17 @@ class Product extends Model
     }
 
     /**
+     * Artikel der Kategorie und ihrer Unterkategorien.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inCategory(Builder $query, string $id): void
+    {
+        $query->whereHas('category', fn (Builder $q): Builder => $q->whereKey($id)->orWhere('parent_id', $id));
+    }
+
+    /**
      * Jedes Wort muss in Name, Artikelnummer oder Beschreibung vorkommen.
      *
      * @param  Builder<self>  $query
