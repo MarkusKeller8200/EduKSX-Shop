@@ -43,7 +43,7 @@ final class Purposes
                 'subjects' => 'Mitarbeitende mit einem Konto',
                 'recipients' => 'eigene Person über die Auskunft; Administration nur in einer Auskunft auf Gesuch, ohne Anmeldungen und eigene Handlungen; Betrieb bei einem Vorfall',
                 'retention' => config('eduksx.security_log.retention_days')." Tage; Änderungen an Konten und Zuständigkeiten sowie Auskünfte {$years} Jahre (DB-E15, ZU PRÜFEN)",
-                'tables' => ['security_events', 'security_holds', 'security_hold_entries', 'security_hold_requests', 'security_target_ends'],
+                'tables' => ['security_events', 'security_holds', 'security_hold_entries', 'security_hold_requests', 'security_target_ends', 'security_closed_organizations', 'command_requests'],
                 'operations' => ['schreiben', 'Auskunft erstellen', 'nach Frist leeren'],
             ],
             'budgets' => [

@@ -16,6 +16,7 @@ danach wird er geschlossen.
 - Prüfen: `composer ci:check`; in der CI der Workflow `ci` (Pflichtprüfung im Ruleset).
 - Neue Versionen von `eduksx/core` schlägt Dependabot als eigenen Pull Request ohne Wartezeit vor (#45). Vor dem Merge Brüche und
   Migrationen in den Versionshinweisen prüfen. Status: Im Test.
+- `eduksx/core` 0.19.0: «Meine Daten» liest das Protokoll mit Zweck und Nummer (`PersonalExport::selfAccess()`). Status: Im Test.
 
 **Offene Punkte und ihr Status**
 
@@ -33,6 +34,7 @@ danach wird er geschlossen.
 | #32 API für eigene Bestellungen: gemergt (#38), Testliste offen | Im Test |
 | #37 API: Katalog und Auswahllisten: umgesetzt, Pull Request | Im Test |
 | #36 API: Auskunft über die eigenen Daten, mit `triage` | Offen |
+| #50 Auskunft der Administration mit Zweck und Geschäftsnummer, mit `triage` | Offen |
 | #8 Laravel-Grundgerüst, Plan in `docs/plan/PLAN-8-GRUNDGERUEST.md`; Abnahme offen                                | In Arbeit |
 | Ruleset: Pflichtprüfung «pruefungen» durch «ci» ersetzt, alten Workflow gelöscht (24.12.2026)                    | Erledigt  |
 | Repository-Einstellungen über «Einstellungen anwenden» und Punkte «von Hand» (24.12.2026)                        | Erledigt  |

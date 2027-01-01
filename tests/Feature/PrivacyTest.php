@@ -82,7 +82,7 @@ final class PrivacyTest extends ShopTestCase
             $this->assertStringNotContainsString($foreign, $content);
         }
         $this->assertNoSecrets($user, $content);
-        $this->assertLogged('export.personal_data', ['user_id' => $user->id]);
+        $this->assertLogged('export.personal_data', ['user_id' => $user->id, 'purpose' => 'subject_access', 'case' => 'SELBSTAUSKUNFT-'.now()->format('Y-m-d')]);
     }
 
     public function test_auskunft_der_administration_zeigt_kein_verhalten(): void

@@ -31,6 +31,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Budgets (#23): Die neue Rolle `finance` führt Schulhäuser, Fachschaften, Klassen und Budgets und ordnet Freigebende mit Beginn und Ende zu. Unter zwei Personen warnt der Shop. Niemand ordnet sich selbst zu oder ändert ein Budget, für das er oder sie zuständig ist. Das Recht der Freigebenden (`approver`) folgt aus der Zuständigkeit. Neue Rechte `budgets.read`, `budgets.write` und `budget_orders.read`.
 - Fehlermeldungen in Formularen auf Deutsch; ändern zwei Personen denselben Eintrag, geht keine Änderung verloren.
 
+### Geändert
+
+- `eduksx/core` auf 0.19.0 (bisher 0.13.0), mit zwei neuen, leeren Tabellen. Die Migrationen laufen beim Start. Der Eintrag zu «Meine Daten» im
+  Sicherheitsprotokoll nennt neu den Zweck und eine Nummer aus dem Datum, ohne Angaben zur Person.
+
 ### Behoben
 
 - Wer einen Passkey entfernt, meldet damit alle anderen Sitzungen ab, zum Beispiel auf einem verlorenen Gerät.

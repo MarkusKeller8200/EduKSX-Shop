@@ -68,9 +68,10 @@ class AccountController extends Controller
     public function export(): JsonResponse
     {
         $user = $this->me();
-        LocalLogin::log('export.personal_data', $user->organization_id, new Actor('user', $user->id), ['user_id' => $user->id]);
+        $purpose = PersonalExport::selfAccess();
+        LocalLogin::log('export.personal_data', $user->organization_id, new Actor('user', $user->id), ['user_id' => $user->id, ...$purpose->details()]);
 
-        return $this->json(PersonalExport::forSelf($user));
+        return $this->json(PersonalExport::forSelf($user, $purpose));
     }
 
     public function password(Request $request): RedirectResponse

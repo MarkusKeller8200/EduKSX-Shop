@@ -76,6 +76,8 @@ Erzeugt aus `app/Data/Purposes.php` und `app/Data/ShopTables.php`, nicht von Han
 | `security_hold_entries` | Eintrag unter einem Halt | intern | intern |
 | `security_hold_requests` | Antrag auf einen Halt im Sicherheitsprotokoll | personenbezogen | intern |
 | `security_target_ends` | Ende eines Ziels im Sicherheitsprotokoll | intern | intern |
+| `security_closed_organizations` | Weisung der Schule zu ihrem Protokoll und Zeitpunkt der Schliessung | intern | intern |
+| `command_requests` | Antrag für einen heiklen Befehl auf dem Server | personenbezogen | intern |
 
 ### Kredite der Schulhäuser und Fachschaften führen und festhalten, wer Ausgaben freigibt (`budgets`)
 
