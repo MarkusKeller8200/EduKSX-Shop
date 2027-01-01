@@ -14,6 +14,8 @@ danach wird er geschlossen.
 - `main`: Blueprint 0.16.0 und Laravel-Grundgerüst Schritte 1 bis 6 (#8), Konzept shop (#7), Katalog mit Import (#21), Budgets (#23), Warenkorb (#24), Freigabe (#25).
 - Noch kein Release; das nächste nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check`; in der CI der Workflow `ci` (Pflichtprüfung im Ruleset).
+- Neue Versionen von `eduksx/core` schlägt Dependabot als eigenen Pull Request ohne Wartezeit vor (#45). Vor dem Merge Brüche und
+  Migrationen in den Versionshinweisen prüfen. Status: Im Test.
 
 **Offene Punkte und ihr Status**
 
