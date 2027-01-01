@@ -51,3 +51,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Der Steckbrief nennt neu die Stufe «vertraulich», weil das Modul Passwort-Hashes und Codes speichert (Datenschutz-Konzept DZ1).
 - Eigener Workflow `ci` mit PHP 8.5, Node 26 und PostgreSQL 18 anstelle von «pruefungen»; Prüfbefehl ist `composer ci:check`, neu auch mit dem Linter für die API-Beschreibung und dem Konformitätstest der EduKSX-Plattform.
 - Dependabot verfolgt neu auch die Pakete von Composer und npm.
+
+### Sicherheit
+
+- `egulias/email-validator` 4.0.7 behebt zwei Sicherheitsmeldungen: eingeschleuste SMTP-Befehle und hohe Rechenlast durch präparierte Adressen.
