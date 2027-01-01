@@ -16,6 +16,7 @@ danach wird er geschlossen.
 - Prüfen: `composer ci:check`; in der CI der Workflow `ci` (Pflichtprüfung im Ruleset).
 - Neue Versionen von `eduksx/core` schlägt Dependabot als eigenen Pull Request ohne Wartezeit vor (#45). Vor dem Merge Brüche und
   Migrationen in den Versionshinweisen prüfen. Status: Im Test.
+- `eduksx/core` 0.19.0: «Meine Daten» liest das Protokoll mit Zweck und Nummer (`PersonalExport::selfAccess()`). Status: Im Test.
 
 **Offene Punkte und ihr Status**
 

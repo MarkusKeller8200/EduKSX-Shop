@@ -7,6 +7,7 @@ use Carbon\CarbonImmutable;
 use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Data\DataChanges;
 use EduKSX\Core\Data\Descriptions;
+use EduKSX\Core\Security\AuditPurpose;
 use EduKSX\Core\Security\SecurityLog;
 use EduKSX\Core\Security\SecurityLogReader;
 use Illuminate\Database\Query\Builder;
@@ -40,6 +41,8 @@ final class PersonalExport
         'supplier_invoices' => 'Angaben zur Rechnung; wer sie erfasst hat, steht in data_changes',
         'security_hold_entries' => 'nur Verweise auf Einträge des Protokolls; ob ein Halt bekannt wird, entscheidet die zuständige Stelle',
         'security_target_ends' => 'Ende von Zuweisungen; das Modul führt keine',
+        'security_closed_organizations' => 'nur Organisation und Geschäftsnummer gelöschter Organisationen',
+        'command_requests' => 'offene Anträge für Befehle auf dem Server, höchstens 7 Tage; der Nachweis steht in security_events',
     ];
 
     /** Felder je Tabelle. */
@@ -93,10 +96,19 @@ final class PersonalExport
     /** Framework-Tabelle ohne Beschreibung im Datenkatalog. */
     private const SESSION_TERMS = ['ip_address' => 'IP-Adresse', 'user_agent' => 'Browser und Gerät', 'last_activity' => 'Letzte Aktivität'];
 
-    /** @return array<string, mixed> */
-    public static function forSelf(User $user): array
+    /**
+     * @param  AuditPurpose  $purpose  Zweck und Geschäftsnummer, siehe {@see selfAccess()}; beides steht auch im Eintrag zur Auskunft
+     * @return array<string, mixed>
+     */
+    public static function forSelf(User $user, AuditPurpose $purpose): array
     {
-        return self::build($user, self::COLUMNS, true);
+        return self::build($user, self::COLUMNS, $purpose);
+    }
+
+    /** Zweck der Auskunft, die jemand selbst unter «Mein Konto» abruft: ohne Gesuch, darum gilt der Tag als Nummer. */
+    public static function selfAccess(): AuditPurpose
+    {
+        return new AuditPurpose(AuditPurpose::SUBJECT_ACCESS, 'SELBSTAUSKUNFT-'.now()->format('Y-m-d'));
     }
 
     /** @return array<string, mixed> */
@@ -119,7 +131,7 @@ final class PersonalExport
             $withheld[$table] = ['label' => self::tableLabel($table), 'fields' => ['own_actions' => 'Anmeldungen und eigene Handlungen der Person']];
         }
 
-        return ['review' => self::REVIEW] + self::build($user, array_filter($columns), false) + [
+        return ['review' => self::REVIEW] + self::build($user, array_filter($columns), null) + [
             'withheld' => $withheld,
             'withheld_reason' => 'Diese Angaben erhält die Person selbst unter «Mein Konto». Kann sie sich nicht anmelden, entscheidet die zuständige Stelle.',
         ];
@@ -127,11 +139,13 @@ final class PersonalExport
 
     /**
      * @param  array<string, list<string>>  $columns
+     * @param  AuditPurpose|null  $purpose  Auskunft an die Person selbst; null: an die Administration
      * @return array<string, mixed>
      */
-    private static function build(User $user, array $columns, bool $isSelf): array
+    private static function build(User $user, array $columns, ?AuditPurpose $purpose): array
     {
-        ['entries' => $events, 'complete' => $complete] = self::securityEvents($user, $isSelf);
+        $isSelf = $purpose !== null;
+        ['entries' => $events, 'complete' => $complete] = self::securityEvents($user, $purpose);
         $data = [];
         foreach ($columns as $table => $fields) {
             $rows = $table === 'security_events' ? $events : self::rows($table, $user, $isSelf);
@@ -234,7 +248,7 @@ final class PersonalExport
      *
      * @return array{entries: list<array<string, mixed>>, complete: bool}
      */
-    private static function securityEvents(User $user, bool $isSelf): array
+    private static function securityEvents(User $user, ?AuditPurpose $purpose): array
     {
         $about = DB::table(SecurityLog::table())->whereNull('erased_at')->where('details->user_id', $user->id)
             ->where(fn (Builder $q): Builder => $q->whereNull('organization_id')->orWhere('organization_id', $user->organization_id))
@@ -242,10 +256,10 @@ final class PersonalExport
             ->orderByDesc('id')->limit(SecurityLogReader::MAX_ROWS + 1)->get(['occurred_at', 'action', 'result']);
         $complete = $about->count() <= SecurityLogReader::MAX_ROWS;
         $entries = $about->take(SecurityLogReader::MAX_ROWS)
-            ->filter(fn (object $row): bool => $isSelf || preg_match(self::OWN_ACTIONS, (string) $row->action) !== 1)
+            ->filter(fn (object $row): bool => $purpose !== null || preg_match(self::OWN_ACTIONS, (string) $row->action) !== 1)
             ->map(fn (object $row): array => [...(array) $row, 'person_role' => 'target'])->all();
-        if ($isSelf) {
-            foreach ([SecurityLogReader::subject($user->organization_id, $user->id), SecurityLogReader::platformSubject($user->id)] as $part) {
+        if ($purpose !== null) {
+            foreach ([SecurityLogReader::subject($user->organization_id, $purpose, $user->id), SecurityLogReader::platformSubject($user->id)] as $part) {
                 $complete = $complete && $part['complete'];
                 foreach ($part['entries'] as $entry) {
                     $entries[] = [...$entry, 'person_role' => $entry['role']];
